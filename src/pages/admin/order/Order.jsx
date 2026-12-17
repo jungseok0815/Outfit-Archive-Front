@@ -1,10 +1,11 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Package, Truck, CheckCircle, Clock, ChevronDown, ChevronLeft, ChevronRight, Search, MapPin, Phone, User, Download } from 'lucide-react';
+import { Package, Truck, CheckCircle, Clock, ChevronDown, Search, MapPin, Phone, User, Download } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import './Order.css';
 import { ListOrder, UpdateOrderStatus, RegisterShipping, DeleteOrder } from '../../../api/admin/order';
 import { toast } from "react-toastify";
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
+import Pagination from '../../../components/common/Pagination/Pagination';
 import { ADMIN_ROLE } from '../../../constants/adminRole';
 
 // 백엔드 OrderStatus enum → 한글 매핑
@@ -181,15 +182,6 @@ const OrderManagement = ({ user }) => {
         XLSX.writeFile(wb, `주문목록_${today}.xlsx`);
     };
 
-    const getPageNumbers = () => {
-        const pages = [];
-        const maxVisible = 5;
-        let start = Math.max(1, safePage - Math.floor(maxVisible / 2));
-        let end = start + maxVisible - 1;
-        if (end > totalPages) { end = totalPages; start = Math.max(1, end - maxVisible + 1); }
-        for (let i = start; i <= end; i++) pages.push(i);
-        return pages;
-    };
 
     if (loading) {
         return <div className="order-management"><div className="order-empty">주문 데이터를 불러오는 중...</div></div>;
@@ -465,31 +457,13 @@ const OrderManagement = ({ user }) => {
 
             {/* 페이징 */}
             {totalFiltered > 0 && (
-                <div className="order-pagination">
-                    <div className="order-pagination-info">
-                        총 <strong>{totalFiltered}</strong>건 중{' '}
-                        <strong>{(safePage - 1) * PAGE_SIZE + 1}-{Math.min(safePage * PAGE_SIZE, totalFiltered)}</strong>건
-                    </div>
-                    <div className="order-pagination-controls">
-                        <button className="order-page-btn order-page-arrow" disabled={safePage <= 1} onClick={() => setCurrentPage(1)}>
-                            <ChevronLeft className="w-4 h-4" /><ChevronLeft className="w-4 h-4 order-page-double" />
-                        </button>
-                        <button className="order-page-btn order-page-arrow" disabled={safePage <= 1} onClick={() => setCurrentPage(safePage - 1)}>
-                            <ChevronLeft className="w-4 h-4" />
-                        </button>
-                        {getPageNumbers().map(num => (
-                            <button key={num} className={`order-page-btn ${safePage === num ? 'active' : ''}`} onClick={() => setCurrentPage(num)}>
-                                {num}
-                            </button>
-                        ))}
-                        <button className="order-page-btn order-page-arrow" disabled={safePage >= totalPages} onClick={() => setCurrentPage(safePage + 1)}>
-                            <ChevronRight className="w-4 h-4" />
-                        </button>
-                        <button className="order-page-btn order-page-arrow" disabled={safePage >= totalPages} onClick={() => setCurrentPage(totalPages)}>
-                            <ChevronRight className="w-4 h-4" /><ChevronRight className="w-4 h-4 order-page-double" />
-                        </button>
-                    </div>
-                </div>
+                <Pagination
+                    currentPage={safePage}
+                    totalPages={totalPages}
+                    totalCount={totalFiltered}
+                    pageSize={PAGE_SIZE}
+                    onPageChange={setCurrentPage}
+                />
             )}
         </div>
     );

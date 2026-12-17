@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Search, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
+import { Search, ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
 import { ListProduct } from '../../../api/user/product';
 import { AdminListProductReview, AdminDeleteReview } from '../../../api/admin/review';
 import { toast } from 'react-toastify';
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
+import Pagination from '../../../components/common/Pagination/Pagination';
 import './Review.css';
 import { ADMIN_ROLE } from '../../../constants/adminRole';
 
@@ -85,15 +86,6 @@ const ReviewPanel = ({ productId, canDelete }) => {
     count: reviews.filter(r => r.rating === star).length,
   }));
 
-  const getPageNumbers = () => {
-    const pages = [];
-    const maxVisible = 5;
-    let start = Math.max(0, page - Math.floor(maxVisible / 2));
-    let end = Math.min(totalPages - 1, start + maxVisible - 1);
-    if (end - start < maxVisible - 1) start = Math.max(0, end - maxVisible + 1);
-    for (let i = start; i <= end; i++) pages.push(i);
-    return pages;
-  };
 
   return (
     <div className="review-panel">
@@ -175,25 +167,15 @@ const ReviewPanel = ({ productId, canDelete }) => {
         ))}
       </div>
 
-      {/* 페이지네이션 */}
+      {/* 페이지네이션 (서버 page는 0부터, Pagination은 1부터) */}
       {totalPages > 1 && (
-        <div className="review-panel-pagination">
-          <button className="rpg-btn" disabled={page === 0} onClick={() => load(page - 1)}>
-            <ChevronLeft size={14} />
-          </button>
-          {getPageNumbers().map(i => (
-            <button
-              key={i}
-              className={`rpg-btn ${page === i ? 'active' : ''}`}
-              onClick={() => load(i)}
-            >
-              {i + 1}
-            </button>
-          ))}
-          <button className="rpg-btn" disabled={page === totalPages - 1} onClick={() => load(page + 1)}>
-            <ChevronRight size={14} />
-          </button>
-        </div>
+        <Pagination
+          currentPage={page + 1}
+          totalPages={totalPages}
+          totalCount={totalElements}
+          pageSize={REVIEW_PAGE_SIZE}
+          onPageChange={(num) => load(num - 1)}
+        />
       )}
     </div>
   );
@@ -246,15 +228,6 @@ const ReviewManagement = ({ user }) => {
     setSelectedProductId(prev => prev === productId ? null : productId);
   };
 
-  const getPageNumbers = () => {
-    const pages = [];
-    const maxVisible = 5;
-    let start = Math.max(0, currentPage - Math.floor(maxVisible / 2));
-    let end = Math.min(totalPages - 1, start + maxVisible - 1);
-    if (end - start < maxVisible - 1) start = Math.max(0, end - maxVisible + 1);
-    for (let i = start; i <= end; i++) pages.push(i);
-    return pages;
-  };
 
   return (
     <div className="review-mgmt">
@@ -351,33 +324,15 @@ const ReviewManagement = ({ user }) => {
         </table>
       </div>
 
-      {/* 페이지네이션 */}
+      {/* 페이지네이션 (서버 page는 0부터, Pagination은 1부터) */}
       {totalPages > 1 && (
-        <div className="review-mgmt-pagination">
-          <button
-            className="rpg-btn"
-            disabled={currentPage === 0}
-            onClick={() => setCurrentPage(p => p - 1)}
-          >
-            <ChevronLeft size={16} />
-          </button>
-          {getPageNumbers().map(i => (
-            <button
-              key={i}
-              className={`rpg-btn ${currentPage === i ? 'active' : ''}`}
-              onClick={() => setCurrentPage(i)}
-            >
-              {i + 1}
-            </button>
-          ))}
-          <button
-            className="rpg-btn"
-            disabled={currentPage === totalPages - 1}
-            onClick={() => setCurrentPage(p => p + 1)}
-          >
-            <ChevronRight size={16} />
-          </button>
-        </div>
+        <Pagination
+          currentPage={currentPage + 1}
+          totalPages={totalPages}
+          totalCount={totalProducts}
+          pageSize={PRODUCT_PAGE_SIZE}
+          onPageChange={(num) => setCurrentPage(num - 1)}
+        />
       )}
     </div>
   );

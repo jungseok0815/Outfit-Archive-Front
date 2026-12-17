@@ -7,8 +7,9 @@ import { toast } from "react-toastify";
 import { ListProduct, BulkInsertProduct, DeleteProduct } from '../../../api/admin/product';
 import useUpdateEffect from '../../../hooks/useDidMountEffect';
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
+import Pagination from '../../../components/common/Pagination/Pagination';
 import { ADMIN_ROLE } from '../../../constants/adminRole';
-import { FileSpreadsheet, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { FileSpreadsheet, Trash2 } from 'lucide-react';
 
 const PAGE_SIZE = 24;
 
@@ -140,15 +141,6 @@ const ProductManagement = ({ registerTrigger, user }) => {
     }
   };
 
-  const getPageNumbers = () => {
-    const pages = [];
-    const maxVisible = 5;
-    let start = Math.max(1, safePage - Math.floor(maxVisible / 2));
-    let end = start + maxVisible - 1;
-    if (end > totalPages) { end = totalPages; start = Math.max(1, end - maxVisible + 1); }
-    for (let i = start; i <= end; i++) pages.push(i);
-    return pages;
-  };
 
   const handleExcelUpload = (e) => {
     const file = e.target.files[0];
@@ -243,31 +235,13 @@ const ProductManagement = ({ registerTrigger, user }) => {
 
       {/* 페이징 */}
       {totalProducts > 0 && (
-        <div className="pm-pagination">
-          <div className="pm-pagination-info">
-            총 <strong>{totalProducts}</strong>건 중{' '}
-            <strong>{(safePage - 1) * PAGE_SIZE + 1}-{Math.min(safePage * PAGE_SIZE, totalProducts)}</strong>건
-          </div>
-          <div className="pm-pagination-controls">
-            <button className="pm-page-btn pm-page-arrow" disabled={safePage <= 1} onClick={() => setCurrentPage(1)}>
-              <ChevronLeft className="w-4 h-4" /><ChevronLeft className="w-4 h-4 pm-page-double" />
-            </button>
-            <button className="pm-page-btn pm-page-arrow" disabled={safePage <= 1} onClick={() => setCurrentPage(safePage - 1)}>
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            {getPageNumbers().map(num => (
-              <button key={num} className={`pm-page-btn ${safePage === num ? 'active' : ''}`} onClick={() => setCurrentPage(num)}>
-                {num}
-              </button>
-            ))}
-            <button className="pm-page-btn pm-page-arrow" disabled={safePage >= totalPages} onClick={() => setCurrentPage(safePage + 1)}>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-            <button className="pm-page-btn pm-page-arrow" disabled={safePage >= totalPages} onClick={() => setCurrentPage(totalPages)}>
-              <ChevronRight className="w-4 h-4" /><ChevronRight className="w-4 h-4 pm-page-double" />
-            </button>
-          </div>
-        </div>
+        <Pagination
+          currentPage={safePage}
+          totalPages={totalPages}
+          totalCount={totalProducts}
+          pageSize={PAGE_SIZE}
+          onPageChange={setCurrentPage}
+        />
       )}
 
       <ConfirmModal
