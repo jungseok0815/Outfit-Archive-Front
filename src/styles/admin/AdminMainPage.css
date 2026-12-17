@@ -242,57 +242,6 @@
   gap: 8px;
 }
 
-/* 자동 상품 버튼 */
-.admin-autocollect-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  font-size: 13px;
-  font-weight: 600;
-  font-family: inherit;
-  color: #374151;
-  background-color: #ffffff;
-  border: 1.5px solid #d1d5db;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
-  flex-shrink: 0;
-}
-
-.admin-autocollect-btn:hover {
-  border-color: #1a1a2e;
-  color: #1a1a2e;
-  background-color: #f9fafb;
-}
-
-/* 등록 버튼 */
-.admin-register-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  font-size: 13px;
-  font-weight: 600;
-  font-family: inherit;
-  color: #ffffff;
-  background-color: #1a1a2e;
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.15s ease;
-  flex-shrink: 0;
-}
-
-.admin-register-btn:hover {
-  background-color: #2d2d4e;
-  transform: translateY(-1px);
-}
-
-.admin-register-btn:active {
-  transform: translateY(0);
-}
-
 /* 콘텐츠 영역 */
 .admin-content {
   flex: 1;
@@ -301,13 +250,6 @@
 }
 
 /* ===== 기존 컴포넌트 호환 오버라이드 ===== */
-
-/* 검색바 - 사이드바 레이아웃에 맞게 조정 */
-.admin-content .productManagerSearchbar {
-  width: 100%;
-  margin: 0 0 16px 0;
-  box-sizing: border-box;
-}
 
 /* 상품 등록 버튼 영역 */
 .admin-content .productManagerInsert {

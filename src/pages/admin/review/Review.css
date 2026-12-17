@@ -3,46 +3,6 @@
   padding: 4px 0;
 }
 
-/* ===== 툴바 ===== */
-.review-mgmt-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.review-mgmt-search-box {
-  position: relative;
-  width: 320px;
-}
-
-.review-mgmt-search-icon {
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #bcbcbc;
-  pointer-events: none;
-}
-
-.review-mgmt-search-input {
-  width: 100%;
-  padding: 10px 14px 10px 40px;
-  font-size: 14px;
-  font-family: inherit;
-  border: 1px solid #e8e8e8;
-  border-radius: 10px;
-  background: #ffffff;
-  outline: none;
-  transition: border-color 0.2s;
-  box-sizing: border-box;
-}
-
-.review-mgmt-search-input:focus {
-  border-color: #222222;
-}
-
 .review-mgmt-count {
   font-size: 13px;
   color: #999999;

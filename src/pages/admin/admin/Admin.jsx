@@ -1,9 +1,11 @@
 import { useState, useEffect, useMemo } from 'react';
+import { Trash2 } from 'lucide-react';
 import { AdminJoin, ListAdmin, deleteAdmin } from '../../../api/admin/auth';
 import { ListBrand } from '../../../api/admin/brand';
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
 import Pagination from '../../../components/common/Pagination/Pagination';
 import './Admin.css';
+import StatusBadge from '../../../components/common/StatusBadge/StatusBadge';
 import { ADMIN_ROLE, ROLE_LABELS, ROLE_COLORS, ROLE_OPTIONS } from '../../../constants/adminRole';
 import { toast } from "react-toastify";
 
@@ -161,7 +163,7 @@ const AdminManagement = () => {
             )}
             {error && <p className="admin-mgmt-error">{error}</p>}
             {success && <p className="admin-mgmt-success">{success}</p>}
-            <button type="submit" className="admin-mgmt-btn">등록</button>
+            <button type="submit" className="admin-btn admin-btn--primary admin-btn--block admin-mgmt-submit">등록</button>
           </form>
         </div>
 
@@ -199,12 +201,9 @@ const AdminManagement = () => {
                     </td>
                     <td className="admin-mgmt-id">{admin.memberId}</td>
                     <td>
-                      <span
-                        className="admin-mgmt-role-badge"
-                        style={{ '--badge-color': ROLE_COLORS[admin.adminRole] || '#999' }}
-                      >
+                      <StatusBadge color={ROLE_COLORS[admin.adminRole]}>
                         {ROLE_LABELS[admin.adminRole] || admin.adminRole}
-                      </span>
+                      </StatusBadge>
                     </td>
                     <td className="admin-mgmt-brand">
                       {admin.adminRole === ADMIN_ROLE.PARTNER ? (
@@ -217,10 +216,11 @@ const AdminManagement = () => {
                     </td>
                     <td>
                       <button
-                        className="admin-mgmt-delete-btn"
+                        className="admin-icon-btn admin-icon-btn--danger"
                         onClick={() => setConfirmTarget(admin)}
+                        title="삭제"
                       >
-                        삭제
+                        <Trash2 size={14} />
                       </button>
                     </td>
                   </tr>

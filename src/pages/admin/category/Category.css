@@ -63,31 +63,6 @@
     border-color: #222;
 }
 
-.catmgmt-submit-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 10px 20px;
-    font-size: 13px;
-    font-weight: 600;
-    font-family: inherit;
-    color: #fff;
-    background: #111827;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background 0.15s;
-}
-
-.catmgmt-submit-btn:hover:not(:disabled) {
-    background: #374151;
-}
-
-.catmgmt-submit-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
 /* ===== 목록 헤더 ===== */
 .catmgmt-list-header {
     display: flex;
@@ -194,25 +169,6 @@
     font-size: 13px;
 }
 
-/* 상태 뱃지 */
-.catmgmt-status {
-    display: inline-block;
-    padding: 3px 10px;
-    font-size: 12px;
-    font-weight: 600;
-    border-radius: 10px;
-}
-
-.catmgmt-status.active {
-    color: #059669;
-    background: #d1fae5;
-}
-
-.catmgmt-status.inactive {
-    color: #9ca3af;
-    background: #f3f4f6;
-}
-
 /* 인라인 편집 입력 */
 .catmgmt-edit-input {
     padding: 6px 10px;
@@ -228,68 +184,6 @@
 
 .catmgmt-edit-input:focus {
     border-color: #222;
-}
-
-/* 액션 버튼 */
-.catmgmt-action-wrap {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-}
-
-.catmgmt-edit-btn,
-.catmgmt-delete-btn,
-.catmgmt-save-btn,
-.catmgmt-cancel-btn {
-    width: 30px;
-    height: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: none;
-    border-radius: 7px;
-    cursor: pointer;
-    transition: background 0.15s, color 0.15s;
-}
-
-.catmgmt-edit-btn {
-    background: #f3f4f6;
-    color: #6b7280;
-}
-
-.catmgmt-edit-btn:hover {
-    background: #e5e7eb;
-    color: #111827;
-}
-
-.catmgmt-delete-btn {
-    background: #fff0f0;
-    color: #f87171;
-}
-
-.catmgmt-delete-btn:hover {
-    background: #fee2e2;
-    color: #ef4444;
-}
-
-.catmgmt-save-btn {
-    background: #d1fae5;
-    color: #059669;
-}
-
-.catmgmt-save-btn:hover {
-    background: #a7f3d0;
-    color: #047857;
-}
-
-.catmgmt-cancel-btn {
-    background: #f3f4f6;
-    color: #9ca3af;
-}
-
-.catmgmt-cancel-btn:hover {
-    background: #e5e7eb;
-    color: #374151;
 }
 
 /* ===== 아코디언 카테고리 행 ===== */

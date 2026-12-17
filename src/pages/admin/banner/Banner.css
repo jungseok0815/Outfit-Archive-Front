@@ -298,25 +298,6 @@
     border-top: 1px solid #f0f0f0;
 }
 
-.banner-mgmt-btn-cancel,
-.banner-mgmt-btn-save {
-    height: 36px;
-    padding: 0 20px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    border: none;
-    transition: background 0.15s;
-}
-
-.banner-mgmt-btn-cancel { background: #f5f5f5; color: #666; }
-.banner-mgmt-btn-cancel:hover:not(:disabled) { background: #ebebeb; }
-.banner-mgmt-btn-save { background: #1a1a1a; color: #fff; }
-.banner-mgmt-btn-save:hover:not(:disabled) { background: #333; }
-.banner-mgmt-btn-save:disabled,
-.banner-mgmt-btn-cancel:disabled { opacity: 0.5; cursor: not-allowed; }
-
 /* 테이블 */
 .banner-mgmt-table-wrap {
     background: #fff;
@@ -409,37 +390,6 @@
     white-space: nowrap;
 }
 
-.banner-mgmt-status {
-    display: inline-block;
-    padding: 3px 10px;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: 600;
-}
-
-.banner-mgmt-status.active { background: #e6f4ea; color: #2d7a3a; }
-.banner-mgmt-status.inactive { background: #f5f5f5; color: #999; }
-
-.banner-mgmt-actions { display: flex; gap: 6px; align-items: center; }
-
-.banner-mgmt-edit-btn,
-.banner-mgmt-delete-btn {
-    width: 30px;
-    height: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: background 0.15s;
-}
-
-.banner-mgmt-edit-btn { background: #f5f5f5; color: #555; }
-.banner-mgmt-edit-btn:hover { background: #ebebeb; }
-.banner-mgmt-delete-btn { background: #fff0f0; color: #d32f2f; }
-.banner-mgmt-delete-btn:hover { background: #ffe0e0; }
-
 .banner-mgmt-empty {
     text-align: center;
     color: #aaa;
@@ -479,23 +429,6 @@
     border-color: #1a1a1a;
     color: #1a1a1a;
 }
-
-/* 테이블 미리보기 아이콘 버튼 */
-.banner-mgmt-preview-icon-btn {
-    width: 30px;
-    height: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    background: #f0f4ff;
-    color: #3b6fd4;
-    transition: background 0.15s;
-}
-
-.banner-mgmt-preview-icon-btn:hover { background: #dce7ff; }
 
 /* 미리보기 모달 */
 .banner-preview-overlay {

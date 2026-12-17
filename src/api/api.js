@@ -10,6 +10,10 @@ const api = axios.create({
     withCredentials: true,  // 쿠키 처리를 위해 필수
 })
 
+if (process.env.NODE_ENV === 'development' && localStorage.getItem('useMock') === 'true') {
+    api.defaults.adapter = require('../mocks/mockAdapter').mockAdapter;
+}
+
 api.interceptors.response.use(
     (response) => response,
     (error) => {

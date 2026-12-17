@@ -1,0 +1,153 @@
+/* =========================================================
+   관리자 공통 UI 기준
+   - 버튼:      admin-btn + admin-btn--primary | --secondary | --danger  (크기: 기본 38px, --sm 32px, --block 가로 꽉 채움)
+   - 아이콘 버튼: admin-icon-btn + (기본=수정 등 회색) | --view | --danger | --success
+   - 툴바:      admin-toolbar (왼쪽 검색, 오른쪽 admin-toolbar-actions)
+   - 검색창:    components/admin/AdminSearch 컴포넌트 사용
+   ========================================================= */
+
+/* App.css 의 text-align: center 상속 차단 (헤더 제목/브레드크럼 정렬) */
+.admin-header {
+  text-align: left;
+}
+
+/* ── 버튼 ───────────────────────────────────────────── */
+.admin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  flex-shrink: 0;
+}
+
+.admin-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-btn--sm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.admin-btn--block {
+  width: 100%;
+}
+
+/* 주 버튼: 등록, 저장 */
+.admin-btn--primary {
+  color: #ffffff;
+  background-color: #1a1a2e;
+}
+.admin-btn--primary:hover:not(:disabled) {
+  background-color: #2d2d4e;
+}
+
+/* 보조 버튼: 취소, 엑셀 다운로드, 일괄 등록 등 */
+.admin-btn--secondary {
+  color: #374151;
+  background-color: #ffffff;
+  border-color: #d1d5db;
+}
+.admin-btn--secondary:hover:not(:disabled) {
+  background-color: #f9fafb;
+  border-color: #9ca3af;
+  color: #111827;
+}
+
+/* 위험 버튼: 삭제 확정, 일괄 삭제 */
+.admin-btn--danger {
+  color: #ffffff;
+  background-color: #ef4444;
+}
+.admin-btn--danger:hover:not(:disabled) {
+  background-color: #dc2626;
+}
+
+/* ── 아이콘 버튼 (표 안의 보기 / 수정 / 삭제) ──────────── */
+.admin-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: #6b7280;
+  background-color: #f3f4f6;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  flex-shrink: 0;
+}
+.admin-icon-btn:hover:not(:disabled) {
+  color: #111827;
+  background-color: #e5e7eb;
+}
+.admin-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.admin-icon-btn--view {
+  color: #2563eb;
+  background-color: #eff6ff;
+}
+.admin-icon-btn--view:hover:not(:disabled) {
+  color: #1d4ed8;
+  background-color: #dbeafe;
+}
+
+.admin-icon-btn--danger {
+  color: #ef4444;
+  background-color: #fef2f2;
+}
+.admin-icon-btn--danger:hover:not(:disabled) {
+  color: #dc2626;
+  background-color: #fee2e2;
+}
+
+.admin-icon-btn--success {
+  color: #059669;
+  background-color: #ecfdf5;
+}
+.admin-icon-btn--success:hover:not(:disabled) {
+  color: #047857;
+  background-color: #d1fae5;
+}
+
+/* 아이콘 버튼 묶음 */
+.admin-icon-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ── 툴바 (검색 + 우측 버튼) ─────────────────────────── */
+.admin-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.admin-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}

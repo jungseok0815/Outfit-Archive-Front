@@ -159,45 +159,6 @@
     margin-top: 28px;
 }
 
-.coupon-mgmt-btn-cancel {
-    height: 38px;
-    padding: 0 20px;
-    border: 1px solid #d1d5db;
-    border-radius: 7px;
-    background: #fff;
-    font-size: 13px;
-    font-weight: 500;
-    color: #6b7280;
-    cursor: pointer;
-    transition: background 0.15s;
-}
-
-.coupon-mgmt-btn-cancel:hover {
-    background: #f3f4f6;
-}
-
-.coupon-mgmt-btn-save {
-    height: 38px;
-    padding: 0 24px;
-    border: none;
-    border-radius: 7px;
-    background: #111827;
-    font-size: 13px;
-    font-weight: 600;
-    color: #fff;
-    cursor: pointer;
-    transition: background 0.15s;
-}
-
-.coupon-mgmt-btn-save:hover:not(:disabled) {
-    background: #1f2937;
-}
-
-.coupon-mgmt-btn-save:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
 /* 목록 테이블 */
 .coupon-mgmt-table-wrap {
     background: #fff;
@@ -310,83 +271,9 @@
     color: #d1d5db;
 }
 
-/* 상태 뱃지 */
-.coupon-status {
-    display: inline-block;
-    padding: 3px 10px;
-    border-radius: 99px;
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.coupon-status--active {
-    background: #dcfce7;
-    color: #16a34a;
-}
-
-.coupon-status--expired {
-    background: #f3f4f6;
-    color: #9ca3af;
-}
-
-.coupon-status--scheduled {
-    background: #dbeafe;
-    color: #2563eb;
-}
-
 /* 수정 중인 행 강조 */
 .coupon-row-editing {
     background: #fefce8 !important;
-}
-
-/* 수정/삭제 버튼 */
-.coupon-action-btns {
-    display: flex;
-    gap: 6px;
-    justify-content: center;
-}
-
-.coupon-btn-edit {
-    height: 30px;
-    padding: 0 12px;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    background: #fff;
-    font-size: 12px;
-    font-weight: 500;
-    color: #374151;
-    cursor: pointer;
-    transition: background 0.15s, border-color 0.15s;
-    white-space: nowrap;
-}
-
-.coupon-btn-edit:hover {
-    background: #f3f4f6;
-    border-color: #9ca3af;
-}
-
-.coupon-btn-delete {
-    height: 30px;
-    padding: 0 12px;
-    border: 1px solid #fecaca;
-    border-radius: 6px;
-    background: #fff;
-    font-size: 12px;
-    font-weight: 500;
-    color: #ef4444;
-    cursor: pointer;
-    transition: background 0.15s;
-    white-space: nowrap;
-}
-
-.coupon-btn-delete:hover:not(:disabled) {
-    background: #fef2f2;
-}
-
-.coupon-btn-delete:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
 }
 
 /* 수정 불가 input */

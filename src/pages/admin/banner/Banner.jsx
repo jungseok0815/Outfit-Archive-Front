@@ -7,6 +7,7 @@ import Pagination from '../../../components/common/Pagination/Pagination';
 import { toast } from 'react-toastify';
 import AdminModal from '../../../components/admin/modal/AdminModal';
 import './Banner.css';
+import StatusBadge from '../../../components/common/StatusBadge/StatusBadge';
 
 const PAGE_SIZE = 10;
 
@@ -247,8 +248,8 @@ const BannerManagement = ({ registerTrigger }) => {
                     }
                     footer={
                         <>
-                        <button className="banner-mgmt-btn-cancel" onClick={closeForm} disabled={saving}>취소</button>
-                        <button className="banner-mgmt-btn-save" onClick={handleSave} disabled={saving}>
+                        <button className="admin-btn admin-btn--secondary" onClick={closeForm} disabled={saving}>취소</button>
+                        <button className="admin-btn admin-btn--primary" onClick={handleSave} disabled={saving}>
                             {saving ? '저장 중...' : '저장'}
                         </button>
                         </>
@@ -426,19 +427,19 @@ const BannerManagement = ({ registerTrigger }) => {
                                     <td className="banner-mgmt-desc">{banner.description}</td>
                                     <td>{banner.buttonText}</td>
                                     <td>
-                                        <span className={`banner-mgmt-status ${banner.active ? 'active' : 'inactive'}`}>
+                                        <StatusBadge tone={banner.active ? 'success' : 'neutral'}>
                                             {banner.active ? '활성' : '비활성'}
-                                        </span>
+                                        </StatusBadge>
                                     </td>
                                     <td>
-                                        <div className="banner-mgmt-actions">
-                                            <button className="banner-mgmt-preview-icon-btn" onClick={() => setPreviewBanner(banner)} title="미리보기">
+                                        <div className="admin-icon-actions">
+                                            <button className="admin-icon-btn admin-icon-btn--view" onClick={() => setPreviewBanner(banner)} title="미리보기">
                                                 <Eye size={15} />
                                             </button>
-                                            <button className="banner-mgmt-edit-btn" onClick={() => openEdit(banner)} title="수정">
+                                            <button className="admin-icon-btn" onClick={() => openEdit(banner)} title="수정">
                                                 <Edit2 size={15} />
                                             </button>
-                                            <button className="banner-mgmt-delete-btn" onClick={() => setConfirmTarget(banner)} title="삭제">
+                                            <button className="admin-icon-btn admin-icon-btn--danger" onClick={() => setConfirmTarget(banner)} title="삭제">
                                                 <Trash2 size={15} />
                                             </button>
                                         </div>

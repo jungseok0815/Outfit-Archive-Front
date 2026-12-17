@@ -145,9 +145,9 @@ const AutoCollectModal = ({ onClose }) => {
                         ) : '브랜드를 선택해주세요'}
                     </span>
                     <div className="acm-footer-actions">
-                        <button className="acm-cancel-btn" onClick={onClose} disabled={collecting}>취소</button>
+                        <button className="admin-btn admin-btn--secondary" onClick={onClose} disabled={collecting}>취소</button>
                         <button
-                            className="acm-collect-btn"
+                            className="admin-btn admin-btn--primary"
                             onClick={handleCollect}
                             disabled={collecting || selectedBrandIds.size === 0}
                         >

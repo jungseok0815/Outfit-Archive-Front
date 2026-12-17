@@ -5,6 +5,7 @@ import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
 import { ListCategory, InsertCategory, UpdateCategory, DeleteCategory } from '../../../api/admin/category';
 import { ListKeyword, InsertKeyword, DeleteKeyword } from '../../../api/admin/keyword';
 import './Category.css';
+import StatusBadge from '../../../components/common/StatusBadge/StatusBadge';
 
 const EMPTY_FORM = { name: '', korName: '', engName: '', defaultSizes: '' };
 
@@ -217,7 +218,7 @@ const CategoryManagement = () => {
                             <span className="catmgmt-hint">쉼표(,)로 구분하여 입력하세요.</span>
                         </div>
                     </div>
-                    <button className="catmgmt-submit-btn" type="submit" disabled={submitting}>
+                    <button className="admin-btn admin-btn--primary" type="submit" disabled={submitting}>
                         <Plus size={15} />
                         {submitting ? '등록 중...' : '카테고리 등록'}
                     </button>
@@ -317,27 +318,27 @@ const CategoryManagement = () => {
                                                 )}
                                             </td>
                                             <td>
-                                                <span className={`catmgmt-status ${cat.active ? 'active' : 'inactive'}`}>
+                                                <StatusBadge tone={cat.active ? 'success' : 'neutral'}>
                                                     {cat.active ? '활성' : '비활성'}
-                                                </span>
+                                                </StatusBadge>
                                             </td>
                                             <td>
                                                 {editId === cat.id ? (
-                                                    <div className="catmgmt-action-wrap">
-                                                        <button className="catmgmt-save-btn" onClick={(e) => handleUpdate(e, cat.id)} title="저장">
+                                                    <div className="admin-icon-actions">
+                                                        <button className="admin-icon-btn admin-icon-btn--success" onClick={(e) => handleUpdate(e, cat.id)} title="저장">
                                                             <Check size={14} />
                                                         </button>
-                                                        <button className="catmgmt-cancel-btn" onClick={cancelEdit} title="취소">
+                                                        <button className="admin-icon-btn" onClick={cancelEdit} title="취소">
                                                             <X size={14} />
                                                         </button>
                                                     </div>
                                                 ) : (
-                                                    <div className="catmgmt-action-wrap">
-                                                        <button className="catmgmt-edit-btn" onClick={(e) => startEdit(e, cat)} title="수정">
+                                                    <div className="admin-icon-actions">
+                                                        <button className="admin-icon-btn" onClick={(e) => startEdit(e, cat)} title="수정">
                                                             <Pencil size={14} />
                                                         </button>
                                                         {cat.active && (
-                                                            <button className="catmgmt-delete-btn" onClick={(e) => { e.stopPropagation(); setDeleteTarget(cat); }} title="비활성화">
+                                                            <button className="admin-icon-btn admin-icon-btn--danger" onClick={(e) => { e.stopPropagation(); setDeleteTarget(cat); }} title="비활성화">
                                                                 <Trash2 size={14} />
                                                             </button>
                                                         )}

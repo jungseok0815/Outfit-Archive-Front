@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { CreateCoupon, ListCoupon, UpdateCoupon, DeleteCoupon } from '../../../api/admin/coupon';
 import { ListBrand } from '../../../api/admin/brand';
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
@@ -6,6 +7,7 @@ import Pagination from '../../../components/common/Pagination/Pagination';
 import { toast } from 'react-toastify';
 import AdminModal from '../../../components/admin/modal/AdminModal';
 import './Coupon.css';
+import StatusBadge from '../../../components/common/StatusBadge/StatusBadge';
 
 const PAGE_SIZE = 10;
 
@@ -266,10 +268,10 @@ const CouponManagement = ({ registerTrigger }) => {
                     width={660}
                     footer={
                         <>
-                        <button className="coupon-mgmt-btn-cancel" onClick={closeForm}>
+                        <button className="admin-btn admin-btn--secondary" onClick={closeForm}>
                             취소
                         </button>
-                        <button className="coupon-mgmt-btn-save" onClick={handleSave} disabled={saving}>
+                        <button className="admin-btn admin-btn--primary" onClick={handleSave} disabled={saving}>
                             {saving ? '저장 중...' : editTarget ? '수정 완료' : '쿠폰 생성'}
                         </button>
                         </>
@@ -553,24 +555,25 @@ const CouponManagement = ({ registerTrigger }) => {
                                     </td>
                                     <td>
                                         {isExpired(c.endAt) ? (
-                                            <span className="coupon-status coupon-status--expired">만료</span>
+                                            <StatusBadge tone="neutral">만료</StatusBadge>
                                         ) : isActive(c.startAt, c.endAt) ? (
-                                            <span className="coupon-status coupon-status--active">진행중</span>
+                                            <StatusBadge tone="success">진행중</StatusBadge>
                                         ) : (
-                                            <span className="coupon-status coupon-status--scheduled">예정</span>
+                                            <StatusBadge tone="info">예정</StatusBadge>
                                         )}
                                     </td>
                                     <td>
-                                        <div className="coupon-action-btns">
-                                            <button className="coupon-btn-edit" onClick={() => openEdit(c)}>
-                                                수정
+                                        <div className="admin-icon-actions">
+                                            <button className="admin-icon-btn" onClick={() => openEdit(c)} title="수정">
+                                                <Pencil size={14} />
                                             </button>
                                             <button
-                                                className="coupon-btn-delete"
+                                                className="admin-icon-btn admin-icon-btn--danger"
                                                 onClick={() => handleDelete(c)}
                                                 disabled={deletingId === c.id}
+                                                title="삭제"
                                             >
-                                                {deletingId === c.id ? '...' : '삭제'}
+                                                <Trash2 size={14} />
                                             </button>
                                         </div>
                                     </td>

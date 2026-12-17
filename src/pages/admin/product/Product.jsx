@@ -167,7 +167,7 @@ const ProductManagement = ({ registerTrigger, user }) => {
       {/* 액션 툴바 */}
       <div className="pm-toolbar">
         {selectedIds.size > 0 && (
-          <button className="pm-btn-bulk-delete" onClick={() => setBulkDeleteOpen(true)}>
+          <button className="admin-btn admin-btn--danger" onClick={() => setBulkDeleteOpen(true)}>
             <Trash2 size={14}/>
             {selectedIds.size}개 삭제
           </button>
@@ -176,10 +176,10 @@ const ProductManagement = ({ registerTrigger, user }) => {
           <input type="checkbox" checked={isAllPageSelected} onChange={handleSelectAll}/>
           전체 선택
         </label>
-        <button className="pm-btn-register" onClick={() => handleOpenModal(false)}>
+        <button className="admin-btn admin-btn--primary" onClick={() => handleOpenModal(false)}>
           + 상품 등록
         </button>
-        <button className="pm-btn-excel" onClick={() => excelInputRef.current?.click()} disabled={uploading}>
+        <button className="admin-btn admin-btn--secondary" onClick={() => excelInputRef.current?.click()} disabled={uploading}>
           <FileSpreadsheet size={15}/>
           {uploading ? '등록 중...' : 'ZIP 일괄 등록'}
         </button>

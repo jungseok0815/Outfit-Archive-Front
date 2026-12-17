@@ -4,6 +4,7 @@ import { TrendingUp, TrendingDown, DollarSign, ShoppingBag, Users, ArrowUpRight,
 import * as XLSX from 'xlsx';
 import './Sales.css';
 import { ListOrder } from '../../../api/admin/order';
+import { ORDER_STATUS, ORDER_STATUS_INFO } from '../../../constants/orderStatus';
 import { ADMIN_ROLE } from '../../../constants/adminRole';
 
 const PERIOD_OPTIONS = [
@@ -12,20 +13,6 @@ const PERIOD_OPTIONS = [
     { value: 'monthly', label: '월별' },
     { value: 'yearly', label: '연별' },
 ];
-
-const STATUS_MAP = {
-    PAYMENT_COMPLETE: '결제완료',
-    SHIPPING: '배송중',
-    DELIVERED: '배송완료',
-    CANCELLED: '취소',
-};
-
-const STATUS_COLORS = {
-    PAYMENT_COMPLETE: '#6c5ce7',
-    SHIPPING: '#3498db',
-    DELIVERED: '#27ae60',
-    CANCELLED: '#e74c3c',
-};
 
 const formatCurrency = (value) => {
     if (value >= 100000000) return `${(value / 100000000).toFixed(1)}억`;
@@ -135,7 +122,7 @@ const SalesManagement = ({ user }) => {
     }, []);
 
     // 취소 제외한 실매출 주문
-    const validOrders = useMemo(() => orders.filter(o => o.status !== 'CANCELLED'), [orders]);
+    const validOrders = useMemo(() => orders.filter(o => o.status !== ORDER_STATUS.CANCELLED), [orders]);
 
     // 기간별 집계
     const chartData = useMemo(() => {
@@ -225,7 +212,7 @@ const SalesManagement = ({ user }) => {
         // ── 주문 상태별 현황 ───────────────────────
         rows.push(['[ 주문 상태별 현황 ]']);
         rows.push(['상태', '건수', '비율(%)']);
-        Object.entries(STATUS_MAP).forEach(([key, label]) => {
+        Object.entries(ORDER_STATUS_INFO).forEach(([key, { label }]) => {
             const count = (orders.filter(o => o.status === key)).length;
             const pct = orders.length > 0 ? ((count / orders.length) * 100).toFixed(1) : '0.0';
             rows.push([label, count, pct]);
@@ -237,7 +224,7 @@ const SalesManagement = ({ user }) => {
         rows.push(['주문ID', '주문자', '상품명', '사이즈', '수량', '결제금액', '상태', '주문일시']);
         orders.forEach(o => rows.push([
             o.id, o.userNm, o.productNm, o.sizeNm || '-', o.quantity, o.totalPrice,
-            STATUS_MAP[o.status] || o.status, o.orderDate,
+            ORDER_STATUS_INFO[o.status]?.label || o.status, o.orderDate,
         ]));
 
         const ws = XLSX.utils.aoa_to_sheet(rows);
@@ -311,7 +298,7 @@ const SalesManagement = ({ user }) => {
                         ))}
                     </div>
                 </div>
-                <button className="sales-download-btn" onClick={handleDownload}>
+                <button className="admin-btn admin-btn--secondary" onClick={handleDownload}>
                     <Download size={15} />
                     엑셀 다운로드
                 </button>
@@ -429,9 +416,8 @@ const SalesManagement = ({ user }) => {
 
             {/* 주문 상태별 현황 */}
             <div className="sales-category-grid cols-4">
-                {Object.entries(STATUS_MAP).map(([key, label]) => {
+                {Object.entries(ORDER_STATUS_INFO).map(([key, { label, color }]) => {
                     const count = statusStats[key] || 0;
-                    const color = STATUS_COLORS[key];
                     const percent = orders.length > 0 ? ((count / orders.length) * 100).toFixed(1) : '0.0';
                     return (
                         <div className="sales-category-card" key={key}>

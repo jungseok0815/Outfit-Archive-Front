@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Package, Truck, CheckCircle, Clock, ChevronDown, Search, MapPin, Phone, User, Download } from 'lucide-react';
+import { Package, Truck, CheckCircle, Clock, ChevronDown, MapPin, Phone, User, Download } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import './Order.css';
 import { ListOrder, UpdateOrderStatus, RegisterShipping, DeleteOrder } from '../../../api/admin/order';
@@ -7,25 +7,18 @@ import { toast } from "react-toastify";
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
 import Pagination from '../../../components/common/Pagination/Pagination';
 import { ADMIN_ROLE } from '../../../constants/adminRole';
-
-// 백엔드 OrderStatus enum → 한글 매핑
-const STATUS_MAP = {
-    PAYMENT_COMPLETE: { label: '결제완료', color: '#6c5ce7' },
-    SHIPPING: { label: '배송중', color: '#3498db' },
-    DELIVERED: { label: '배송완료', color: '#27ae60' },
-    CANCELLED: { label: '취소', color: '#e74c3c' },
-};
-
-const STATUS_ORDER = ['PAYMENT_COMPLETE', 'SHIPPING', 'DELIVERED'];
+import { ORDER_STATUS, ORDER_STATUS_INFO, ORDER_STATUS_FLOW } from '../../../constants/orderStatus';
+import StatusBadge from '../../../components/common/StatusBadge/StatusBadge';
+import AdminSearch from '../../../components/admin/AdminSearch/AdminSearch';
 
 const PAGE_SIZE = 10;
 
 const getStatusIcon = (status) => {
     switch (status) {
-        case 'PAYMENT_COMPLETE': return <Clock className="w-4 h-4" />;
-        case 'SHIPPING': return <Truck className="w-4 h-4" />;
-        case 'DELIVERED': return <CheckCircle className="w-4 h-4" />;
-        case 'CANCELLED': return <Clock className="w-4 h-4" />;
+        case ORDER_STATUS.PAYMENT_COMPLETE: return <Clock className="w-4 h-4" />;
+        case ORDER_STATUS.SHIPPING: return <Truck className="w-4 h-4" />;
+        case ORDER_STATUS.DELIVERED: return <CheckCircle className="w-4 h-4" />;
+        case ORDER_STATUS.CANCELLED: return <Clock className="w-4 h-4" />;
         default: return <Clock className="w-4 h-4" />;
     }
 };
@@ -130,7 +123,7 @@ const OrderManagement = ({ user }) => {
         RegisterShipping({ id: order.id, trackingNumber })
             .then(() => {
                 setOrders(prev => prev.map(o => o.id === order.id
-                    ? { ...o, status: 'SHIPPING', trackingNumber }
+                    ? { ...o, status: ORDER_STATUS.SHIPPING, trackingNumber }
                     : o
                 ));
                 setTrackingInputs(prev => ({ ...prev, [order.id]: '' }));
@@ -172,7 +165,7 @@ const OrderManagement = ({ user }) => {
             '쿠폰할인': o.couponDiscount || 0,
             '포인트사용': o.usedPoint || 0,
             '실결제금액': o.actualPayment ?? o.totalPrice,
-            '상태': STATUS_MAP[o.status]?.label || o.status,
+            '상태': ORDER_STATUS_INFO[o.status]?.label || o.status,
             '운송장번호': o.trackingNumber || '',
         }));
         const ws = XLSX.utils.json_to_sheet(rows);
@@ -204,7 +197,7 @@ const OrderManagement = ({ user }) => {
                     <p className="order-summary-label">전체 주문</p>
                     <p className="order-summary-value">{totalOrders}</p>
                 </button>
-                {Object.entries(STATUS_MAP).map(([key, { label, color }]) => (
+                {Object.entries(ORDER_STATUS_INFO).map(([key, { label, color }]) => (
                     <button
                         className={`order-summary-card ${statusFilter === key ? 'order-summary-active' : ''}`}
                         key={key}
@@ -217,18 +210,13 @@ const OrderManagement = ({ user }) => {
             </div>
 
             {/* 검색 */}
-            <div className="order-toolbar">
-                <div className="order-search-box">
-                    <Search className="order-search-icon" />
-                    <input
-                        type="text"
-                        placeholder="주문번호, 상품명, 주문자명 검색"
-                        value={searchTerm}
-                        onChange={handleSearchChange}
-                        className="order-search-input"
-                    />
-                </div>
-                <button className="order-excel-btn" onClick={handleExportExcel}>
+            <div className="admin-toolbar">
+                <AdminSearch
+                    value={searchTerm}
+                    onChange={handleSearchChange}
+                    placeholder="주문번호, 상품명, 주문자명 검색"
+                />
+                <button className="admin-btn admin-btn--secondary" onClick={handleExportExcel}>
                     <Download className="w-4 h-4" />
                     엑셀 다운로드
                 </button>
@@ -248,7 +236,7 @@ const OrderManagement = ({ user }) => {
 
                             <div className="order-date-items">
                                 {group.orders.map((order) => {
-                                    const statusInfo = STATUS_MAP[order.status] || { label: order.status, color: '#999' };
+                                    const statusInfo = ORDER_STATUS_INFO[order.status] || { label: order.status, color: '#999' };
                                     return (
                                         <div
                                             className={`order-item ${expandedOrder === order.id ? 'expanded' : ''}`}
@@ -270,7 +258,6 @@ const OrderManagement = ({ user }) => {
                                                         )}
                                                     </div>
                                                     <div className="order-item-product-info">
-                                                        <span className="order-item-brand">{order.userNm}</span>
                                                         <span className="order-item-name">
                                                             {order.productNm}
                                                             {order.sizeNm && <span className="order-item-size-badge">{order.sizeNm}</span>}
@@ -289,12 +276,10 @@ const OrderManagement = ({ user }) => {
                                                     <span>{order.recipientName}</span>
                                                 </div>
 
-                                                <div
-                                                    className="order-item-status"
-                                                    style={{ '--status-color': statusInfo.color }}
-                                                >
-                                                    {getStatusIcon(order.status)}
-                                                    <span>{statusInfo.label}</span>
+                                                <div className="order-item-status">
+                                                    <StatusBadge size="md" color={statusInfo.color} icon={getStatusIcon(order.status)}>
+                                                        {statusInfo.label}
+                                                    </StatusBadge>
                                                 </div>
 
                                                 <div className="order-item-meta">
@@ -372,7 +357,7 @@ const OrderManagement = ({ user }) => {
                                                         </div>
 
                                                         {/* 발송 등록 - 결제완료 상태일 때만 표시 */}
-                                                        {order.status === 'PAYMENT_COMPLETE' && (
+                                                        {order.status === ORDER_STATUS.PAYMENT_COMPLETE && (
                                                             <div className="order-detail-section order-shipping-register">
                                                                 <h4 className="order-detail-title">발송 등록</h4>
                                                                 <div className="order-shipping-input-row">
@@ -398,16 +383,16 @@ const OrderManagement = ({ user }) => {
                                                         <div className="order-detail-section">
                                                             <h4 className="order-detail-title">배송 상태 관리</h4>
                                                             <div className="order-status-track">
-                                                                {STATUS_ORDER.map((statusKey, i) => {
-                                                                    const currentIdx = STATUS_ORDER.indexOf(order.status);
-                                                                    const isActive = i <= currentIdx && order.status !== 'CANCELLED';
-                                                                    const info = STATUS_MAP[statusKey];
+                                                                {ORDER_STATUS_FLOW.map((statusKey, i) => {
+                                                                    const currentIdx = ORDER_STATUS_FLOW.indexOf(order.status);
+                                                                    const isActive = i <= currentIdx && order.status !== ORDER_STATUS.CANCELLED;
+                                                                    const info = ORDER_STATUS_INFO[statusKey];
                                                                     return (
                                                                         <div
                                                                             className={`order-status-step ${isActive ? 'active' : ''}`}
                                                                             key={statusKey}
-                                                                            onClick={() => order.status !== 'CANCELLED' && handleStatusUpdate(order, statusKey)}
-                                                                            style={{ cursor: order.status !== 'CANCELLED' ? 'pointer' : 'default' }}
+                                                                            onClick={() => order.status !== ORDER_STATUS.CANCELLED && handleStatusUpdate(order, statusKey)}
+                                                                            style={{ cursor: order.status !== ORDER_STATUS.CANCELLED ? 'pointer' : 'default' }}
                                                                         >
                                                                             <div className="order-status-dot" style={isActive ? { backgroundColor: info.color } : {}} />
                                                                             <span className="order-status-step-label">{info.label}</span>
@@ -415,22 +400,22 @@ const OrderManagement = ({ user }) => {
                                                                     );
                                                                 })}
                                                             </div>
-                                                            {order.status === 'CANCELLED' && (
+                                                            {order.status === ORDER_STATUS.CANCELLED && (
                                                                 <div className="order-cancelled-badge">주문 취소됨</div>
                                                             )}
                                                             <div className="flex gap-2 mt-3">
-                                                                {order.status === 'SHIPPING' && (
+                                                                {order.status === ORDER_STATUS.SHIPPING && (
                                                                     <button
                                                                         className="text-xs px-3 py-1.5 bg-green-50 text-green-600 border border-green-200 rounded-md hover:bg-green-100 transition-colors"
-                                                                        onClick={() => handleStatusUpdate(order, 'DELIVERED')}
+                                                                        onClick={() => handleStatusUpdate(order, ORDER_STATUS.DELIVERED)}
                                                                     >
                                                                         배송완료
                                                                     </button>
                                                                 )}
-                                                                {order.status !== 'CANCELLED' && (
+                                                                {order.status !== ORDER_STATUS.CANCELLED && (
                                                                     <button
                                                                         className="text-xs px-3 py-1.5 bg-red-50 text-red-500 border border-red-200 rounded-md hover:bg-red-100 transition-colors"
-                                                                        onClick={() => handleStatusUpdate(order, 'CANCELLED')}
+                                                                        onClick={() => handleStatusUpdate(order, ORDER_STATUS.CANCELLED)}
                                                                     >
                                                                         주문 취소
                                                                     </button>

@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Search, ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
 import { ListProduct } from '../../../api/user/product';
 import { AdminListProductReview, AdminDeleteReview } from '../../../api/admin/review';
 import { toast } from 'react-toastify';
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
 import Pagination from '../../../components/common/Pagination/Pagination';
 import './Review.css';
+import AdminSearch from '../../../components/admin/AdminSearch/AdminSearch';
 import { ADMIN_ROLE } from '../../../constants/adminRole';
 
 const CATEGORY_KOR = {
@@ -232,17 +233,12 @@ const ReviewManagement = ({ user }) => {
   return (
     <div className="review-mgmt">
       {/* 툴바 */}
-      <div className="review-mgmt-toolbar">
-        <div className="review-mgmt-search-box">
-          <Search className="review-mgmt-search-icon" size={16} />
-          <input
-            type="text"
-            className="review-mgmt-search-input"
-            placeholder="상품명, 브랜드 검색"
-            value={inputValue}
-            onChange={handleSearchChange}
-          />
-        </div>
+      <div className="admin-toolbar">
+        <AdminSearch
+          value={inputValue}
+          onChange={handleSearchChange}
+          placeholder="상품명, 브랜드 검색"
+        />
         <span className="review-mgmt-count">전체 상품 {totalProducts}개</span>
       </div>
 
