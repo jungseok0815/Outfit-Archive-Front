@@ -5,6 +5,7 @@ import { ListBrand } from '../../../api/admin/brand';
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
 import Pagination from '../../../components/common/Pagination/Pagination';
 import { toast } from 'react-toastify';
+import AdminModal from '../../../components/admin/modal/AdminModal';
 import './Banner.css';
 
 const PAGE_SIZE = 10;
@@ -231,160 +232,159 @@ const BannerManagement = ({ registerTrigger }) => {
 
             {/* 등록/수정 모달 */}
             {showForm && (
-                <div className="banner-modal-overlay" onClick={closeForm}>
-                    <div className="banner-modal" onClick={e => e.stopPropagation()}>
-                        <div className="banner-modal-header">
-                            <h3 className="banner-modal-title">{editTarget ? '배너 수정' : '배너 등록'}</h3>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <button className="banner-mgmt-preview-btn" onClick={handleFormPreview} type="button">
-                                    <Eye size={14} />
-                                    미리보기
-                                </button>
-                                <button className="banner-modal-close" onClick={closeForm}><X size={16} /></button>
-                            </div>
+                <AdminModal
+                    isOpen
+                    title={editTarget ? '배너 수정' : '배너 등록'}
+                    onClose={closeForm}
+                    closeDisabled={saving}
+                    width={900}
+                    maxHeight="92vh"
+                    headerActions={
+                        <button className="banner-mgmt-preview-btn" onClick={handleFormPreview} type="button">
+                            <Eye size={14} />
+                            미리보기
+                        </button>
+                    }
+                    footer={
+                        <>
+                        <button className="banner-mgmt-btn-cancel" onClick={closeForm} disabled={saving}>취소</button>
+                        <button className="banner-mgmt-btn-save" onClick={handleSave} disabled={saving}>
+                            {saving ? '저장 중...' : '저장'}
+                        </button>
+                        </>
+                    }
+                >
+                    <div className="banner-mgmt-form-body">
+                        {/* 이미지 업로드 */}
+                        <div className="banner-mgmt-image-section">
+                            <span className="banner-mgmt-field-label">배너 이미지</span>
+                            {imagePreview ? (
+                                <div className="banner-mgmt-image-preview-wrap">
+                                    <img src={imagePreview} alt="preview" className="banner-mgmt-image-preview" />
+                                    <button className="banner-mgmt-image-remove" onClick={removeImage} type="button">
+                                        <X size={14} />
+                                    </button>
+                                </div>
+                            ) : (
+                                <div
+                                    className={`banner-mgmt-dropzone ${dragOver ? 'drag-over' : ''}`}
+                                    onClick={() => fileInputRef.current?.click()}
+                                    onDragOver={e => { e.preventDefault(); setDragOver(true); }}
+                                    onDragLeave={() => setDragOver(false)}
+                                    onDrop={handleDrop}
+                                >
+                                    <Upload size={24} className="banner-mgmt-dropzone-icon" />
+                                    <p className="banner-mgmt-dropzone-text">클릭하거나 이미지를 드래그하세요</p>
+                                    <p className="banner-mgmt-dropzone-hint">JPG, PNG, WEBP · 권장 비율 16:4 (1920×480) · 업로드 시 자동 크롭</p>
+                                </div>
+                            )}
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept="image/*"
+                                style={{ display: 'none' }}
+                                onChange={handleFileChange}
+                            />
                         </div>
 
-                        <div className="banner-modal-body">
-                            <div className="banner-mgmt-form-body">
-                                {/* 이미지 업로드 */}
-                                <div className="banner-mgmt-image-section">
-                                    <span className="banner-mgmt-field-label">배너 이미지</span>
-                                    {imagePreview ? (
-                                        <div className="banner-mgmt-image-preview-wrap">
-                                            <img src={imagePreview} alt="preview" className="banner-mgmt-image-preview" />
-                                            <button className="banner-mgmt-image-remove" onClick={removeImage} type="button">
-                                                <X size={14} />
-                                            </button>
-                                        </div>
-                                    ) : (
-                                        <div
-                                            className={`banner-mgmt-dropzone ${dragOver ? 'drag-over' : ''}`}
-                                            onClick={() => fileInputRef.current?.click()}
-                                            onDragOver={e => { e.preventDefault(); setDragOver(true); }}
-                                            onDragLeave={() => setDragOver(false)}
-                                            onDrop={handleDrop}
-                                        >
-                                            <Upload size={24} className="banner-mgmt-dropzone-icon" />
-                                            <p className="banner-mgmt-dropzone-text">클릭하거나 이미지를 드래그하세요</p>
-                                            <p className="banner-mgmt-dropzone-hint">JPG, PNG, WEBP · 권장 비율 16:4 (1920×480) · 업로드 시 자동 크롭</p>
-                                        </div>
-                                    )}
+                        {/* 텍스트 필드 */}
+                        <div className="banner-mgmt-form-grid">
+                            <div className="banner-mgmt-field">
+                                <label>제목</label>
+                                <input
+                                    value={form.title}
+                                    onChange={e => setForm(p => ({ ...p, title: e.target.value }))}
+                                    placeholder="예) Define Your"
+                                />
+                            </div>
+                            <div className="banner-mgmt-field">
+                                <label>강조 텍스트</label>
+                                <input
+                                    value={form.highlight}
+                                    onChange={e => setForm(p => ({ ...p, highlight: e.target.value }))}
+                                    placeholder="예) Style"
+                                />
+                            </div>
+                            <div className="banner-mgmt-field banner-mgmt-field--full">
+                                <label>설명</label>
+                                <input
+                                    value={form.description}
+                                    onChange={e => setForm(p => ({ ...p, description: e.target.value }))}
+                                    placeholder="배너 설명 텍스트"
+                                />
+                            </div>
+                            <div className="banner-mgmt-field">
+                                <label>버튼 텍스트</label>
+                                <input
+                                    value={form.buttonText}
+                                    onChange={e => setForm(p => ({ ...p, buttonText: e.target.value }))}
+                                    placeholder="예) Explore Now"
+                                />
+                            </div>
+                            <div className="banner-mgmt-field">
+                                <label>버튼 클릭 URL</label>
+                                <div className="banner-url-row">
                                     <input
-                                        ref={fileInputRef}
-                                        type="file"
-                                        accept="image/*"
-                                        style={{ display: 'none' }}
-                                        onChange={handleFileChange}
+                                        value={form.buttonUrl}
+                                        onChange={e => setForm(p => ({ ...p, buttonUrl: e.target.value }))}
+                                        placeholder="예) /shop, /brand/1"
                                     />
-                                </div>
-
-                                {/* 텍스트 필드 */}
-                                <div className="banner-mgmt-form-grid">
-                                    <div className="banner-mgmt-field">
-                                        <label>제목</label>
-                                        <input
-                                            value={form.title}
-                                            onChange={e => setForm(p => ({ ...p, title: e.target.value }))}
-                                            placeholder="예) Define Your"
-                                        />
-                                    </div>
-                                    <div className="banner-mgmt-field">
-                                        <label>강조 텍스트</label>
-                                        <input
-                                            value={form.highlight}
-                                            onChange={e => setForm(p => ({ ...p, highlight: e.target.value }))}
-                                            placeholder="예) Style"
-                                        />
-                                    </div>
-                                    <div className="banner-mgmt-field banner-mgmt-field--full">
-                                        <label>설명</label>
-                                        <input
-                                            value={form.description}
-                                            onChange={e => setForm(p => ({ ...p, description: e.target.value }))}
-                                            placeholder="배너 설명 텍스트"
-                                        />
-                                    </div>
-                                    <div className="banner-mgmt-field">
-                                        <label>버튼 텍스트</label>
-                                        <input
-                                            value={form.buttonText}
-                                            onChange={e => setForm(p => ({ ...p, buttonText: e.target.value }))}
-                                            placeholder="예) Explore Now"
-                                        />
-                                    </div>
-                                    <div className="banner-mgmt-field">
-                                        <label>버튼 클릭 URL</label>
-                                        <div className="banner-url-row">
-                                            <input
-                                                value={form.buttonUrl}
-                                                onChange={e => setForm(p => ({ ...p, buttonUrl: e.target.value }))}
-                                                placeholder="예) /shop, /brand/1"
-                                            />
-                                            <div className="banner-brand-drop-wrap">
-                                                <button
-                                                    type="button"
-                                                    className="banner-brand-drop-btn"
-                                                    onClick={() => setBrandDropOpen(p => !p)}
-                                                >
-                                                    브랜드 선택 <ChevronDown size={13} />
-                                                </button>
-                                                {brandDropOpen && (
-                                                    <div className="banner-brand-drop-list">
-                                                        {brands.length === 0
-                                                            ? <div className="banner-brand-drop-empty">브랜드 없음</div>
-                                                            : brands.map(b => (
-                                                                <button
-                                                                    key={b.id}
-                                                                    type="button"
-                                                                    className="banner-brand-drop-item"
-                                                                    onClick={() => {
-                                                                        setForm(p => ({ ...p, buttonUrl: `/brand/${b.id}` }));
-                                                                        setBrandDropOpen(false);
-                                                                    }}
-                                                                >
-                                                                    {b.brandNm}
-                                                                    <span className="banner-brand-drop-url">/brand/{b.id}</span>
-                                                                </button>
-                                                            ))
-                                                        }
-                                                    </div>
-                                                )}
+                                    <div className="banner-brand-drop-wrap">
+                                        <button
+                                            type="button"
+                                            className="banner-brand-drop-btn"
+                                            onClick={() => setBrandDropOpen(p => !p)}
+                                        >
+                                            브랜드 선택 <ChevronDown size={13} />
+                                        </button>
+                                        {brandDropOpen && (
+                                            <div className="banner-brand-drop-list">
+                                                {brands.length === 0
+                                                    ? <div className="banner-brand-drop-empty">브랜드 없음</div>
+                                                    : brands.map(b => (
+                                                        <button
+                                                            key={b.id}
+                                                            type="button"
+                                                            className="banner-brand-drop-item"
+                                                            onClick={() => {
+                                                                setForm(p => ({ ...p, buttonUrl: `/brand/${b.id}` }));
+                                                                setBrandDropOpen(false);
+                                                            }}
+                                                        >
+                                                            {b.brandNm}
+                                                            <span className="banner-brand-drop-url">/brand/{b.id}</span>
+                                                        </button>
+                                                    ))
+                                                }
                                             </div>
-                                        </div>
-                                    </div>
-                                    <div className="banner-mgmt-field">
-                                        <label>순서</label>
-                                        <input
-                                            type="number"
-                                            min="1"
-                                            value={form.sortOrder}
-                                            onChange={e => setForm(p => ({ ...p, sortOrder: Number(e.target.value) }))}
-                                        />
-                                    </div>
-                                    <div className="banner-mgmt-field">
-                                        <label>활성화</label>
-                                        <label className="banner-mgmt-toggle">
-                                            <input
-                                                type="checkbox"
-                                                checked={form.active}
-                                                onChange={e => setForm(p => ({ ...p, active: e.target.checked }))}
-                                            />
-                                            <span className="banner-mgmt-toggle-slider" />
-                                            <span className="banner-mgmt-toggle-label">{form.active ? '활성' : '비활성'}</span>
-                                        </label>
+                                        )}
                                     </div>
                                 </div>
                             </div>
-                        </div>
-
-                        <div className="banner-modal-footer">
-                            <button className="banner-mgmt-btn-cancel" onClick={closeForm} disabled={saving}>취소</button>
-                            <button className="banner-mgmt-btn-save" onClick={handleSave} disabled={saving}>
-                                {saving ? '저장 중...' : '저장'}
-                            </button>
+                            <div className="banner-mgmt-field">
+                                <label>순서</label>
+                                <input
+                                    type="number"
+                                    min="1"
+                                    value={form.sortOrder}
+                                    onChange={e => setForm(p => ({ ...p, sortOrder: Number(e.target.value) }))}
+                                />
+                            </div>
+                            <div className="banner-mgmt-field">
+                                <label>활성화</label>
+                                <label className="banner-mgmt-toggle">
+                                    <input
+                                        type="checkbox"
+                                        checked={form.active}
+                                        onChange={e => setForm(p => ({ ...p, active: e.target.checked }))}
+                                    />
+                                    <span className="banner-mgmt-toggle-slider" />
+                                    <span className="banner-mgmt-toggle-label">{form.active ? '활성' : '비활성'}</span>
+                                </label>
+                            </div>
                         </div>
                     </div>
-                </div>
+                </AdminModal>
             )}
 
             <div className="banner-mgmt-table-wrap">

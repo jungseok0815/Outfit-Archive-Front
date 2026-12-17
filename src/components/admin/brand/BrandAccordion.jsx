@@ -1,9 +1,10 @@
 import { useState, useMemo } from 'react';
-import { ChevronDown, Edit2, Package, Trash2, X } from 'lucide-react';
+import { ChevronDown, Edit2, Package, Trash2 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import BrandItemCard from './BrandItemCard';
 import ProductModal from '../../common/Modal/ProductModal';
 import { DeleteProduct } from '../../../api/admin/product';
+import AdminModal from '../modal/AdminModal';
 import '../../../pages/admin/brand/BrandContent.css';
 
 const CATEGORY_KOR = {
@@ -251,25 +252,15 @@ const BrandAccordion = ({ brand, id, onRefresh, isSelected, onToggleSelect }) =>
 
             {/* 브랜드 수정 모달 */}
             {showEditForm && (
-                <div className="brand-modal-overlay" onClick={() => setShowEditForm(false)}>
-                    <div className="brand-modal" onClick={e => e.stopPropagation()}>
-                        <div className="brand-modal-header">
-                            <h3 className="brand-modal-title">브랜드 수정</h3>
-                            <button className="brand-modal-close" onClick={() => setShowEditForm(false)}>
-                                <X size={16} />
-                            </button>
-                        </div>
-                        <div className="brand-modal-body">
-                            <BrandItemCard
-                                brand={brand}
-                                onSuccess={() => {
-                                    setShowEditForm(false);
-                                    onRefresh();
-                                }}
-                            />
-                        </div>
-                    </div>
-                </div>
+                <AdminModal isOpen title="브랜드 수정" onClose={() => setShowEditForm(false)}>
+                    <BrandItemCard
+                        brand={brand}
+                        onSuccess={() => {
+                            setShowEditForm(false);
+                            onRefresh();
+                        }}
+                    />
+                </AdminModal>
             )}
 
             {/* 상품 삭제 확인 모달 */}

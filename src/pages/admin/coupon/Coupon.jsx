@@ -4,6 +4,7 @@ import { ListBrand } from '../../../api/admin/brand';
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
 import Pagination from '../../../components/common/Pagination/Pagination';
 import { toast } from 'react-toastify';
+import AdminModal from '../../../components/admin/modal/AdminModal';
 import './Coupon.css';
 
 const PAGE_SIZE = 10;
@@ -258,255 +259,240 @@ const CouponManagement = ({ registerTrigger }) => {
 
             {/* 등록/수정 모달 */}
             {showForm && (
-                <div className="coupon-modal-overlay" onClick={closeForm}>
-                    <div className="coupon-modal" onClick={(e) => e.stopPropagation()}>
-
-                        {/* 모달 헤더 */}
-                        <div className="coupon-modal-header">
-                            <h2 className="coupon-modal-title">
-                                {editTarget ? `쿠폰 수정 — ${editTarget.code}` : '새 쿠폰 생성'}
-                            </h2>
-                            <button className="coupon-modal-close" onClick={closeForm}>
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-                                    <line x1="18" y1="6" x2="6" y2="18" />
-                                    <line x1="6" y1="6" x2="18" y2="18" />
-                                </svg>
-                            </button>
+                <AdminModal
+                    isOpen
+                    title={editTarget ? `쿠폰 수정 — ${editTarget.code}` : '새 쿠폰 생성'}
+                    onClose={closeForm}
+                    width={660}
+                    footer={
+                        <>
+                        <button className="coupon-mgmt-btn-cancel" onClick={closeForm}>
+                            취소
+                        </button>
+                        <button className="coupon-mgmt-btn-save" onClick={handleSave} disabled={saving}>
+                            {saving ? '저장 중...' : editTarget ? '수정 완료' : '쿠폰 생성'}
+                        </button>
+                        </>
+                    }
+                >
+                    <div className="coupon-mgmt-grid">
+                        <div className="coupon-mgmt-field">
+                            <label>쿠폰 코드 <span className="required">*</span></label>
+                            <input
+                                type="text"
+                                name="code"
+                                value={form.code}
+                                onChange={handleChange}
+                                placeholder="예: SUMMER2024"
+                                disabled={!!editTarget}
+                                className={editTarget ? 'coupon-mgmt-input-disabled' : ''}
+                            />
+                            {editTarget && <span className="coupon-mgmt-hint">코드는 수정할 수 없습니다.</span>}
+                        </div>
+                        <div className="coupon-mgmt-field">
+                            <label>쿠폰명 <span className="required">*</span></label>
+                            <input
+                                type="text"
+                                name="name"
+                                value={form.name}
+                                onChange={handleChange}
+                                placeholder="예: 여름 할인 쿠폰"
+                            />
                         </div>
 
-                        {/* 모달 바디 */}
-                        <div className="coupon-modal-body">
-                            <div className="coupon-mgmt-grid">
-                                <div className="coupon-mgmt-field">
-                                    <label>쿠폰 코드 <span className="required">*</span></label>
-                                    <input
-                                        type="text"
-                                        name="code"
-                                        value={form.code}
-                                        onChange={handleChange}
-                                        placeholder="예: SUMMER2024"
-                                        disabled={!!editTarget}
-                                        className={editTarget ? 'coupon-mgmt-input-disabled' : ''}
-                                    />
-                                    {editTarget && <span className="coupon-mgmt-hint">코드는 수정할 수 없습니다.</span>}
-                                </div>
-                                <div className="coupon-mgmt-field">
-                                    <label>쿠폰명 <span className="required">*</span></label>
-                                    <input
-                                        type="text"
-                                        name="name"
-                                        value={form.name}
-                                        onChange={handleChange}
-                                        placeholder="예: 여름 할인 쿠폰"
-                                    />
-                                </div>
+                        <div className="coupon-mgmt-field">
+                            <label>할인 유형 <span className="required">*</span></label>
+                            <select name="discountType" value={form.discountType} onChange={handleChange}>
+                                <option value="FIXED">정액 할인 (원)</option>
+                                <option value="PERCENT">정률 할인 (%)</option>
+                            </select>
+                        </div>
+                        <div className="coupon-mgmt-field">
+                            <label>
+                                {form.discountType === 'FIXED' ? '할인 금액 (원)' : '할인율 (%)'}
+                                <span className="required"> *</span>
+                            </label>
+                            <input
+                                type="number"
+                                name="discountValue"
+                                value={form.discountValue}
+                                onChange={handleChange}
+                                placeholder={form.discountType === 'FIXED' ? '예: 3000' : '예: 10'}
+                                min="1"
+                                max={form.discountType === 'PERCENT' ? 100 : undefined}
+                            />
+                        </div>
 
-                                <div className="coupon-mgmt-field">
-                                    <label>할인 유형 <span className="required">*</span></label>
-                                    <select name="discountType" value={form.discountType} onChange={handleChange}>
-                                        <option value="FIXED">정액 할인 (원)</option>
-                                        <option value="PERCENT">정률 할인 (%)</option>
-                                    </select>
-                                </div>
-                                <div className="coupon-mgmt-field">
-                                    <label>
-                                        {form.discountType === 'FIXED' ? '할인 금액 (원)' : '할인율 (%)'}
-                                        <span className="required"> *</span>
-                                    </label>
-                                    <input
-                                        type="number"
-                                        name="discountValue"
-                                        value={form.discountValue}
-                                        onChange={handleChange}
-                                        placeholder={form.discountType === 'FIXED' ? '예: 3000' : '예: 10'}
-                                        min="1"
-                                        max={form.discountType === 'PERCENT' ? 100 : undefined}
-                                    />
-                                </div>
-
-                                <div className="coupon-mgmt-field">
-                                    <label>최소 주문금액 (원) <span className="required">*</span></label>
-                                    <input
-                                        type="number"
-                                        name="minOrderPrice"
-                                        value={form.minOrderPrice}
-                                        onChange={handleChange}
-                                        placeholder="예: 30000"
-                                        min="0"
-                                    />
-                                </div>
-                                <div className="coupon-mgmt-field">
-                                    <label>최대 할인금액 (원) <span className="required">*</span></label>
-                                    <input
-                                        type="number"
-                                        name="maxDiscountPrice"
-                                        value={form.maxDiscountPrice}
-                                        onChange={handleChange}
-                                        placeholder="예: 5000"
-                                        min="1"
-                                    />
-                                    {form.discountType === 'FIXED' && (
-                                        <span className="coupon-mgmt-hint">정액 할인 시 최대 할인금액과 동일하게 입력하세요.</span>
-                                    )}
-                                </div>
-
-                                <div className="coupon-mgmt-field">
-                                    <label>총 발급 수량 <span className="required">*</span></label>
-                                    <input
-                                        type="number"
-                                        name="totalQuantity"
-                                        value={form.totalQuantity}
-                                        onChange={handleChange}
-                                        placeholder="예: 100"
-                                        min={editTarget ? editTarget.issuedCount : 1}
-                                    />
-                                    {editTarget && editTarget.issuedCount > 0 && (
-                                        <span className="coupon-mgmt-hint">현재 {editTarget.issuedCount}개 발급됨 — 이보다 작게 설정 불가</span>
-                                    )}
-                                </div>
-
-                                <div className="coupon-mgmt-field coupon-mgmt-field--date">
-                                    <label>유효 시작일 <span className="required">*</span></label>
-                                    <input
-                                        type="datetime-local"
-                                        name="startAt"
-                                        value={form.startAt}
-                                        onChange={handleChange}
-                                    />
-                                </div>
-                                <div className="coupon-mgmt-field coupon-mgmt-field--date">
-                                    <label>유효 종료일 <span className="required">*</span></label>
-                                    <input
-                                        type="datetime-local"
-                                        name="endAt"
-                                        value={form.endAt}
-                                        onChange={handleChange}
-                                    />
-                                </div>
-                            </div>
-
-                            {/* 적용 대상 */}
-                            <div className="coupon-target-section">
-                                <div className="coupon-target-section-header">
-                                    <span className="coupon-target-section-title">적용 대상</span>
-                                    <span className="coupon-target-section-hint">
-                                        선택하지 않으면 전체 상품에 적용됩니다
-                                    </span>
-                                </div>
-
-                                {/* 카테고리 */}
-                                <div className="coupon-target-group">
-                                    <div className="coupon-target-group-label">
-                                        카테고리
-                                        {form.targetCategories.length > 0 && (
-                                            <span className="coupon-target-count">{form.targetCategories.length}개 선택</span>
-                                        )}
-                                    </div>
-                                    <div className="coupon-chip-group">
-                                        {CATEGORIES.map(cat => (
-                                            <button
-                                                key={cat.value}
-                                                type="button"
-                                                className={`coupon-chip ${form.targetCategories.includes(cat.value) ? 'active' : ''}`}
-                                                onClick={() => toggleCategory(cat.value)}
-                                            >
-                                                {cat.label}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* 브랜드 */}
-                                <div className="coupon-target-group">
-                                    <div className="coupon-target-group-label">
-                                        브랜드
-                                        {form.targetBrandIds.length > 0 && (
-                                            <span className="coupon-target-count">{form.targetBrandIds.length}개 선택</span>
-                                        )}
-                                    </div>
-                                    <input
-                                        className="coupon-brand-search"
-                                        type="text"
-                                        placeholder="브랜드 검색..."
-                                        value={brandSearch}
-                                        onChange={e => setBrandSearch(e.target.value)}
-                                    />
-                                    <div className="coupon-brand-list">
-                                        {filteredBrands.length === 0 ? (
-                                            <p className="coupon-brand-empty">검색 결과가 없습니다.</p>
-                                        ) : (
-                                            filteredBrands.map(brand => (
-                                                <label key={brand.id} className="coupon-brand-item">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={form.targetBrandIds.includes(brand.id)}
-                                                        onChange={() => toggleBrand(brand.id)}
-                                                    />
-                                                    <span className="coupon-brand-name">{brand.brandNm}</span>
-                                                </label>
-                                            ))
-                                        )}
-                                    </div>
-                                    {form.targetBrandIds.length > 0 && (
-                                        <div className="coupon-brand-selected-tags">
-                                            {form.targetBrandIds.map(id => {
-                                                const b = brands.find(br => br.id === id);
-                                                return b ? (
-                                                    <span key={id} className="coupon-brand-tag">
-                                                        {b.brandNm}
-                                                        <button type="button" onClick={() => toggleBrand(id)}>×</button>
-                                                    </span>
-                                                ) : null;
-                                            })}
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* 미리보기 */}
-                            {form.discountValue && form.name && (
-                                <div className="coupon-preview">
-                                    <div className="coupon-preview-card">
-                                        <div className="coupon-preview-left">
-                                            <span className="coupon-preview-name">{form.name}</span>
-                                            <span className="coupon-preview-code">{form.code || 'CODE'}</span>
-                                            {form.minOrderPrice && (
-                                                <span className="coupon-preview-min">{Number(form.minOrderPrice).toLocaleString()}원 이상 구매 시</span>
-                                            )}
-                                            {(form.targetCategories.length > 0 || form.targetBrandIds.length > 0) && (
-                                                <span className="coupon-preview-target">
-                                                    {[
-                                                        ...form.targetCategories.map(c => CATEGORIES.find(x => x.value === c)?.label || c),
-                                                        ...form.targetBrandIds.map(id => brands.find(b => b.id === id)?.brandNm || ''),
-                                                    ].filter(Boolean).join(', ')} 전용
-                                                </span>
-                                            )}
-                                        </div>
-                                        <div className="coupon-preview-right">
-                                            <span className="coupon-preview-discount">
-                                                {form.discountType === 'FIXED'
-                                                    ? `${Number(form.discountValue).toLocaleString()}원`
-                                                    : `${form.discountValue}%`}
-                                            </span>
-                                            <span className="coupon-preview-discount-label">할인</span>
-                                        </div>
-                                    </div>
-                                </div>
+                        <div className="coupon-mgmt-field">
+                            <label>최소 주문금액 (원) <span className="required">*</span></label>
+                            <input
+                                type="number"
+                                name="minOrderPrice"
+                                value={form.minOrderPrice}
+                                onChange={handleChange}
+                                placeholder="예: 30000"
+                                min="0"
+                            />
+                        </div>
+                        <div className="coupon-mgmt-field">
+                            <label>최대 할인금액 (원) <span className="required">*</span></label>
+                            <input
+                                type="number"
+                                name="maxDiscountPrice"
+                                value={form.maxDiscountPrice}
+                                onChange={handleChange}
+                                placeholder="예: 5000"
+                                min="1"
+                            />
+                            {form.discountType === 'FIXED' && (
+                                <span className="coupon-mgmt-hint">정액 할인 시 최대 할인금액과 동일하게 입력하세요.</span>
                             )}
                         </div>
 
-                        {/* 모달 푸터 */}
-                        <div className="coupon-modal-footer">
-                            <button className="coupon-mgmt-btn-cancel" onClick={closeForm}>
-                                취소
-                            </button>
-                            <button className="coupon-mgmt-btn-save" onClick={handleSave} disabled={saving}>
-                                {saving ? '저장 중...' : editTarget ? '수정 완료' : '쿠폰 생성'}
-                            </button>
+                        <div className="coupon-mgmt-field">
+                            <label>총 발급 수량 <span className="required">*</span></label>
+                            <input
+                                type="number"
+                                name="totalQuantity"
+                                value={form.totalQuantity}
+                                onChange={handleChange}
+                                placeholder="예: 100"
+                                min={editTarget ? editTarget.issuedCount : 1}
+                            />
+                            {editTarget && editTarget.issuedCount > 0 && (
+                                <span className="coupon-mgmt-hint">현재 {editTarget.issuedCount}개 발급됨 — 이보다 작게 설정 불가</span>
+                            )}
                         </div>
 
+                        <div className="coupon-mgmt-field coupon-mgmt-field--date">
+                            <label>유효 시작일 <span className="required">*</span></label>
+                            <input
+                                type="datetime-local"
+                                name="startAt"
+                                value={form.startAt}
+                                onChange={handleChange}
+                            />
+                        </div>
+                        <div className="coupon-mgmt-field coupon-mgmt-field--date">
+                            <label>유효 종료일 <span className="required">*</span></label>
+                            <input
+                                type="datetime-local"
+                                name="endAt"
+                                value={form.endAt}
+                                onChange={handleChange}
+                            />
+                        </div>
                     </div>
-                </div>
+
+                    {/* 적용 대상 */}
+                    <div className="coupon-target-section">
+                        <div className="coupon-target-section-header">
+                            <span className="coupon-target-section-title">적용 대상</span>
+                            <span className="coupon-target-section-hint">
+                                선택하지 않으면 전체 상품에 적용됩니다
+                            </span>
+                        </div>
+
+                        {/* 카테고리 */}
+                        <div className="coupon-target-group">
+                            <div className="coupon-target-group-label">
+                                카테고리
+                                {form.targetCategories.length > 0 && (
+                                    <span className="coupon-target-count">{form.targetCategories.length}개 선택</span>
+                                )}
+                            </div>
+                            <div className="coupon-chip-group">
+                                {CATEGORIES.map(cat => (
+                                    <button
+                                        key={cat.value}
+                                        type="button"
+                                        className={`coupon-chip ${form.targetCategories.includes(cat.value) ? 'active' : ''}`}
+                                        onClick={() => toggleCategory(cat.value)}
+                                    >
+                                        {cat.label}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* 브랜드 */}
+                        <div className="coupon-target-group">
+                            <div className="coupon-target-group-label">
+                                브랜드
+                                {form.targetBrandIds.length > 0 && (
+                                    <span className="coupon-target-count">{form.targetBrandIds.length}개 선택</span>
+                                )}
+                            </div>
+                            <input
+                                className="coupon-brand-search"
+                                type="text"
+                                placeholder="브랜드 검색..."
+                                value={brandSearch}
+                                onChange={e => setBrandSearch(e.target.value)}
+                            />
+                            <div className="coupon-brand-list">
+                                {filteredBrands.length === 0 ? (
+                                    <p className="coupon-brand-empty">검색 결과가 없습니다.</p>
+                                ) : (
+                                    filteredBrands.map(brand => (
+                                        <label key={brand.id} className="coupon-brand-item">
+                                            <input
+                                                type="checkbox"
+                                                checked={form.targetBrandIds.includes(brand.id)}
+                                                onChange={() => toggleBrand(brand.id)}
+                                            />
+                                            <span className="coupon-brand-name">{brand.brandNm}</span>
+                                        </label>
+                                    ))
+                                )}
+                            </div>
+                            {form.targetBrandIds.length > 0 && (
+                                <div className="coupon-brand-selected-tags">
+                                    {form.targetBrandIds.map(id => {
+                                        const b = brands.find(br => br.id === id);
+                                        return b ? (
+                                            <span key={id} className="coupon-brand-tag">
+                                                {b.brandNm}
+                                                <button type="button" onClick={() => toggleBrand(id)}>×</button>
+                                            </span>
+                                        ) : null;
+                                    })}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* 미리보기 */}
+                    {form.discountValue && form.name && (
+                        <div className="coupon-preview">
+                            <div className="coupon-preview-card">
+                                <div className="coupon-preview-left">
+                                    <span className="coupon-preview-name">{form.name}</span>
+                                    <span className="coupon-preview-code">{form.code || 'CODE'}</span>
+                                    {form.minOrderPrice && (
+                                        <span className="coupon-preview-min">{Number(form.minOrderPrice).toLocaleString()}원 이상 구매 시</span>
+                                    )}
+                                    {(form.targetCategories.length > 0 || form.targetBrandIds.length > 0) && (
+                                        <span className="coupon-preview-target">
+                                            {[
+                                                ...form.targetCategories.map(c => CATEGORIES.find(x => x.value === c)?.label || c),
+                                                ...form.targetBrandIds.map(id => brands.find(b => b.id === id)?.brandNm || ''),
+                                            ].filter(Boolean).join(', ')} 전용
+                                        </span>
+                                    )}
+                                </div>
+                                <div className="coupon-preview-right">
+                                    <span className="coupon-preview-discount">
+                                        {form.discountType === 'FIXED'
+                                            ? `${Number(form.discountValue).toLocaleString()}원`
+                                            : `${form.discountValue}%`}
+                                    </span>
+                                    <span className="coupon-preview-discount-label">할인</span>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </AdminModal>
             )}
 
             {/* 쿠폰 목록 테이블 */}

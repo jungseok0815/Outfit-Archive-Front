@@ -1,88 +1,3 @@
-.acm-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.45);
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-}
-
-.acm-modal {
-    background: #fff;
-    border-radius: 16px;
-    width: 100%;
-    max-width: 520px;
-    height: 92vh;
-    display: flex;
-    flex-direction: column;
-    box-shadow: 0 16px 56px rgba(0, 0, 0, 0.18);
-    overflow: hidden;
-}
-
-/* ===== 헤더 ===== */
-.acm-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    padding: 20px 20px 16px;
-    border-bottom: 1px solid #f3f4f6;
-    flex-shrink: 0;
-    gap: 12px;
-}
-
-.acm-header-left {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-}
-
-.acm-header-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background: #1a1a2e;
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.acm-title {
-    font-size: 15px;
-    font-weight: 700;
-    color: #111827;
-    margin: 0 0 3px;
-}
-
-.acm-subtitle {
-    font-size: 12px;
-    color: #9ca3af;
-    margin: 0;
-    line-height: 1.5;
-}
-
-.acm-close {
-    width: 30px;
-    height: 30px;
-    border: none;
-    background: #f3f4f6;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    color: #6b7280;
-    flex-shrink: 0;
-    transition: background 0.15s;
-}
-
-.acm-close:hover {
-    background: #e5e7eb;
-    color: #111827;
-}
 
 /* ===== 툴바 ===== */
 .acm-toolbar {
@@ -427,14 +342,19 @@
 }
 
 /* ===== 푸터 ===== */
-.acm-footer {
-    display: flex;
-    align-items: center;
+/* AdminModal 푸터에 덧붙이는 레이아웃 (왼쪽: 선택 개수, 오른쪽: 버튼) */
+.admin-modal-footer.acm-footer {
     justify-content: space-between;
-    padding: 14px 20px;
-    border-top: 1px solid #f3f4f6;
-    flex-shrink: 0;
     gap: 12px;
+    padding: 14px 20px;
+}
+
+/* AdminModal 본문 대신 섹션들이 각자 스크롤하도록 */
+.admin-modal-body.acm-body {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
 .acm-footer-count {

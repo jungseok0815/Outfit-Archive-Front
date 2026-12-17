@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef } from "react";
-import { X, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { toast } from "react-toastify";
 import BrandAccordion from "../../../components/admin/brand/BrandAccordion";
 import BrandItemCard from "../../../components/admin/brand/BrandItemCard";
 import Pagination from "../../../components/common/Pagination/Pagination";
 import { DeleteBrand } from "../../../api/admin/brand";
+import AdminModal from "../../../components/admin/modal/AdminModal";
 import "./BrandContent.css";
 
 const BrandManagementContent = ({
@@ -140,19 +141,9 @@ const BrandManagementContent = ({
 
             {/* 브랜드 등록 모달 */}
             {modalOpen && (
-                <div className="brand-modal-overlay" onClick={() => setModalOpen(false)}>
-                    <div className="brand-modal" onClick={e => e.stopPropagation()}>
-                        <div className="brand-modal-header">
-                            <h3 className="brand-modal-title">브랜드 등록</h3>
-                            <button className="brand-modal-close" onClick={() => setModalOpen(false)}>
-                                <X size={16} />
-                            </button>
-                        </div>
-                        <div className="brand-modal-body">
-                            <BrandItemCard onSuccess={() => { setModalOpen(false); onRefresh(); }} />
-                        </div>
-                    </div>
-                </div>
+                <AdminModal isOpen title="브랜드 등록" onClose={() => setModalOpen(false)}>
+                    <BrandItemCard onSuccess={() => { setModalOpen(false); onRefresh(); }} />
+                </AdminModal>
             )}
 
             {/* 삭제 확인 모달 */}
