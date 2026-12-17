@@ -1,10 +1,11 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Package, Truck, CheckCircle, Clock, ChevronDown, ChevronLeft, ChevronRight, Search, MapPin, Phone, User, Download } from 'lucide-react';
 import * as XLSX from 'xlsx';
-import './OrderManagement.css';
+import './Order.css';
 import { ListOrder, UpdateOrderStatus, RegisterShipping, DeleteOrder } from '../../../api/admin/order';
 import { toast } from "react-toastify";
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
+import { ADMIN_ROLE } from '../../../constants/adminRole';
 
 // 백엔드 OrderStatus enum → 한글 매핑
 const STATUS_MAP = {
@@ -41,7 +42,7 @@ const formatDateKey = (dateStr) => {
 };
 
 const OrderManagement = ({ user }) => {
-    const brandId = user?.adminRole === 'PARTNER' ? user?.brandId : null;
+    const brandId = user?.adminRole === ADMIN_ROLE.PARTNER ? user?.brandId : null;
 
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(false);

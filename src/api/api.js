@@ -1,5 +1,10 @@
 import axios from "axios";
 
+// src/api 주석 표기법
+// 요청: { ... } = JSON body, ?a, b = 쿼리 파라미터, path id = URL 경로 변수, 요청(multipart) = FormData
+// 응답: Page<T> = Spring 페이지 응답 { content: T[], totalPages, totalElements, number, size, first, last, ... }
+// 응답: 없음 = body 없이 상태 코드만 반환 (괄호 안 숫자가 없으면 200)
+
 const api = axios.create({
     baseURL: process.env.REACT_APP_API_URL,
     withCredentials: true,  // 쿠키 처리를 위해 필수

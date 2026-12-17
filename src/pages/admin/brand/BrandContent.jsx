@@ -5,7 +5,7 @@ import BrandAccordion from "../../../components/admin/brand/BrandAccordion";
 import BrandItemCard from "../../../components/admin/brand/BrandItemCard";
 import Pagination from "../../../components/common/Pagination/Pagination";
 import { DeleteBrand } from "../../../api/admin/brand";
-import "./BrandManagementContent.css";
+import "./BrandContent.css";
 
 const BrandManagementContent = ({
     brands, loading, registerTrigger, onRefresh,

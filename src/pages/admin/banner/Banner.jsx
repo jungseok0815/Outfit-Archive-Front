@@ -5,7 +5,7 @@ import { ListBrand } from '../../../api/admin/brand';
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
 import Pagination from '../../../components/common/Pagination/Pagination';
 import { toast } from 'react-toastify';
-import './BannerManagement.css';
+import './Banner.css';
 
 const PAGE_SIZE = 10;
 

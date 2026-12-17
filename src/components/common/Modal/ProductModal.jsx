@@ -6,6 +6,7 @@ import { InsertProduct, UpdateProduct, DeleteProduct, HideProduct } from "../../
 import { ImagePlus, X } from 'lucide-react'
 import { toast } from "react-toastify";
 import { CancelButton, DeleteButton, SubmitButton } from "../Button/Button";
+import { ADMIN_ROLE } from "../../../constants/adminRole";
 
 const ProductModal = ({ isOpen, onClose, updateProduct, product, user }) => {
 
@@ -417,7 +418,7 @@ const ProductModal = ({ isOpen, onClose, updateProduct, product, user }) => {
                   {hidden ? '👁 노출하기' : '🚫 숨김처리'}
                 </button>
               )}
-              {product && user?.adminRole !== 'PARTNER' && (
+              {product && user?.adminRole !== ADMIN_ROLE.PARTNER && (
                 <DeleteButton onClick={handlerDeleteProduct} children={"삭제"}/>
               )}
               <CancelButton onClick={onClose} children={"취소"}/>

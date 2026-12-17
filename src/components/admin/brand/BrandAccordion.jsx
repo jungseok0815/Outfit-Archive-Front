@@ -4,7 +4,7 @@ import { toast } from 'react-toastify';
 import BrandItemCard from './BrandItemCard';
 import ProductModal from '../../common/Modal/ProductModal';
 import { DeleteProduct } from '../../../api/admin/product';
-import '../../../pages/admin/brandManagement/BrandManagementContent.css';
+import '../../../pages/admin/brand/BrandContent.css';
 
 const CATEGORY_KOR = {
     TOP: '상의', BOTTOM: '하의', OUTER: '아우터',

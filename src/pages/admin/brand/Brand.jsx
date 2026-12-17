@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import BrandManagementSearchbar from "./BrandManagementSearchbar";
-import BrandManagementContent from './BrandManagementContent';
+import BrandManagementSearchbar from "./BrandSearchbar";
+import BrandManagementContent from './BrandContent';
 import AutoCollectModal from '../../../components/admin/brand/AutoCollectModal';
 import { ListBrand } from '../../../api/admin/brand';
 import { ListProduct } from '../../../api/admin/product';

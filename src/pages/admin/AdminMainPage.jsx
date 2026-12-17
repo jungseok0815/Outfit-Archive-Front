@@ -1,20 +1,21 @@
 import { React, useState } from "react";
 import { useAuth } from "../../store/context/UserContext";
 import "../../styles/admin/AdminMainPage.css";
-import BrandManagement from "../admin/brandManagement/BrandManagement";
-import ProductManagement from "../admin/productManagement/ProductManagement";
-import OrderManagement from "../admin/orderManagement/OrderManagement";
-import SalesManagement from "../admin/saleManagement/SalesManagement";
-import AdminManagement from "../admin/adminManagement/AdminManagement";
-import ReviewManagement from "../admin/reviewManagement/ReviewManagement";
-import BannerManagement from "../admin/bannerManagement/BannerManagement";
-import CouponManagement from "../admin/couponManagement/CouponManagement";
-import CategoryManagement from "../admin/categoryManagement/CategoryManagement";
+import { ADMIN_ROLE, ROLE_LABELS } from "../../constants/adminRole";
+import BrandManagement from "../admin/brand/Brand";
+import ProductManagement from "../admin/product/Product";
+import OrderManagement from "../admin/order/Order";
+import SalesManagement from "../admin/sale/Sales";
+import AdminManagement from "../admin/admin/Admin";
+import ReviewManagement from "../admin/review/Review";
+import BannerManagement from "../admin/banner/Banner";
+import CouponManagement from "../admin/coupon/Coupon";
+import CategoryManagement from "../admin/category/Category";
 
 const ALL_MENU_ITEMS = [
   {
     key: "브랜드 관리",
-    roles: ["SUPER_ADMIN", "ADMIN"],
+    roles: [ADMIN_ROLE.SUPER_ADMIN, ADMIN_ROLE.ADMIN],
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z" />
@@ -24,7 +25,7 @@ const ALL_MENU_ITEMS = [
   },
   {
     key: "상품 관리",
-    roles: ["PARTNER"],
+    roles: [ADMIN_ROLE.PARTNER],
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
@@ -33,7 +34,7 @@ const ALL_MENU_ITEMS = [
   },
   {
     key: "주문 관리",
-    roles: ["SUPER_ADMIN", "ADMIN", "PARTNER"],
+    roles: [ADMIN_ROLE.SUPER_ADMIN, ADMIN_ROLE.ADMIN, ADMIN_ROLE.PARTNER],
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
@@ -44,7 +45,7 @@ const ALL_MENU_ITEMS = [
   },
   {
     key: "매출 관리",
-    roles: ["SUPER_ADMIN", "ADMIN", "PARTNER"],
+    roles: [ADMIN_ROLE.SUPER_ADMIN, ADMIN_ROLE.ADMIN, ADMIN_ROLE.PARTNER],
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <line x1="12" y1="20" x2="12" y2="10" />
@@ -55,7 +56,7 @@ const ALL_MENU_ITEMS = [
   },
   {
     key: "리뷰 관리",
-    roles: ["SUPER_ADMIN", "ADMIN", "PARTNER"],
+    roles: [ADMIN_ROLE.SUPER_ADMIN, ADMIN_ROLE.ADMIN, ADMIN_ROLE.PARTNER],
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
@@ -66,7 +67,7 @@ const ALL_MENU_ITEMS = [
   },
   {
     key: "배너 관리",
-    roles: ["SUPER_ADMIN", "ADMIN"],
+    roles: [ADMIN_ROLE.SUPER_ADMIN, ADMIN_ROLE.ADMIN],
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <rect x="2" y="5" width="20" height="14" rx="2" />
@@ -76,7 +77,7 @@ const ALL_MENU_ITEMS = [
   },
   {
     key: "쿠폰 관리",
-    roles: ["SUPER_ADMIN", "ADMIN"],
+    roles: [ADMIN_ROLE.SUPER_ADMIN, ADMIN_ROLE.ADMIN],
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z" />
@@ -86,7 +87,7 @@ const ALL_MENU_ITEMS = [
   },
   {
     key: "카테고리 관리",
-    roles: ["SUPER_ADMIN"],
+    roles: [ADMIN_ROLE.SUPER_ADMIN],
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <rect x="3" y="3" width="7" height="7" rx="1" />
@@ -98,7 +99,7 @@ const ALL_MENU_ITEMS = [
   },
   {
     key: "관리자 관리",
-    roles: ["SUPER_ADMIN"],
+    roles: [ADMIN_ROLE.SUPER_ADMIN],
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
@@ -109,12 +110,6 @@ const ALL_MENU_ITEMS = [
     ),
   },
 ];
-
-const ROLE_LABELS = {
-  SUPER_ADMIN: "최고 관리자",
-  ADMIN: "관리자",
-  PARTNER: "협력 업체",
-};
 
 const registerLabels = {
   "브랜드 관리": "브랜드 등록",
@@ -196,7 +191,7 @@ function Admin() {
               <span className="admin-user-name">{adminUser?.memberNm || "관리자"}</span>
               <span className="admin-user-role">
                 {ROLE_LABELS[adminRole] || "Administrator"}
-                {adminRole === 'PARTNER' && adminUser?.brandNm && (
+                {adminRole === ADMIN_ROLE.PARTNER && adminUser?.brandNm && (
                   <span className="admin-user-brand"> · {adminUser.brandNm}</span>
                 )}
               </span>

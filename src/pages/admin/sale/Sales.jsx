@@ -2,8 +2,9 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, Cell } from 'recharts';
 import { TrendingUp, TrendingDown, DollarSign, ShoppingBag, Users, ArrowUpRight, Download } from 'lucide-react';
 import * as XLSX from 'xlsx';
-import './SalesManagement.css';
+import './Sales.css';
 import { ListOrder } from '../../../api/admin/order';
+import { ADMIN_ROLE } from '../../../constants/adminRole';
 
 const PERIOD_OPTIONS = [
     { value: 'daily', label: '일별' },
@@ -118,7 +119,7 @@ const getCurrentPeriodKey = (period) => {
 };
 
 const SalesManagement = ({ user }) => {
-    const brandId = user?.adminRole === 'PARTNER' ? user?.brandId : null;
+    const brandId = user?.adminRole === ADMIN_ROLE.PARTNER ? user?.brandId : null;
 
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(false);

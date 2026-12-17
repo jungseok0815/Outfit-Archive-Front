@@ -1,18 +1,19 @@
 import { useState, useEffect, useRef } from 'react';
-import SearchBar from "./ProductManagementSearchbar";
-import Content from "./ProductManagementContent"
+import SearchBar from "./ProductSearchbar";
+import Content from "./ProductContent"
 import ProducttModal from "../../../components/common/Modal/ProductModal"
 import "../../../styles/admin/productManagement/ProductManagement.css"
 import { toast } from "react-toastify";
 import { ListProduct, BulkInsertProduct, DeleteProduct } from '../../../api/admin/product';
 import useUpdateEffect from '../../../hooks/useDidMountEffect';
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
+import { ADMIN_ROLE } from '../../../constants/adminRole';
 import { FileSpreadsheet, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
 
 const PAGE_SIZE = 24;
 
 const ProductManagement = ({ registerTrigger, user }) => {
-  const isPartner = user?.adminRole === 'PARTNER';
+  const isPartner = user?.adminRole === ADMIN_ROLE.PARTNER;
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [products, setProducts] = useState([]);

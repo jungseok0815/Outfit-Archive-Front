@@ -3,29 +3,13 @@ import { AdminJoin, ListAdmin, deleteAdmin } from '../../../api/admin/auth';
 import { ListBrand } from '../../../api/admin/brand';
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
 import Pagination from '../../../components/common/Pagination/Pagination';
-import './AdminManagement.css';
+import './Admin.css';
+import { ADMIN_ROLE, ROLE_LABELS, ROLE_COLORS, ROLE_OPTIONS } from '../../../constants/adminRole';
 import { toast } from "react-toastify";
 
 const PAGE_SIZE = 10;
 
-const ROLE_OPTIONS = [
-  { value: 'ADMIN', label: '관리자' },
-  { value: 'PARTNER', label: '협력 업체' },
-];
-
-const ROLE_LABELS = {
-  SUPER_ADMIN: '최고 관리자',
-  ADMIN: '관리자',
-  PARTNER: '협력 업체',
-};
-
-const ROLE_COLORS = {
-  SUPER_ADMIN: '#6c5ce7',
-  ADMIN: '#3498db',
-  PARTNER: '#27ae60',
-};
-
-const INITIAL_FORM = { memberId: '', memberPwd: '', memberNm: '', adminRole: 'ADMIN', brandId: '' };
+const INITIAL_FORM = { memberId: '', memberPwd: '', memberNm: '', adminRole: ADMIN_ROLE.ADMIN, brandId: '' };
 
 const AdminManagement = () => {
   const [form, setForm] = useState(INITIAL_FORM);
@@ -63,7 +47,7 @@ const AdminManagement = () => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     // 권한이 PARTNER 아닌 다른 값으로 바뀌면 brandId 초기화
-    if (name === 'adminRole' && value !== 'PARTNER') {
+    if (name === 'adminRole' && value !== ADMIN_ROLE.PARTNER) {
       setForm({ ...form, adminRole: value, brandId: '' });
     } else {
       setForm({ ...form, [name]: value });
@@ -74,7 +58,7 @@ const AdminManagement = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (form.adminRole === 'PARTNER' && !form.brandId) {
+    if (form.adminRole === ADMIN_ROLE.PARTNER && !form.brandId) {
       setError('협력 업체 계정은 브랜드를 선택해야 합니다.');
       return;
     }
@@ -98,7 +82,7 @@ const AdminManagement = () => {
       .catch((err) => toast.error(err.response?.data?.msg || '삭제에 실패했습니다.'));
   };
 
-  const isPartner = form.adminRole === 'PARTNER';
+  const isPartner = form.adminRole === ADMIN_ROLE.PARTNER;
 
   const getBrandName = (admin) => {
     if (admin.brandNm) return admin.brandNm;
@@ -223,7 +207,7 @@ const AdminManagement = () => {
                       </span>
                     </td>
                     <td className="admin-mgmt-brand">
-                      {admin.adminRole === 'PARTNER' ? (
+                      {admin.adminRole === ADMIN_ROLE.PARTNER ? (
                         getBrandName(admin)
                           ? <span className="admin-mgmt-brand-name">{getBrandName(admin)}</span>
                           : <span className="admin-mgmt-no-brand">브랜드 미지정</span>

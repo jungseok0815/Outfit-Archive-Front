@@ -4,7 +4,8 @@ import { ListProduct } from '../../../api/user/product';
 import { AdminListProductReview, AdminDeleteReview } from '../../../api/admin/review';
 import { toast } from 'react-toastify';
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
-import './ReviewManagement.css';
+import './Review.css';
+import { ADMIN_ROLE } from '../../../constants/adminRole';
 
 const CATEGORY_KOR = {
   TOP: '상의', BOTTOM: '하의', OUTER: '아우터',
@@ -200,8 +201,8 @@ const ReviewPanel = ({ productId, canDelete }) => {
 
 // 메인 컴포넌트
 const ReviewManagement = ({ user }) => {
-  const isSuperAdmin = user?.adminRole === 'SUPER_ADMIN';
-  const isPartner = user?.adminRole === 'PARTNER';
+  const isSuperAdmin = user?.adminRole === ADMIN_ROLE.SUPER_ADMIN;
+  const isPartner = user?.adminRole === ADMIN_ROLE.PARTNER;
   const partnerBrandId = isPartner ? user?.brandId : null;
 
   const [products, setProducts] = useState([]);

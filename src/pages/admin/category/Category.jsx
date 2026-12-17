@@ -4,7 +4,7 @@ import { toast } from 'react-toastify';
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
 import { ListCategory, InsertCategory, UpdateCategory, DeleteCategory } from '../../../api/admin/category';
 import { ListKeyword, InsertKeyword, DeleteKeyword } from '../../../api/admin/keyword';
-import './CategoryManagement.css';
+import './Category.css';
 
 const EMPTY_FORM = { name: '', korName: '', engName: '', defaultSizes: '' };
 
