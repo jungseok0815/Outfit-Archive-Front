@@ -251,22 +251,6 @@
 
 /* ===== 기존 컴포넌트 호환 오버라이드 ===== */
 
-/* 상품 등록 버튼 영역 */
-.admin-content .productManagerInsert {
-  margin-right: 0;
-  margin-bottom: 16px;
-  justify-content: flex-end;
-}
-
-/* 콘텐츠 카드 영역 */
-.admin-content .productManagerContent {
-  width: 100%;
-  margin: 0;
-  height: auto;
-  min-height: 400px;
-  box-sizing: border-box;
-}
-
 /* 기존 navbar_manager 숨기기 (사이드바로 대체) */
 .navbar_manager {
   display: none;

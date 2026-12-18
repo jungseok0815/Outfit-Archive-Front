@@ -151,3 +151,58 @@
   gap: 8px;
   margin-left: auto;
 }
+
+.admin-toolbar-count {
+  font-size: 13px;
+  color: #9ca3af;
+  white-space: nowrap;
+}
+
+.admin-toolbar-count strong {
+  color: #222222;
+  font-weight: 600;
+}
+
+/* ── 목록 상단 바 (전체 선택 / 선택 개수 / 선택 작업) ─────── */
+.admin-list-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 16px;
+  margin-bottom: 12px;
+  text-align: left;
+  background-color: #ffffff;
+  border: 1px solid #ebebeb;
+  border-radius: 12px;
+}
+
+.admin-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #4b5563;
+  cursor: pointer;
+  user-select: none;
+}
+
+.admin-check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #1a1a2e;
+  cursor: pointer;
+}
+
+/* ── 빈 목록 ───────────────────────────────────────── */
+.admin-empty {
+  padding: 56px 0;
+  text-align: center;
+  font-size: 14px;
+  color: #9ca3af;
+  background-color: #ffffff;
+  border: 1px solid #ebebeb;
+  border-radius: 12px;
+}

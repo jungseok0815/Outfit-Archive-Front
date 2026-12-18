@@ -98,34 +98,180 @@
     margin-top: 4px;
 }
 
-.brand-delete-cancel-btn {
+.brand-delete-confirm-actions .admin-btn {
     flex: 1;
-    padding: 10px;
-    font-size: 13px;
-    font-weight: 600;
-    font-family: inherit;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    background: #fff;
-    color: #6b7280;
-    cursor: pointer;
-    transition: background 0.15s;
 }
-.brand-delete-cancel-btn:hover:not(:disabled) { background: #f9fafb; }
-.brand-delete-cancel-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.brand-delete-ok-btn {
-    flex: 1;
-    padding: 10px;
-    font-size: 13px;
-    font-weight: 600;
-    font-family: inherit;
-    border: none;
-    border-radius: 8px;
-    background: #ef4444;
-    color: #fff;
-    cursor: pointer;
-    transition: background 0.15s;
+/* ===== 브랜드 목록 ===== */
+.brand-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
 }
-.brand-delete-ok-btn:hover:not(:disabled) { background: #dc2626; }
-.brand-delete-ok-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.brand-row {
+    text-align: left;
+    background: #ffffff;
+    border: 1px solid #ebebeb;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.brand-row.is-open {
+    border-color: #d1d5db;
+}
+
+.brand-row.is-selected {
+    border-color: #1a1a2e;
+    box-shadow: 0 0 0 2px rgba(26, 26, 46, 0.12);
+}
+
+.brand-row-head {
+    display: flex;
+    align-items: center;
+}
+
+.brand-row-check {
+    display: flex;
+    align-items: center;
+    padding: 0 4px 0 18px;
+    align-self: stretch;
+    cursor: pointer;
+}
+
+.brand-row-check input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: #1a1a2e;
+    cursor: pointer;
+}
+
+.brand-row-toggle {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    padding: 14px 20px 14px 10px;
+    font-family: inherit;
+    text-align: left;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.brand-row-head:hover {
+    background: #fafafa;
+}
+
+.brand-row-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    overflow: hidden;
+    font-size: 16px;
+    font-weight: 700;
+    color: #6b7280;
+    background: #f3f4f6;
+    border: 1px solid #ebebeb;
+    border-radius: 10px;
+}
+
+.brand-row-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.brand-row-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.brand-row-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: #222222;
+}
+
+.brand-row-desc {
+    font-size: 12px;
+    color: #9ca3af;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.brand-row-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.brand-row-chevron {
+    flex-shrink: 0;
+    color: #9ca3af;
+    transition: transform 0.2s ease;
+}
+
+.brand-row.is-open .brand-row-chevron {
+    transform: rotate(180deg);
+}
+
+/* 펼친 영역 */
+.brand-row-body {
+    padding: 0 20px 20px;
+    background: #fafbfc;
+    border-top: 1px solid #f0f0f0;
+}
+
+.brand-row-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 0;
+}
+
+.brand-row-stats {
+    display: flex;
+    gap: 28px;
+    margin: 0;
+}
+
+.brand-row-stats div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.brand-row-stats dt {
+    font-size: 11px;
+    font-weight: 500;
+    color: #9ca3af;
+}
+
+.brand-row-stats dd {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #222222;
+}
+
+.brand-row-hint {
+    margin: 0 0 12px;
+    font-size: 12px;
+    color: #9ca3af;
+}

@@ -1,77 +1,84 @@
-import {React} from 'react';
-import { HideProduct } from '../../../api/admin/product';
+import { useState } from 'react';
+import { Eye, EyeOff, Package } from 'lucide-react';
 import { toast } from 'react-toastify';
+import { HideProduct } from '../../../api/admin/product';
+import './ProductItemCard.css';
 
-const ProductList = ({ product, openModal, id, selected, onToggleSelect, onHideToggle }) => {
+const CATEGORY_KOR = {
+  TOP: '상의', BOTTOM: '하의', OUTER: '아우터',
+  DRESS: '원피스/세트', SHOES: '신발', BAG: '가방',
+};
+
+const categoryLabel = (category) =>
+  typeof category === 'object'
+    ? (category?.korName || category?.name)
+    : (CATEGORY_KOR[category] || category);
+
+/**
+ * 관리자 상품 카드 (협력 업체 상품 관리 / 관리자 브랜드 메뉴 공용)
+ *
+ * @param {object}   product
+ * @param {function} onHideToggle   숨김/노출 처리 후 호출 (목록 새로고침)
+ * @param {function} [onOpen]       카드 클릭 시 (수정 모달). 없으면 클릭 불가
+ * @param {boolean}  [selected]
+ * @param {function} [onToggleSelect] 있으면 선택 체크박스 표시
+ */
+const ProductItemCard = ({ product, onHideToggle, onOpen, selected, onToggleSelect }) => {
+  const [hiding, setHiding] = useState(false);
+  const thumb = product.images?.length > 0 ? product.images[0].imgPath : null;
 
   const handleHideToggle = (e) => {
     e.stopPropagation();
+    setHiding(true);
     HideProduct(product.id)
-      .then(res => {
-        const isHidden = res.data;
-        toast.success(isHidden ? '상품이 숨김 처리되었습니다.' : '상품이 노출 처리되었습니다.');
+      .then((res) => {
+        toast.success(res.data ? '상품이 숨김 처리되었습니다.' : '상품이 노출 처리되었습니다.');
         onHideToggle?.();
       })
-      .catch(() => toast.error('처리에 실패했습니다.'));
+      .catch(() => toast.error('처리에 실패했습니다.'))
+      .finally(() => setHiding(false));
   };
 
+  const className = [
+    'pm-card',
+    onOpen ? 'is-clickable' : '',
+    selected ? 'is-selected' : '',
+    product.hidden ? 'is-hidden' : '',
+  ].filter(Boolean).join(' ');
+
   return (
-    <div
-      key={id}
-      className={`bg-white rounded-lg shadow-md overflow-hidden transition-transform hover:scale-105 ${selected ? 'ring-2 ring-red-400' : ''} ${product.hidden ? 'opacity-50' : ''}`}
-      onClick={() => openModal(product)}
-    >
-      <div className="relative h-32">
-        <img
-          src={product.images.length === 0 ? "/api/placeholder/400/320" : product.images[0].imgPath}
-          alt={product.productNm}
-          className="w-full object-cover h-full"
-        />
-        {product.hidden && (
-          <div className="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
-            <span className="text-white text-xs font-bold bg-gray-700 px-2 py-1 rounded">숨김</span>
-          </div>
-        )}
+    <div className={className} onClick={onOpen ? () => onOpen(product) : undefined}>
+      <div className="pm-card-thumb">
+        {thumb
+          ? <img src={thumb} alt={product.productNm} />
+          : <div className="pm-card-noimg"><Package size={28} strokeWidth={1.5} /></div>}
+
         {onToggleSelect && (
-          <div
-            className="absolute top-1.5 left-1.5"
-            onClick={e => { e.stopPropagation(); onToggleSelect(product.id); }}
-          >
-            <input
-              type="checkbox"
-              checked={!!selected}
-              onChange={() => {}}
-              className="w-4 h-4 accent-red-500 cursor-pointer"
-            />
-          </div>
+          <label className="pm-card-check" onClick={(e) => e.stopPropagation()}>
+            <input type="checkbox" checked={!!selected} onChange={() => onToggleSelect(product.id)} />
+          </label>
         )}
-        <button
-          className={`absolute top-1.5 right-1.5 text-xs px-1.5 py-0.5 rounded font-medium ${product.hidden ? 'bg-green-500 text-white' : 'bg-gray-700 text-white'}`}
-          onClick={handleHideToggle}
-        >
-          {product.hidden ? '노출' : '숨김'}
-        </button>
+        {product.hidden && <span className="pm-card-hidden-badge">숨김 중</span>}
       </div>
-      <div className="p-2">
-        <h3 className="text-sm font-semibold text-gray-800 mb-1 truncate">
-          {product.productNm}
-        </h3>
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-gray-500">
-            {typeof product.category === 'object' ? (product.category?.korName || product.category?.name) : product.category}
-          </span>
-          <span className="text-sm font-bold text-blue-400">
-            ₩{product.productPrice?.toLocaleString()}
-          </span>
+
+      <div className="pm-card-body">
+        <span className="pm-card-category">{categoryLabel(product.category)}</span>
+        <h3 className="pm-card-name" title={product.productNm}>{product.productNm}</h3>
+        <div className="pm-card-meta">
+          <span className="pm-card-price">₩{product.productPrice?.toLocaleString()}</span>
+          <span className="pm-card-stock">재고 {product.productQuantity?.toLocaleString()}</span>
         </div>
-        <div className="mt-1">
-          <span className="text-xs text-gray-400">
-            재고: {product.productQuantity}개
-          </span>
-        </div>
+        <button
+          className="admin-btn admin-btn--secondary admin-btn--sm admin-btn--block pm-card-hide-btn"
+          onClick={handleHideToggle}
+          disabled={hiding}
+        >
+          {product.hidden ? <Eye size={13} /> : <EyeOff size={13} />}
+          {product.hidden ? '노출하기' : '숨기기'}
+        </button>
       </div>
     </div>
   );
 };
 
-export default ProductList;
+export default ProductItemCard;

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LogOut, ChevronRight, Zap, Plus } from "lucide-react";
+import { LogOut, ChevronRight, Plus } from "lucide-react";
 import { useAuth } from "../../store/context/UserContext";
 import "../../styles/admin/AdminMainPage.css";
 import "../../styles/admin/adminCommon.css";
@@ -15,7 +15,6 @@ function Admin() {
 
   const [activeId, setActiveId] = useState(menus[0]?.id || "");
   const [registerTrigger, setRegisterTrigger] = useState(0);
-  const [autoCollectTrigger, setAutoCollectTrigger] = useState(0);
 
   const activeMenu = menus.find((menu) => menu.id === activeId);
   const ActiveComponent = activeMenu?.component;
@@ -85,12 +84,6 @@ function Admin() {
             </div>
           </div>
           <div className="admin-header-actions">
-            {activeMenu?.autoCollect && (
-              <button className="admin-btn admin-btn--secondary" onClick={() => setAutoCollectTrigger((prev) => prev + 1)}>
-                <Zap size={15} strokeWidth={2.2} />
-                자동 상품
-              </button>
-            )}
             {activeMenu?.registerLabel && (
               <button className="admin-btn admin-btn--primary" onClick={handleRegisterClick}>
                 <Plus size={16} strokeWidth={2.5} />
@@ -106,7 +99,6 @@ function Admin() {
             <ActiveComponent
               user={adminUser}
               registerTrigger={registerTrigger}
-              autoCollectTrigger={autoCollectTrigger}
             />
           ) : (
             <div>잘못된 요청입니다.</div>

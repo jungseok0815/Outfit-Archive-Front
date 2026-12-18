@@ -1,7 +1,11 @@
 import api from '../api';
 
+// ※ 권한 (백엔드 AdminAccessGuard에서 강제)
+//   - 등록 / 수정 / 삭제 / 일괄 등록: PARTNER만 가능. brandId는 서버가 로그인 정보로 채움 (보낸 값은 무시)
+//   - 조회 / 숨김: 전체 가능. PARTNER는 자기 브랜드 상품만
+
 // 상품 목록 조회 (숨김 상품 포함)
-// 요청: ?keyword, page, size
+// 요청: ?keyword, page, size, brandId(선택, PARTNER는 무시되고 자기 브랜드로 고정)
 // 응답: Page<{ id, productNm, productEnNm, productCode, productPrice, productQuantity, brandId, brandNm,
 //              category: { id, name, korName, engName, defaultSizes, active },
 //              images: [{ id, imgPath, imgNm, imgOriginNm }], sizes: [{ id, sizeNm, quantity }],
@@ -46,27 +50,13 @@ export const HideProduct = (productId) => {
 }
 
 // 상품 일괄 등록 (엑셀 + 이미지가 담긴 zip 업로드)
-// 요청(multipart): { file(zip) } + ?brandId(선택)
+// 요청(multipart): { file(zip) }  (브랜드는 로그인한 PARTNER의 브랜드로 등록)
 //   엑셀 컬럼: productNm, productCode, productPrice, sizes, category, imageFile
 // 응답: 문자열 "N개 상품이 등록되었습니다."
-export const BulkInsertProduct = (zipFile, brandId = null) => {
+export const BulkInsertProduct = (zipFile) => {
     const form = new FormData();
     form.append('file', zipFile);
-    const params = brandId ? { brandId } : {};
     return api.post('/api/admin/product/bulk', form, {
         headers: { 'Content-Type': 'multipart/form-data' },
-        params,
     });
-}
-
-// 브랜드/키워드 기준 상품 자동 수집
-// 요청: { brandIds: number[], keywordIds: number[] }
-// 응답: -
-// ※ 현재 사용처가 없고, 백엔드에도 POST /api/admin/product/collect 엔드포인트가 없습니다.
-//   실제 수집은 AutoCollectModal에서 SSE(GET /api/admin/product/collect/stream)로 호출하며,
-//   이 엔드포인트도 백엔드 develop 브랜치에만 있습니다.
-//   SSE 요청: ?brandIds=1&brandIds=2&keywordIds=3
-//   SSE 이벤트: progress { message, saved, skipped, current, total } / complete { saved, skipped } / error
-export const CollectProducts = (brandIds, keywordIds) => {
-    return api.post('/api/admin/product/collect', { brandIds, keywordIds });
 }

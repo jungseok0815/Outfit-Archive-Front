@@ -17,13 +17,12 @@ const { SUPER_ADMIN, ADMIN, PARTNER } = ADMIN_ROLE;
 // - label: 사이드바와 헤더에 표시되는 이름
 // - roles: 이 메뉴를 볼 수 있는 권한
 // - icon: lucide-react 아이콘 컴포넌트
-// - component: 메뉴를 눌렀을 때 보여줄 화면. user, registerTrigger, autoCollectTrigger를 props로 받음
+// - component: 메뉴를 눌렀을 때 보여줄 화면. user, registerTrigger를 props로 받음
 // - registerLabel: 있으면 헤더 오른쪽에 "등록" 버튼 표시 (누르면 registerTrigger가 1 증가)
-// - autoCollect: true면 헤더에 "자동 상품" 버튼 표시 (누르면 autoCollectTrigger가 1 증가)
 // ※ 메뉴를 숨기는 것은 화면에서만 막는 것입니다. API 권한은 백엔드 SecurityConfig에서 따로 관리합니다.
 export const ADMIN_MENUS = [
-  { id: 'brand',    label: '브랜드 관리',   roles: [SUPER_ADMIN, ADMIN],          icon: Tag,               component: Brand,    registerLabel: '브랜드 등록', autoCollect: true },
-  { id: 'product',  label: '상품 관리',     roles: [PARTNER],                     icon: Hexagon,           component: Product },
+  { id: 'brand',    label: '브랜드 관리',   roles: [SUPER_ADMIN, ADMIN],          icon: Tag,               component: Brand,    registerLabel: '브랜드 등록' },
+  { id: 'product',  label: '상품 관리',     roles: [PARTNER],                     icon: Hexagon,           component: Product,  registerLabel: '상품 등록' },
   { id: 'order',    label: '주문 관리',     roles: [SUPER_ADMIN, ADMIN, PARTNER], icon: ShoppingBag,       component: Order },
   { id: 'sales',    label: '매출 관리',     roles: [SUPER_ADMIN, ADMIN, PARTNER], icon: BarChart2,         component: Sales },
   { id: 'review',   label: '리뷰 관리',     roles: [SUPER_ADMIN, ADMIN, PARTNER], icon: MessageSquareText, component: Review },

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import SearchBar from "./ProductSearchbar";
-import Content from "./ProductContent"
+import AdminSearch from "../../../components/admin/AdminSearch/AdminSearch";
+import ProductItemCard from "../../../components/admin/product/ProductItemCard";
 import ProducttModal from "../../../components/common/Modal/ProductModal"
 import "../../../styles/admin/productManagement/ProductManagement.css"
 import { toast } from "react-toastify";
@@ -146,7 +146,7 @@ const ProductManagement = ({ registerTrigger, user }) => {
     const file = e.target.files[0];
     if (!file) return;
     setUploading(true);
-    BulkInsertProduct(file, user?.brandId || null)
+    BulkInsertProduct(file)
       .then(res => {
         toast.success(res.data);
         fetchProducts();
@@ -162,23 +162,10 @@ const ProductManagement = ({ registerTrigger, user }) => {
           <div className="pm-upload-progress-bar" />
         </div>
       )}
-      <SearchBar searchTerm={searchTerm} onChange={handleChangeSearchTerm}/>
-
-      {/* 액션 툴바 */}
-      <div className="pm-toolbar">
-        {selectedIds.size > 0 && (
-          <button className="admin-btn admin-btn--danger" onClick={() => setBulkDeleteOpen(true)}>
-            <Trash2 size={14}/>
-            {selectedIds.size}개 삭제
-          </button>
-        )}
-        <label className="pm-select-all">
-          <input type="checkbox" checked={isAllPageSelected} onChange={handleSelectAll}/>
-          전체 선택
-        </label>
-        <button className="admin-btn admin-btn--primary" onClick={() => handleOpenModal(false)}>
-          + 상품 등록
-        </button>
+      {/* 툴바: 검색 + ZIP 일괄 등록 (상품 등록은 헤더 버튼) */}
+      <div className="admin-toolbar">
+        <AdminSearch value={searchTerm} onChange={handleChangeSearchTerm} placeholder="상품명 검색" />
+        <div className="admin-toolbar-actions">
         <button className="admin-btn admin-btn--secondary" onClick={() => excelInputRef.current?.click()} disabled={uploading}>
           <FileSpreadsheet size={15}/>
           {uploading ? '등록 중...' : 'ZIP 일괄 등록'}
@@ -229,9 +216,48 @@ const ProductManagement = ({ registerTrigger, user }) => {
         </div>
           )}
         </div>
+        </div>
       </div>
 
-      <Content products={pagedProducts} openModal={handleOpenModal} selectedIds={selectedIds} onToggleSelect={handleToggleSelect} onHideToggle={fetchProducts}/>
+      {/* 선택 바 */}
+      <div className="admin-list-bar">
+        <label className="admin-check">
+          <input
+            type="checkbox"
+            checked={isAllPageSelected}
+            onChange={handleSelectAll}
+            disabled={pagedProducts.length === 0}
+          />
+          {selectedIds.size > 0 ? `${selectedIds.size}개 선택됨` : '전체 선택'}
+        </label>
+        <div className="admin-toolbar-actions">
+          <span className="admin-toolbar-count">전체 상품 <strong>{totalProducts}</strong>개</span>
+          {selectedIds.size > 0 && (
+            <button className="admin-btn admin-btn--danger admin-btn--sm" onClick={() => setBulkDeleteOpen(true)}>
+              <Trash2 size={13}/>
+              선택 삭제
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* 상품 목록 */}
+      {pagedProducts.length === 0 ? (
+        <div className="admin-empty">{searchTerm ? '검색 결과가 없습니다.' : '등록된 상품이 없습니다.'}</div>
+      ) : (
+        <div className="pm-grid">
+          {pagedProducts.map((p) => (
+            <ProductItemCard
+              key={p.id}
+              product={p}
+              onOpen={handleOpenModal}
+              selected={selectedIds.has(p.id)}
+              onToggleSelect={handleToggleSelect}
+              onHideToggle={fetchProducts}
+            />
+          ))}
+        </div>
+      )}
 
       {/* 페이징 */}
       {totalProducts > 0 && (

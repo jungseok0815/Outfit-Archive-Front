@@ -8,6 +8,7 @@ import Pagination from '../../../components/common/Pagination/Pagination';
 import './Review.css';
 import AdminSearch from '../../../components/admin/AdminSearch/AdminSearch';
 import { ADMIN_ROLE } from '../../../constants/adminRole';
+import { can, PERMISSION } from '../../../constants/adminPermission';
 
 const CATEGORY_KOR = {
   TOP: '상의', BOTTOM: '하의', OUTER: '아우터',
@@ -184,7 +185,7 @@ const ReviewPanel = ({ productId, canDelete }) => {
 
 // 메인 컴포넌트
 const ReviewManagement = ({ user }) => {
-  const isSuperAdmin = user?.adminRole === ADMIN_ROLE.SUPER_ADMIN;
+  const canDeleteReview = can(user, PERMISSION.REVIEW_DELETE);
   const isPartner = user?.adminRole === ADMIN_ROLE.PARTNER;
   const partnerBrandId = isPartner ? user?.brandId : null;
 
@@ -309,7 +310,7 @@ const ReviewManagement = ({ user }) => {
                   {selectedProductId === product.id && (
                     <tr className="review-mgmt-detail-row">
                       <td colSpan={5}>
-                        <ReviewPanel productId={product.id} canDelete={isSuperAdmin} />
+                        <ReviewPanel productId={product.id} canDelete={canDeleteReview} />
                       </td>
                     </tr>
                   )}

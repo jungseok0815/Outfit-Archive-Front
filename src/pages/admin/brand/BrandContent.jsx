@@ -71,49 +71,31 @@ const BrandManagementContent = ({
 
     if (loading) {
         return (
-            <div className="flex justify-center items-center py-16">
-                <span className="text-gray-400 text-sm">로딩 중...</span>
-            </div>
+            <div className="admin-empty">로딩 중...</div>
         );
     }
 
     return (
-        <div className="productManagerContent overflow-scroll px-[20px] scrollbar-hide">
-            <div className="container mx-auto px-4 py-7">
-                <h2 className="text-xl font-bold text-gray-500 mb-6">브랜드 & 상품 목록</h2>
-
-                {/* 선택/삭제 액션 바 */}
+        <div className="brand-page">
+                {/* 선택 바 */}
                 {brands.length > 0 && (
-                    <div className="flex items-center justify-between mb-4 px-1">
-                        <label className="flex items-center gap-2 cursor-pointer select-none">
-                            <input
-                                type="checkbox"
-                                checked={allPageSelected}
-                                onChange={toggleAllPage}
-                                className="w-4 h-4 rounded accent-gray-800 cursor-pointer"
-                            />
-                            <span className="text-sm text-gray-500">
-                                {someSelected ? `${selectedIds.size}개 선택됨` : "전체 선택"}
-                            </span>
+                    <div className="admin-list-bar">
+                        <label className="admin-check">
+                            <input type="checkbox" checked={allPageSelected} onChange={toggleAllPage} />
+                            {someSelected ? `${selectedIds.size}개 선택됨` : "전체 선택"}
                         </label>
-
                         {someSelected && (
-                            <button
-                                onClick={() => setConfirmDelete(true)}
-                                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-red-500 hover:bg-red-600 rounded-md transition-colors"
-                            >
-                                <Trash2 className="w-3.5 h-3.5" />
-                                선택 삭제 ({selectedIds.size})
+                            <button className="admin-btn admin-btn--danger admin-btn--sm" onClick={() => setConfirmDelete(true)}>
+                                <Trash2 size={13} />
+                                선택 삭제
                             </button>
                         )}
                     </div>
                 )}
 
-                <div className="w-full mx-auto space-y-3">
+                <div className="brand-list">
                     {brands.length === 0 ? (
-                        <div className="text-center py-12 text-gray-400 text-sm border rounded-lg bg-white">
-                            등록된 브랜드가 없습니다.
-                        </div>
+                        <div className="admin-empty">등록된 브랜드가 없습니다.</div>
                     ) : (
                         brands.map((brand) => (
                             <BrandAccordion
@@ -127,17 +109,17 @@ const BrandManagementContent = ({
                         ))
                     )}
 
-                    {totalPages > 1 && (
-                        <Pagination
-                            currentPage={currentPage}
-                            totalPages={totalPages}
-                            totalCount={totalCount}
-                            pageSize={pageSize}
-                            onPageChange={onPageChange}
-                        />
-                    )}
                 </div>
-            </div>
+
+                {totalPages > 1 && (
+                    <Pagination
+                        currentPage={currentPage}
+                        totalPages={totalPages}
+                        totalCount={totalCount}
+                        pageSize={pageSize}
+                        onPageChange={onPageChange}
+                    />
+                )}
 
             {/* 브랜드 등록 모달 */}
             {modalOpen && (
@@ -171,14 +153,14 @@ const BrandManagementContent = ({
                         <p className="brand-delete-confirm-warn">이 작업은 되돌릴 수 없습니다.</p>
                         <div className="brand-delete-confirm-actions">
                             <button
-                                className="brand-delete-cancel-btn"
+                                className="admin-btn admin-btn--secondary"
                                 onClick={() => setConfirmDelete(false)}
                                 disabled={deleting}
                             >
                                 취소
                             </button>
                             <button
-                                className="brand-delete-ok-btn"
+                                className="admin-btn admin-btn--danger"
                                 onClick={handleBulkDelete}
                                 disabled={deleting}
                             >

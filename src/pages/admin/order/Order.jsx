@@ -7,6 +7,7 @@ import { toast } from "react-toastify";
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
 import Pagination from '../../../components/common/Pagination/Pagination';
 import { ADMIN_ROLE } from '../../../constants/adminRole';
+import { can, PERMISSION } from '../../../constants/adminPermission';
 import { ORDER_STATUS, ORDER_STATUS_INFO, ORDER_STATUS_FLOW } from '../../../constants/orderStatus';
 import StatusBadge from '../../../components/common/StatusBadge/StatusBadge';
 import AdminSearch from '../../../components/admin/AdminSearch/AdminSearch';
@@ -420,12 +421,14 @@ const OrderManagement = ({ user }) => {
                                                                         주문 취소
                                                                     </button>
                                                                 )}
-                                                                <button
-                                                                    className="text-xs px-3 py-1.5 bg-gray-50 text-gray-500 border border-gray-200 rounded-md hover:bg-gray-100 transition-colors"
-                                                                    onClick={() => handleDelete(order.id)}
-                                                                >
-                                                                    주문 삭제
-                                                                </button>
+                                                                {can(user, PERMISSION.ORDER_DELETE) && (
+                                                                    <button
+                                                                        className="text-xs px-3 py-1.5 bg-gray-50 text-gray-500 border border-gray-200 rounded-md hover:bg-gray-100 transition-colors"
+                                                                        onClick={() => handleDelete(order.id)}
+                                                                    >
+                                                                        주문 삭제
+                                                                    </button>
+                                                                )}
                                                             </div>
                                                         </div>
                                                     </div>
