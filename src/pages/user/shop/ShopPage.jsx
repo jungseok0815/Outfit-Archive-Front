@@ -56,7 +56,11 @@ function ShopPage() {
   const [selectedCategory, setSelectedCategory] = useState(
     categories.includes(initialCategory) ? initialCategory : "전체"
   );
-  const [sort, setSort] = useState('popular');
+  // 메인 "신상품 더보기"에서 /shop?sort=latest 처럼 들어오면 해당 정렬 선택
+  const initialSort = searchParams.get('sort');
+  const [sort, setSort] = useState(
+    SORT_OPTIONS.some(o => o.value === initialSort) ? initialSort : 'popular'
+  );
   const [products, setProducts] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(false);

@@ -99,7 +99,7 @@ function Navbar({ onLoginClick }) {
       <ul className="navbar-util">
         <li><span>고객센터</span></li>
         <li><Link to="/mypage">마이페이지</Link></li>
-        <li><span onClick={requireLogin(() => navigate("/mypage"))}>관심</span></li>
+        <li><span onClick={requireLogin(() => navigate("/mypage?tab=wishlist"))}>관심</span></li>
         <li className="notification-wrap" ref={dropdownRef}>
           <span className="navbar-util-notif" onClick={requireLogin(handleBellClick)}>
             알림

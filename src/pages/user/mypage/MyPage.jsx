@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import ConfirmModal from "../../../components/common/Modal/ConfirmModal";
 import { toast } from "react-toastify";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import Navbar from "../../../components/user/header/Header";
 import AuthModal from "../auth/AuthPage";
 import PostCreateModal from "./PostCreateModal";
@@ -36,6 +36,9 @@ const MYPAGE_TAB_LABELS = { posts: '내 게시물', orders: '구매 내역', wis
 
 function MyPage() {
   const { userId: paramUserId } = useParams();
+  // 선택된 메뉴를 주소(?tab=wishlist 등)에 저장 → 헤더 "관심"에서 바로 열기, 새로고침/뒤로가기 유지
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
   const navigate = useNavigate();
   const { user, login } = useAuth();
   const profileImgInputRef = useRef(null);
@@ -226,6 +229,13 @@ function MyPage() {
     setLoadedTabs(new Set());
   }, [user, paramUserId]);
 
+  // 주소의 ?tab= 값이 바뀌면 해당 메뉴 열기 (내 페이지에서만, 값이 없으면 내 게시물)
+  useEffect(() => {
+    if (!isOwnPage) return;
+    handleTabChange(MYPAGE_TAB_LABELS[tabParam] ? tabParam : 'posts');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tabParam, user, paramUserId]);
+
   const handleProfileImgChange = (e) => {
     const file = e.target.files[0];
     if (!file || !user?.id) return;
@@ -314,7 +324,7 @@ function MyPage() {
                 <button
                   key={item.value}
                   className={`mypage-sidebar-item ${activeTab === item.value ? 'active' : ''}`}
-                  onClick={() => handleTabChange(item.value)}
+                  onClick={() => setSearchParams({ tab: item.value })}
                 >
                   {item.label}
                 </button>

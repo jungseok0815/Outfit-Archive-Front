@@ -13,6 +13,7 @@ import PrivateUserRoute from './routes/PrivateUserRoute';
 import MyPage from './pages/user/mypage/MyPage';
 import SearchPage from './pages/user/search/SearchPage';
 import BrandPage from './pages/user/brand/BrandPage';
+import BrandListPage from './pages/user/brand/BrandListPage';
 import PaymentSuccessPage from './pages/user/payment/PaymentSuccessPage';
 import PaymentFailPage from './pages/user/payment/PaymentFailPage';
 import ResetPasswordPage from './pages/user/auth/ResetPasswordPage';
@@ -35,6 +36,7 @@ function App() {
                   <Route path='/shop/:productId' element={<ProductDetailPage/>}/>
                   <Route path='/style' element={<StylePage/>}/>
                   <Route path='/search' element={<SearchPage/>}/>
+                  <Route path='/brand' element={<BrandListPage/>}/>
                   <Route path='/brand/:brandId' element={<BrandPage/>}/>
                   <Route path='/mypage' element={<PrivateUserRoute component={<MyPage/>}/>}/>
                   <Route path='/mypage/:userId' element={<MyPage/>}/>

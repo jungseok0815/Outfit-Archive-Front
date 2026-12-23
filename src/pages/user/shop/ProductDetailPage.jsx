@@ -225,7 +225,12 @@ function ProductDetailPage() {
               <div className="detail-rating">
                 <span className="detail-rating-star-icon">★</span>
                 <span className="detail-rating-score">{avgRating.toFixed(1)}</span>
-                <span className="detail-rating-count">리뷰 {reviewCount.toLocaleString()}</span>
+                <span
+                  className="detail-rating-count"
+                  onClick={() => document.getElementById('product-reviews')?.scrollIntoView({ behavior: 'smooth' })}
+                >
+                  리뷰 {reviewCount.toLocaleString()}
+                </span>
               </div>
             )}
 
@@ -318,7 +323,7 @@ function ProductDetailPage() {
         )}
 
         {/* 상품 후기 */}
-        <div className="review-section">
+        <div className="review-section" id="product-reviews">
           <div className="review-section-header">
             <h2 className="review-section-title">
               상품 후기 <span className="review-count">{reviewCount}</span>

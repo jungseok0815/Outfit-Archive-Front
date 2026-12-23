@@ -251,7 +251,7 @@ function App() {
 
       {/* 신상품 */}
       <section className="main-section" id="section-new">
-        <SectionHeader title="신상품" subtitle="새로 들어온 상품을 가장 먼저 만나보세요" moreTo="/shop" />
+        <SectionHeader title="신상품" subtitle="새로 들어온 상품을 가장 먼저 만나보세요" moreTo="/shop?sort=latest" />
         <div className="main-grid">
           {newProducts.map(product => (
             <ProductCard key={product.id} product={product} isWished={wishlistedIds.includes(product.id)} onDetailClick={setSelectedProduct} />
@@ -271,7 +271,7 @@ function App() {
 
       {/* 브랜드 */}
       <section className="main-section main-section-last" id="section-brand">
-        <SectionHeader title="브랜드" subtitle="Outfit Archive 입점 브랜드" />
+        <SectionHeader title="브랜드" subtitle="Outfit Archive 입점 브랜드" moreTo="/brand" />
         <div className="main-brand-grid">
           {brandList.map(brand => (
             <button key={brand.id} className="main-brand-card" onClick={() => navigate(`/brand/${brand.id}`)}>

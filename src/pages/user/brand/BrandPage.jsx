@@ -8,10 +8,25 @@ import { GetBrand } from '../../../api/user/brand';
 import { ListProduct } from '../../../api/user/product';
 import { GetWishlistProductIds } from '../../../api/user/wishlist';
 import { useAuth } from '../../../store/context/UserContext';
+import { brands as dummyBrands, products as dummyProducts } from '../../../mocks/mockData';
 import "../../../App.css";
 import "./BrandPage.css";
 
 const PAGE_SIZE = 12;
+
+// 백엔드 호출이 실패하면 더미 브랜드/상품을 표시 (브랜드 목록의 더미 카드에서 들어온 경우 등)
+// 실제 데이터만 보여주려면 false로 변경
+const USE_DUMMY_FALLBACK = true;
+
+// 더미 상품을 브랜드/카테고리로 거르고 페이지 단위로 자름 (Page 응답 형태로 반환)
+const getDummyProductPage = (brandId, category, page) => {
+  const list = dummyProducts.filter(p =>
+    String(p.brandId) === String(brandId) && (!category || p.category?.name === category));
+  return {
+    content: list.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE),
+    last: (page + 1) * PAGE_SIZE >= list.length,
+  };
+};
 
 const CATEGORIES = [
   { value: '', label: '전체' },
@@ -36,6 +51,7 @@ function BrandPage() {
   const [selectedCategory, setSelectedCategory] = useState('');
 
   const loadingRef = useRef(false);
+  const usingDummyRef = useRef(false);
   const observerRef = useRef(null);
 
   const mapProduct = (p) => ({
@@ -52,7 +68,9 @@ function BrandPage() {
   useEffect(() => {
     GetBrand(brandId)
       .then(res => setBrand(res.data))
-      .catch(() => setBrand(null));
+      .catch(() => setBrand(
+        USE_DUMMY_FALLBACK ? dummyBrands.find(b => String(b.id) === String(brandId)) || null : null
+      ));
   }, [brandId]);
 
   // 카테고리/브랜드 변경 시 상품 초기화 후 재로드
@@ -62,11 +80,19 @@ function BrandPage() {
     setHasMore(true);
     setLoading(true);
     loadingRef.current = true;
+    usingDummyRef.current = false;
 
     ListProduct('', selectedCategory || null, 0, PAGE_SIZE, brandId)
       .then(res => {
         const data = res.data;
         setProducts((data.content || []).map(mapProduct));
+        setHasMore(!data.last);
+      })
+      .catch(() => {
+        if (!USE_DUMMY_FALLBACK) { setHasMore(false); return; }
+        usingDummyRef.current = true;
+        const data = getDummyProductPage(brandId, selectedCategory, 0);
+        setProducts(data.content.map(mapProduct));
         setHasMore(!data.last);
       })
       .finally(() => { setLoading(false); loadingRef.current = false; });
@@ -83,12 +109,21 @@ function BrandPage() {
     setPage(nextPage);
     loadingRef.current = true;
 
+    if (usingDummyRef.current) {
+      const data = getDummyProductPage(brandId, selectedCategory, nextPage);
+      setProducts(prev => [...prev, ...data.content.map(mapProduct)]);
+      setHasMore(!data.last);
+      loadingRef.current = false;
+      return;
+    }
+
     ListProduct('', selectedCategory || null, nextPage, PAGE_SIZE, brandId)
       .then(res => {
         const data = res.data;
         setProducts(prev => [...prev, ...(data.content || []).map(mapProduct)]);
         setHasMore(!data.last);
       })
+      .catch(() => setHasMore(false))
       .finally(() => { loadingRef.current = false; });
   }, [page, hasMore, brandId, selectedCategory]);
 

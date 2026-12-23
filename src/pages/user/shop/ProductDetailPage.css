@@ -459,6 +459,7 @@
 }
 
 .review-section {
+  scroll-margin-top: 130px; /* "리뷰 N" 클릭 시 고정 헤더에 가리지 않게 */
   margin-top: 60px;
   padding-top: 40px;
   border-top: 1px solid #ebebeb;

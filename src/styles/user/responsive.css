@@ -57,7 +57,8 @@
 
   /* 페이지 제목 (SHOP / STYLE) */
   .app .shop-title,
-  .app .style-page-title { font-size: 28px; }
+  .app .style-page-title,
+  .app .brand-list-title { font-size: 28px; }
 
   /* SHOP / 브랜드 / 검색 */
   .app .shop-grid { grid-template-columns: repeat(3, 1fr); }
@@ -72,6 +73,7 @@
 
   /* 브랜드 */
   .app .brand-banner-bg { aspect-ratio: 3 / 1; }
+  .app .brand-list-grid { grid-template-columns: repeat(2, 1fr); }
 
   /* 마이페이지 (900px 이하 메뉴 위로 쌓기는 MyPage.css에 있음) */
   .app .mypage-layout.has-sidebar { grid-template-columns: 170px 1fr; gap: 32px; }
@@ -180,9 +182,11 @@
 
   /* 페이지 제목 */
   .app .shop-header,
-  .app .style-header { padding: 20px 0 16px; }
+  .app .style-header,
+  .app .brand-list-header { padding: 20px 0 16px; }
   .app .shop-title,
-  .app .style-page-title { font-size: 24px; }
+  .app .style-page-title,
+  .app .brand-list-title { font-size: 24px; }
 
   /* SHOP / 브랜드 / 검색 공통 그리드 */
   .app .shop-grid { grid-template-columns: repeat(2, 1fr); gap: 20px 10px; }
@@ -218,6 +222,9 @@
   .app .brand-logo-wrap { width: 64px; height: 64px; border-radius: 12px; }
   .app .brand-info-section { padding: 12px 4px 20px; }
   .app .brand-info-name { font-size: 1.25rem; }
+  .app .brand-list-toolbar { flex-direction: column; align-items: stretch; gap: 10px; }
+  .app .brand-list-search { max-width: none; }
+  .app .brand-list-grid { grid-template-columns: 1fr; gap: 28px; }
 
   /* 검색 */
   .app .search-page-header { padding: 20px 0 16px; }
