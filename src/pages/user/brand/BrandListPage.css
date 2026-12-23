@@ -1,0 +1,173 @@
+/* 브랜드 전체 목록 (/brand) — 반응형 규칙은 src/styles/user/responsive.css */
+
+.brand-list-header {
+  text-align: center;
+  padding: 28px 0 24px;
+}
+
+.brand-list-title {
+  font-size: 32px;
+  font-weight: 700;
+  color: #222222;
+  margin: 0;
+  letter-spacing: 0.5px;
+}
+
+/* 개수 + 검색 */
+.brand-list-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0 18px;
+  border-top: 1px solid #ebebeb;
+}
+
+.brand-list-count {
+  font-size: 14px;
+  text-align: left;
+  color: #555555;
+}
+
+.brand-list-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 280px;
+  padding: 0 12px;
+  background: #f4f4f4;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #999999;
+  transition: border-color 0.2s ease;
+}
+
+.brand-list-search:focus-within {
+  border-color: #222222;
+}
+
+.brand-list-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  padding: 9px 0;
+  font-size: 13px;
+  color: #222222;
+  background: transparent;
+}
+
+.brand-list-search input::placeholder {
+  color: #aaaaaa;
+}
+
+.brand-list-search-clear {
+  display: flex;
+  border: none;
+  background: none;
+  padding: 2px;
+  color: #aaaaaa;
+  cursor: pointer;
+}
+
+/* 카드 그리드 */
+.brand-list-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 36px 20px;
+  padding-bottom: 60px;
+}
+
+.brand-list-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.brand-list-banner {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f2f2f2;
+}
+
+.brand-list-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 80% center; /* 배너 그림의 대표 아이템(오른쪽)이 보이도록 */
+  transition: transform 0.3s ease;
+}
+
+.brand-list-card:hover .brand-list-banner img {
+  transform: scale(1.04);
+}
+
+/* 배너 아래쪽에 걸친 로고 */
+.brand-list-logo {
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 16px;
+  position: relative;
+  border: 3px solid #ffffff;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #222222;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.brand-list-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.brand-list-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 4px 0;
+}
+
+.brand-list-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #222222;
+}
+
+.brand-list-location {
+  font-size: 12px;
+  color: #999999;
+}
+
+.brand-list-desc {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #555555;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.brand-list-empty {
+  text-align: center;
+  padding: 80px 20px;
+  color: #999999;
+  font-size: 14px;
+}
