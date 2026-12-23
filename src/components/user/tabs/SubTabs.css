@@ -1,0 +1,55 @@
+.sub-tabs-wrap {
+  position: relative;
+}
+
+/* 구분선: .app(80%) 밖으로 확장해 화면 전체 폭 */
+.sub-tabs-wrap::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  border-bottom: 1px solid #ebebeb;
+  pointer-events: none;
+}
+
+.sub-tabs {
+  position: relative;
+  display: flex;
+  gap: 28px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sub-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.sub-tab {
+  position: relative;
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  padding: 0 2px 12px;
+  font-size: 18px;
+  font-weight: 400;
+  color: #222222;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.sub-tab.active {
+  font-weight: 700;
+}
+
+.sub-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background-color: #222222;
+  z-index: 1;
+}

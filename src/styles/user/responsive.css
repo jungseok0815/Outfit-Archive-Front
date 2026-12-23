@@ -1,0 +1,273 @@
+/* =====================================================================
+   사용자 화면 반응형 (App.js에서 페이지 CSS보다 나중에 불러와 덮어씀)
+   - 모든 규칙을 .app 아래로 한정 → 관리자 화면에는 영향 없음
+
+   구간
+   - 1280px 이상 : 데스크톱 (각 페이지 CSS 기본값, 본문 80%)
+   - 1279px 이하 : 작은 노트북 (본문 88%)
+   - 1023px 이하 : 태블릿 (본문 92%)
+   - 767px 이하  : 모바일 (본문 = 화면 - 좌우 16px)
+   - 479px 이하  : 작은 모바일
+   (900px : 상품 상세 1단 전환 · 마이페이지 메뉴 접기 · SHOP 툴바 세로 배치)
+
+   각 페이지 CSS에는 미디어쿼리를 두지 않고 이 파일에서만 관리
+   ===================================================================== */
+
+
+/* ───────────── 1279px 이하 : 작은 노트북 ───────────── */
+@media (max-width: 1279px) {
+  .app { width: 88%; }
+
+  /* 메인 */
+  .app .main-grid { grid-template-columns: repeat(4, 1fr); }
+  .app .main-brand-grid { grid-template-columns: repeat(4, 1fr); }
+
+  /* SHOP / 브랜드 / 검색 */
+  .app .shop-grid { grid-template-columns: repeat(4, 1fr); }
+
+  /* 상품 상세: 이 상품을 담은 게시글 */
+  .app .product-posts-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+
+/* ───────────── 1023px 이하 : 태블릿 ───────────── */
+@media (max-width: 1023px) {
+  .app { width: 92%; }
+
+  /* 헤더 */
+  .app .navbar-main { height: 60px; }
+  .app .logo { font-size: 22px; }
+  .app .navbar-right { gap: 24px; }
+  .app .nav-links { gap: 20px; }
+  .app .nav-links a { font-size: 17px; }
+
+  /* 하위 탭 */
+  .app .sub-tabs { gap: 22px; }
+  .app .sub-tab { font-size: 16px; }
+
+  /* 메인 배너: 조금 더 높게 */
+  .app .hero-container { aspect-ratio: 5 / 2; }
+  .app .hero-slide-content { max-width: 70%; }
+
+  /* 메인 */
+  .app .main-section { padding-top: 44px; }
+  .app .main-grid { grid-template-columns: repeat(3, 1fr); }
+  .app .main-brand-grid { grid-template-columns: repeat(3, 1fr); }
+  .app .main-shortcuts { gap: 12px; }
+
+  /* 페이지 제목 (SHOP / STYLE) */
+  .app .shop-title,
+  .app .style-page-title { font-size: 28px; }
+
+  /* SHOP / 브랜드 / 검색 */
+  .app .shop-grid { grid-template-columns: repeat(3, 1fr); }
+
+  /* STYLE */
+  .app .style-grid { grid-template-columns: repeat(3, 1fr); }
+  .app .style-shortcuts { gap: 28px; }
+  .app .style-shortcut-thumb { width: 84px; height: 84px; }
+
+  /* 상품 상세 (900px 이하 1단 전환은 ProductDetailPage.css에 있음) */
+  .app .product-posts-grid { grid-template-columns: repeat(3, 1fr); }
+
+  /* 브랜드 */
+  .app .brand-banner-bg { aspect-ratio: 3 / 1; }
+
+  /* 마이페이지 (900px 이하 메뉴 위로 쌓기는 MyPage.css에 있음) */
+  .app .mypage-layout.has-sidebar { grid-template-columns: 170px 1fr; gap: 32px; }
+  .app .mypage-main > .mypage-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+
+/* ───────────── 900px 이하 : 상품 상세 1단 · 마이페이지 메뉴 · SHOP 툴바 ───────────── */
+@media (max-width: 900px) {
+  /* 상품 상세: 이미지 / 정보를 위아래로 */
+  .app .detail-content { grid-template-columns: 1fr; }
+  .app .detail-content > .detail-carousel { position: static; padding-right: 0; }
+  .app .detail-content > .detail-info { padding: 24px 0 0; border-left: none; }
+
+  /* SHOP 툴바: 개수 / 검색·정렬을 위아래로 */
+  .app .shop-toolbar { flex-direction: column; align-items: flex-start; }
+  .app .shop-toolbar-right { width: 100%; justify-content: space-between; }
+
+  /* 마이페이지: 왼쪽 메뉴를 위쪽 가로 한 줄로 */
+  .app .mypage-layout.has-sidebar { grid-template-columns: 1fr; gap: 20px; }
+  .app .mypage-sidebar {
+    position: static;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .app .mypage-sidebar::-webkit-scrollbar { display: none; }
+  .app .mypage-sidebar-title,
+  .app .mypage-sidebar-label { display: none; }
+  .app .mypage-sidebar-group { display: flex; gap: 8px; margin: 0; }
+  .app .mypage-sidebar-item {
+    flex-shrink: 0;
+    width: auto;
+    padding: 7px 14px;
+    border: 1px solid #ebebeb;
+    border-radius: 18px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .app .mypage-sidebar-item.active {
+    border-color: #222222;
+    background-color: #222222;
+    color: #ffffff;
+  }
+}
+
+
+/* ───────────── 767px 이하 : 모바일 ───────────── */
+@media (max-width: 767px) {
+  .app {
+    width: auto;
+    margin: 0 16px;
+  }
+
+  /* 헤더: 유틸 메뉴는 마이페이지/알림/로그인만, 메인 줄은 작게 */
+  .app .navbar-util { gap: 14px; padding-top: 6px; }
+  .app .navbar-util li:first-child { display: none; } /* 고객센터 */
+  .app .navbar-util-notif { margin-right: 8px; } /* 알림 숫자 배지가 옆 메뉴와 겹치지 않게 */
+  .app .navbar-util li a,
+  .app .navbar-util li > span { font-size: 11px; }
+  .app .navbar-main { height: 52px; }
+  .app .logo { font-size: 18px; }
+  .app .navbar-right { gap: 14px; }
+  .app .nav-links { gap: 14px; }
+  .app .nav-links a { font-size: 14px; }
+  .app .navbar-icon-btn svg { width: 22px; height: 22px; }
+  .app .notif-dropdown { width: 280px; right: -40px; }
+
+  /* 하위 탭 */
+  .app .sub-tabs { gap: 18px; }
+  .app .sub-tab { font-size: 15px; padding-bottom: 10px; }
+
+  /* 메인 배너: 모바일은 세로로 더 길게, 글씨는 아래쪽 */
+  .app .hero-container { aspect-ratio: 4 / 3; margin-top: 16px; border-radius: 12px; }
+  .app .hero-slide-content { max-width: 100%; padding: 0 20px 56px; }
+  .app .hero-slide h1 { font-size: 24px; margin-bottom: 8px; }
+  .app .hero-slide p { font-size: 13px; }
+  .app .hero-slide-dim { background: linear-gradient(0deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.1) 60%, rgba(0, 0, 0, 0) 100%); }
+  .app .slider-button { display: none; } /* 화살표 대신 오른쪽 아래 번호로 넘김 */
+  .app .slider-counter { right: 12px; bottom: 12px; font-size: 12px; }
+
+  /* 메인 바로가기: 가로 스크롤 */
+  .app .main-shortcuts {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 20px 0 4px;
+  }
+  .app .main-shortcuts::-webkit-scrollbar { display: none; }
+  .app .main-shortcut { flex: 0 0 68px; }
+  .app .main-shortcut-thumb { border-radius: 18px; }
+  .app .main-shortcut-label { font-size: 12px; }
+
+  /* 메인 섹션 */
+  .app .main-section { padding-top: 36px; }
+  .app .main-section-last { padding-bottom: 48px; }
+  .app .main-section-title { font-size: 18px; }
+  .app .main-section-subtitle { font-size: 13px; }
+  .app .main-section-more { font-size: 13px; }
+  .app .main-grid { grid-template-columns: repeat(2, 1fr); gap: 20px 10px; }
+  .app .main-brand-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .app .main-brand-card { padding: 18px 10px 14px; }
+
+  /* 페이지 제목 */
+  .app .shop-header,
+  .app .style-header { padding: 20px 0 16px; }
+  .app .shop-title,
+  .app .style-page-title { font-size: 24px; }
+
+  /* SHOP / 브랜드 / 검색 공통 그리드 */
+  .app .shop-grid { grid-template-columns: repeat(2, 1fr); gap: 20px 10px; }
+  .app .shop-toolbar { padding: 14px 0 12px; gap: 10px; }
+  .app .shop-toolbar-right { flex-direction: column; align-items: stretch; gap: 10px; }
+  .app .shop-search-form { width: 100%; }
+  .app .shop-sort { overflow-x: auto; scrollbar-width: none; }
+  .app .shop-sort-btn { flex-shrink: 0; font-size: 13px; padding: 0 10px; }
+  .app .shop-sort-btn:first-child { padding-left: 0; }
+
+  /* STYLE */
+  .app .style-grid { grid-template-columns: repeat(2, 1fr); gap: 16px 10px; }
+  .app .style-shortcuts { gap: 16px; padding: 18px 0 16px; }
+  .app .style-shortcut-thumb { width: 64px; height: 64px; }
+  .app .style-shortcut-label { font-size: 12px; }
+  .app .style-toolbar { flex-direction: column; align-items: stretch; gap: 10px; }
+  .app .style-search-bar { max-width: none; }
+
+  /* 상품 상세 */
+  .app .detail-container { padding: 12px 0 48px; }
+  .app .detail-brand { font-size: 16px; }
+  .app .detail-name { font-size: 16px; }
+  .app .detail-price { font-size: 24px; }
+  .app .detail-size-btn { min-width: 52px; padding: 8px 10px; }
+  .app .detail-buy-btn { min-height: 52px; font-size: 15px; }
+  .app .detail-icon-btn { width: 52px; }
+  .app .product-posts-grid { grid-template-columns: repeat(2, 1fr); }
+
+  /* 브랜드 */
+  .app .brand-content-wrap { padding-top: 16px; }
+  .app .brand-banner-bg { aspect-ratio: 2 / 1; min-height: 0; border-radius: 12px; }
+  .app .brand-banner-bottom { padding: 0 16px; margin-top: -32px; }
+  .app .brand-logo-wrap { width: 64px; height: 64px; border-radius: 12px; }
+  .app .brand-info-section { padding: 12px 4px 20px; }
+  .app .brand-info-name { font-size: 1.25rem; }
+
+  /* 검색 */
+  .app .search-page-header { padding: 20px 0 16px; }
+  .app .search-page-input { font-size: 18px; padding: 10px 2px; }
+
+  /* 마이페이지 */
+  .app .mypage-layout { padding: 16px 0 40px; }
+  .app .mypage-main > .mypage-profile { padding: 18px 16px; gap: 16px; margin-bottom: 20px; }
+  .app .mypage-avatar-wrap { width: 64px; height: 64px; }
+  .app .mypage-content-title { font-size: 18px; padding-bottom: 12px; }
+  .app .mypage-main > .mypage-grid { gap: 4px; }
+}
+
+
+/* ───────────── 479px 이하 : 작은 모바일 ───────────── */
+@media (max-width: 479px) {
+  .app .logo { font-size: 16px; }
+  .app .nav-links { gap: 10px; }
+  .app .nav-links a { font-size: 13px; }
+
+  .app .hero-container { aspect-ratio: 1 / 1; }
+  .app .hero-slide h1 { font-size: 22px; }
+
+  .app .main-brand-desc { display: none; }
+}
+
+
+/* =====================================================================
+   모달 · 패널 (페이지 바깥 위치에 그려질 수 있어 .app 없이 지정)
+   ===================================================================== */
+
+/* 상품 상세 모달: 모바일에서 전체 화면 */
+@media (max-width: 767px) {
+  .pd-panel {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 100vh;
+    border-radius: 0;
+    top: 0;
+    left: 0;
+    transform: none;
+    animation: pdPanelInMobile 0.2s ease; /* ProductDetailModal.css에 정의 */
+  }
+  .pd-top { flex-direction: column; gap: 16px; }
+  .pd-img-area { flex: none; width: 100%; }
+  .pd-posts-grid { grid-template-columns: repeat(3, 1fr); }
+  .pd-similar-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* 게시글 상세 패널: 작은 모바일에서 전체 폭 */
+@media (max-width: 479px) {
+  .detail-panel { width: 100%; }
+}

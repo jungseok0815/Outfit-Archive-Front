@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="500" viewBox="0 0 1500 500">
+  <!-- 더미 배너: 윈터 세일 (버건디 톤, 오른쪽에 큰 % + 눈송이 / 패딩) -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2a0a10"/>
+      <stop offset="0.45" stop-color="#561622"/>
+      <stop offset="1" stop-color="#923546"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f3a3b0" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#f3a3b0" stop-opacity="0"/>
+    </radialGradient>
+    <g id="flake" stroke="#f6dfe2" stroke-width="4" stroke-linecap="round">
+      <line x1="0" y1="-20" x2="0" y2="20"/>
+      <line x1="-17" y1="-10" x2="17" y2="10"/>
+      <line x1="-17" y1="10" x2="17" y2="-10"/>
+    </g>
+  </defs>
+  <rect width="1500" height="500" fill="url(#bg)"/>
+  <circle cx="1080" cy="250" r="330" fill="url(#glow)"/>
+
+  <!-- % -->
+  <g transform="translate(560 60)">
+    <circle cx="260" cy="140" r="42" fill="none" stroke="#f6dfe2" stroke-width="18"/>
+    <circle cx="390" cy="280" r="42" fill="none" stroke="#f6dfe2" stroke-width="18"/>
+    <line x1="400" y1="100" x2="250" y2="320" stroke="#f6dfe2" stroke-width="20" stroke-linecap="round"/>
+  </g>
+  <use href="#flake" x="760" y="420"/>
+  <use href="#flake" x="1050" y="80"/>
+  <use href="#flake" x="1420" y="90"/>
+  <use href="#flake" x="1440" y="420"/>
+
+  <!-- 패딩 -->
+  <g transform="translate(1100 120)">
+    <path d="M70 10 Q130 -10 190 10 L250 60 L240 270 Q130 290 20 270 L10 60 Z" fill="#f2e6e0"/>
+    <path d="M14 110 Q130 130 246 110 M12 170 Q130 190 244 170 M16 230 Q130 250 242 230" fill="none" stroke="#d9c3ba" stroke-width="6"/>
+    <path d="M70 10 Q130 40 190 10 Q180 50 130 54 Q80 50 70 10 Z" fill="#d9c3ba"/>
+    <line x1="130" y1="54" x2="130" y2="280" stroke="#b89f95" stroke-width="5"/>
+    <rect x="122" y="70" width="16" height="22" rx="3" fill="#7a2433"/>
+  </g>
+</svg>

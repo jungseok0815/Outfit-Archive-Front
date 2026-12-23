@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="500" viewBox="0 0 1500 500">
+  <!-- 기본 배너 1: STYLE (네이비 톤, 오른쪽에 코트+옷걸이 / 스니커즈) -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#111827"/>
+      <stop offset="0.45" stop-color="#1f2b47"/>
+      <stop offset="1" stop-color="#3d5585"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#7c9ad6" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#7c9ad6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1500" height="500" fill="url(#bg)"/>
+  <circle cx="1080" cy="230" r="330" fill="url(#glow)"/>
+  <circle cx="1400" cy="80" r="34" fill="#e8c9a0" opacity="0.85"/>
+
+  <g transform="translate(560 50)">
+    <!-- 옷걸이 -->
+    <path d="M330 60 q0 -22 18 -22 q18 0 18 18 q0 14 -18 22 l0 12" fill="none" stroke="#e8c9a0" stroke-width="6" stroke-linecap="round"/>
+    <path d="M348 90 L230 140 L466 140 Z" fill="none" stroke="#e8c9a0" stroke-width="6" stroke-linejoin="round"/>
+    <!-- 코트 -->
+    <path d="M262 140 L300 128 L348 170 L396 128 L434 140 L470 200 L450 400 L246 400 L226 200 Z" fill="#c9b08a"/>
+    <path d="M300 128 L348 170 L322 250 L282 160 Z" fill="#b39873"/>
+    <path d="M396 128 L348 170 L374 250 L414 160 Z" fill="#b39873"/>
+    <line x1="348" y1="170" x2="348" y2="400" stroke="#9c825e" stroke-width="4"/>
+    <circle cx="362" cy="262" r="6" fill="#5b4a33"/>
+    <circle cx="362" cy="300" r="6" fill="#5b4a33"/>
+    <circle cx="362" cy="338" r="6" fill="#5b4a33"/>
+    <rect x="262" y="300" width="54" height="8" rx="4" fill="#9c825e"/>
+    <rect x="380" y="300" width="54" height="8" rx="4" fill="#9c825e"/>
+  </g>
+
+  <!-- 스니커즈 -->
+  <g transform="translate(1060 260)">
+    <path d="M20 120 L20 60 Q24 30 60 34 L130 46 Q170 52 200 82 Q250 92 330 104 Q370 112 370 140 L370 150 L20 150 Z" fill="#f4efe6"/>
+    <path d="M20 150 L370 150 L370 172 Q370 180 360 180 L30 180 Q20 180 20 170 Z" fill="#e8c9a0"/>
+    <path d="M60 34 L130 46 Q150 70 140 110 L40 116 Q36 70 60 34 Z" fill="#d9d1c3"/>
+    <path d="M150 70 L200 82 M165 60 L215 76 M180 52 L228 70" stroke="#1f2b47" stroke-width="6" stroke-linecap="round"/>
+    <path d="M210 120 Q270 104 340 124" fill="none" stroke="#1f2b47" stroke-width="8" stroke-linecap="round"/>
+  </g>
+</svg>
