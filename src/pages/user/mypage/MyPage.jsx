@@ -20,6 +20,20 @@ import { IssueCoupon, GetMyCoupons } from '../../../api/user/coupon';
 import "../../../App.css";
 import "./MyPage.css";
 
+// 내 페이지 왼쪽 메뉴
+const MYPAGE_MENU = [
+  { label: '쇼핑 정보', items: [
+    { value: 'orders', label: '구매 내역' },
+    { value: 'wishlist', label: '관심 상품' },
+    { value: 'points', label: '포인트' },
+    { value: 'coupons', label: '쿠폰' },
+  ] },
+  { label: '스타일', items: [
+    { value: 'posts', label: '내 게시물' },
+  ] },
+];
+const MYPAGE_TAB_LABELS = { posts: '내 게시물', orders: '구매 내역', wishlist: '관심 상품', points: '포인트', coupons: '쿠폰' };
+
 function MyPage() {
   const { userId: paramUserId } = useParams();
   const navigate = useNavigate();
@@ -288,6 +302,33 @@ function MyPage() {
         />
       )}
 
+      <div className={`mypage-layout${isOwnPage ? ' has-sidebar' : ''}`}>
+      {/* 내 페이지: 왼쪽 메뉴 (KREAM 마이페이지 형태) */}
+      {isOwnPage && (
+        <aside className="mypage-sidebar">
+          <h2 className="mypage-sidebar-title">마이 페이지</h2>
+          {MYPAGE_MENU.map(group => (
+            <div key={group.label} className="mypage-sidebar-group">
+              <p className="mypage-sidebar-label">{group.label}</p>
+              {group.items.map(item => (
+                <button
+                  key={item.value}
+                  className={`mypage-sidebar-item ${activeTab === item.value ? 'active' : ''}`}
+                  onClick={() => handleTabChange(item.value)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          ))}
+          <div className="mypage-sidebar-group">
+            <p className="mypage-sidebar-label">내 정보</p>
+            <button className="mypage-sidebar-item" onClick={() => setShowProfileEditModal(true)}>프로필 편집</button>
+          </div>
+        </aside>
+      )}
+
+      <div className="mypage-main">
       {/* 프로필 헤더 */}
       <div className="mypage-profile">
         {isOwnPage && (
@@ -348,47 +389,19 @@ function MyPage() {
         </div>
       </div>
 
-      {/* 탭 네비게이션 */}
-      <div className="mypage-tabs">
-        <button className={`mypage-tab ${activeTab === "posts" ? "active" : ""}`} onClick={() => handleTabChange("posts")}>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 0h7v7h-7v-7z" />
-          </svg>
-          게시물
-        </button>
-        {isOwnPage && (
-          <button className={`mypage-tab ${activeTab === "orders" ? "active" : ""}`} onClick={() => handleTabChange("orders")}>
+      {/* 내 페이지: 선택한 메뉴 제목 / 다른 사람 페이지: 게시물 탭 */}
+      {isOwnPage ? (
+        <h3 className="mypage-content-title">{MYPAGE_TAB_LABELS[activeTab]}</h3>
+      ) : (
+        <div className="mypage-tabs">
+          <button className="mypage-tab active">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M19 7h-3V6a4 4 0 00-8 0v1H5a1 1 0 00-1 1v11a3 3 0 003 3h10a3 3 0 003-3V8a1 1 0 00-1-1zm-9-1a2 2 0 014 0v1h-4V6zm8 13a1 1 0 01-1 1H7a1 1 0 01-1-1V9h2v1a1 1 0 002 0V9h4v1a1 1 0 002 0V9h2v10z"/>
+              <path d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 0h7v7h-7v-7z" />
             </svg>
-            구매내역
+            게시물
           </button>
-        )}
-        {isOwnPage && (
-          <button className={`mypage-tab ${activeTab === "points" ? "active" : ""}`} onClick={() => handleTabChange("points")}>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.31-8.86c-1.77-.45-2.34-.94-2.34-1.67 0-.84.79-1.43 2.1-1.43 1.38 0 1.9.66 1.94 1.64h1.71c-.05-1.34-.87-2.57-2.49-2.97V5H11.5v1.69c-1.51.32-2.72 1.3-2.72 2.81 0 1.79 1.49 2.69 3.66 3.21 1.95.46 2.34 1.15 2.34 1.87 0 .53-.39 1.39-2.1 1.39-1.6 0-2.23-.72-2.32-1.64H8.65c.1 1.7 1.36 2.66 2.85 2.97V19h1.72v-1.67c1.52-.29 2.72-1.16 2.72-2.74 0-2.22-1.86-2.97-3.63-3.45z" />
-            </svg>
-            포인트현황
-          </button>
-        )}
-        {isOwnPage && (
-          <button className={`mypage-tab ${activeTab === "wishlist" ? "active" : ""}`} onClick={() => handleTabChange("wishlist")}>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-            </svg>
-            관심상품
-          </button>
-        )}
-        {isOwnPage && (
-          <button className={`mypage-tab ${activeTab === "coupons" ? "active" : ""}`} onClick={() => handleTabChange("coupons")}>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82zM7 7h.01" />
-            </svg>
-            쿠폰
-          </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* 게시물 탭 */}
       {activeTab === "posts" && (
@@ -719,6 +732,8 @@ function MyPage() {
           </div>
         </div>
       )}
+      </div>
+      </div>
     </div>
   );
 }

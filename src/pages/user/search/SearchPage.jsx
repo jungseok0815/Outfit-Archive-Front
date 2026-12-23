@@ -5,6 +5,7 @@ import AuthModal from '../auth/AuthPage';
 import ProductCard from '../../../components/user/card/ProductCard';
 import StyleCard from '../../../components/user/card/StyleCard';
 import PostDetailPanel from '../mypage/PostDetailPanel';
+import SubTabs from '../../../components/user/tabs/SubTabs';
 import { ListProduct } from '../../../api/user/product';
 import { SearchPost, ToggleLike } from '../../../api/user/post';
 import { GetWishlistProductIds } from '../../../api/user/wishlist';
@@ -46,6 +47,16 @@ function SearchPage() {
   const keyword = searchParams.get("keyword") || "";
 
   const [activeTab, setActiveTab] = useState("products");
+  const [inputValue, setInputValue] = useState(keyword);
+
+  // 주소의 검색어가 바뀌면 입력창도 맞춤
+  useEffect(() => { setInputValue(keyword); }, [keyword]);
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    const next = inputValue.trim();
+    if (next) navigate(`/search?keyword=${encodeURIComponent(next)}`);
+  };
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [selectedPost, setSelectedPost] = useState(null);
 
@@ -180,25 +191,42 @@ function SearchPage() {
         <PostDetailPanel post={selectedPost} onClose={() => setSelectedPost(null)} />
       )}
 
-      <div className="search-page-header">
-        <h1 className="search-page-title">"{keyword}" 검색 결과</h1>
-      </div>
+      {/* 큰 검색 입력창 */}
+      <form className="search-page-header" onSubmit={handleSearchSubmit}>
+        <div className="search-page-input-wrap">
+          <input
+            type="text"
+            className="search-page-input"
+            placeholder="브랜드, 상품명, 스타일 검색"
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            autoFocus={!keyword}
+          />
+          {inputValue && (
+            <button type="button" className="search-page-clear" onClick={() => setInputValue("")} aria-label="지우기">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+            </button>
+          )}
+          <button type="submit" className="search-page-submit" aria-label="검색">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7.5" /><line x1="21" y1="21" x2="16.5" y2="16.5" /></svg>
+          </button>
+        </div>
+      </form>
 
+      {!keyword ? (
+        <div className="search-empty"><p>찾고 싶은 브랜드나 상품명을 입력해보세요.</p></div>
+      ) : (
+      <>
       {/* 탭 */}
-      <div className="search-tabs">
-        <button
-          className={`search-tab ${activeTab === "products" ? "active" : ""}`}
-          onClick={() => setActiveTab("products")}
-        >
-          상품 {products.length > 0 && `(${products.length}+)`}
-        </button>
-        <button
-          className={`search-tab ${activeTab === "styles" ? "active" : ""}`}
-          onClick={() => setActiveTab("styles")}
-        >
-          스타일 {posts.length > 0 && `(${posts.length}+)`}
-        </button>
-      </div>
+      <SubTabs
+        tabs={[
+          { value: "products", label: `상품${products.length > 0 ? ` ${products.length}+` : ''}` },
+          { value: "styles", label: `스타일${posts.length > 0 ? ` ${posts.length}+` : ''}` },
+        ]}
+        active={activeTab}
+        onChange={setActiveTab}
+      />
+      <div className="search-tabs-gap" />
 
       {/* 상품 탭 */}
       {activeTab === "products" && (
@@ -238,6 +266,7 @@ function SearchPage() {
                   <StyleCard
                     key={card.id}
                     card={card}
+                    portrait
                     onClick={() => setSelectedPost(card)}
                     onLike={() => handleLike(card.id)}
                   />
@@ -247,6 +276,8 @@ function SearchPage() {
             </>
           )}
         </>
+      )}
+      </>
       )}
     </div>
   );

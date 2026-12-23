@@ -214,3 +214,171 @@
   background-color: #f5f5f5;
   border-color: #222222;
 }
+
+/* ===== KREAM 스타일 메인 레이아웃 ===== */
+
+/* 하위 탭 */
+.main-tabs {
+  padding-top: 4px;
+}
+
+/* 카테고리 바로가기 */
+.main-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 16px;
+  padding: 36px 0 12px;
+}
+
+.main-shortcut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.main-shortcut-thumb {
+  width: 100%;
+  max-width: 110px;
+  aspect-ratio: 1 / 1;
+  border-radius: 24px;
+  overflow: hidden;
+  background-color: #f4f4f4;
+  transition: transform 0.15s ease;
+}
+
+.main-shortcut:hover .main-shortcut-thumb {
+  transform: translateY(-2px);
+}
+
+.main-shortcut-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.main-shortcut-label {
+  font-size: 14px;
+  color: #222222;
+}
+
+/* 섹션 공통 */
+.main-section {
+  padding-top: 56px;
+  text-align: left;
+}
+
+.main-section-last {
+  padding-bottom: 80px;
+}
+
+.main-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 18px;
+}
+
+.main-section-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #222222;
+}
+
+.main-section-subtitle {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: #8a8a8a;
+}
+
+.main-section-more {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 14px;
+  color: #8a8a8a;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.main-section-more:hover {
+  color: #222222;
+}
+
+/* 상품/스타일 5열 그리드 */
+.main-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 28px 16px;
+}
+
+/* 브랜드 */
+.main-brand-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+}
+
+.main-brand-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 12px 20px;
+  background-color: #ffffff;
+  border: 1px solid #ebebeb;
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.15s ease;
+  min-width: 0;
+}
+
+.main-brand-card:hover {
+  border-color: #222222;
+}
+
+.main-brand-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f4f4f4;
+  font-size: 22px;
+  font-weight: 700;
+  color: #555555;
+}
+
+.main-brand-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.main-brand-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #222222;
+}
+
+.main-brand-desc {
+  width: 100%;
+  font-size: 12px;
+  color: #8a8a8a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

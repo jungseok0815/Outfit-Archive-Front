@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import "../../../styles/user/Navbar.css";
 import { useAuth } from "../../../store/context/UserContext";
 import {
@@ -87,69 +87,87 @@ function Navbar({ onLoginClick }) {
     return `${Math.floor(diff / 86400)}일 전`;
   };
 
+  // 비로그인 상태에서 알림/관심을 누르면 로그인 모달
+  const requireLogin = (action) => () => {
+    if (!user) { onLoginClick?.(); return; }
+    action();
+  };
+
   return (
-    <nav className="navbar">
-      <Link to="/" className="logo">Outfit Archive</Link>
-      <ul className="nav-links">
-        <li><Link to={"/shop"}>Shop</Link></li>
-        <li><Link to={"/style"}>Style</Link></li>
-        <li><Link to={"/"}>About</Link></li>
-        <li><Link to={"/mypage"}>마이페이지</Link></li>
-        {user && (
-          <li className="notification-wrap" ref={dropdownRef}>
-            <button className="bell-btn" onClick={handleBellClick}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-              </svg>
-              {unreadCount > 0 && (
-                <span className="bell-badge">{unreadCount > 99 ? "99+" : unreadCount}</span>
-              )}
-            </button>
-            {open && (
-              <div className="notif-dropdown">
-                <div className="notif-header">
-                  <span>알림</span>
-                  {unreadCount > 0 && (
-                    <button className="notif-read-all" onClick={handleMarkAllRead}>
-                      모두 읽음
-                    </button>
-                  )}
-                </div>
-                <ul className="notif-list">
-                  {notifications.length === 0 ? (
-                    <li className="notif-empty">알림이 없습니다</li>
-                  ) : (
-                    notifications.map(n => (
-                      <li
-                        key={n.id}
-                        className={`notif-item${!n.read ? " unread" : ""}`}
-                        onClick={() => handleNotifClick(n)}
-                      >
-                        <div className="notif-avatar">
-                          {n.senderProfileImg
-                            ? <img src={n.senderProfileImg} alt="" />
-                            : <span>{n.senderNm?.[0]}</span>}
-                        </div>
-                        <div className="notif-body">
-                          <p className="notif-message">{n.message}</p>
-                          <span className="notif-time">{timeAgo(n.createdAt)}</span>
-                        </div>
-                        {!n.read && <span className="notif-dot" />}
-                      </li>
-                    ))
-                  )}
-                </ul>
-              </div>
+    <header className="navbar">
+      {/* 상단 유틸 메뉴 */}
+      <ul className="navbar-util">
+        <li><span>고객센터</span></li>
+        <li><Link to="/mypage">마이페이지</Link></li>
+        <li><span onClick={requireLogin(() => navigate("/mypage"))}>관심</span></li>
+        <li className="notification-wrap" ref={dropdownRef}>
+          <span className="navbar-util-notif" onClick={requireLogin(handleBellClick)}>
+            알림
+            {user && unreadCount > 0 && (
+              <span className="bell-badge">{unreadCount > 99 ? "99+" : unreadCount}</span>
             )}
-          </li>
-        )}
+          </span>
+          {user && open && (
+            <div className="notif-dropdown">
+              <div className="notif-header">
+                <span>알림</span>
+                {unreadCount > 0 && (
+                  <button className="notif-read-all" onClick={handleMarkAllRead}>
+                    모두 읽음
+                  </button>
+                )}
+              </div>
+              <ul className="notif-list">
+                {notifications.length === 0 ? (
+                  <li className="notif-empty">알림이 없습니다</li>
+                ) : (
+                  notifications.map(n => (
+                    <li
+                      key={n.id}
+                      className={`notif-item${!n.read ? " unread" : ""}`}
+                      onClick={() => handleNotifClick(n)}
+                    >
+                      <div className="notif-avatar">
+                        {n.senderProfileImg
+                          ? <img src={n.senderProfileImg} alt="" />
+                          : <span>{n.senderNm?.[0]}</span>}
+                      </div>
+                      <div className="notif-body">
+                        <p className="notif-message">{n.message}</p>
+                        <span className="notif-time">{timeAgo(n.createdAt)}</span>
+                      </div>
+                      {!n.read && <span className="notif-dot" />}
+                    </li>
+                  ))
+                )}
+              </ul>
+            </div>
+          )}
+        </li>
         <li>
-          {!user && <span onClick={onLoginClick}>Login</span>}
-          {user && <span onClick={logout}>Logout</span>}
+          {!user && <span onClick={onLoginClick}>로그인</span>}
+          {user && <span onClick={logout}>로그아웃</span>}
         </li>
       </ul>
-    </nav>
+
+      {/* 메인 메뉴 */}
+      <div className="navbar-main">
+        <Link to="/" className="logo">OUTFIT ARCHIVE</Link>
+        <div className="navbar-right">
+          <nav className="nav-links">
+            <NavLink to="/" end>HOME</NavLink>
+            <NavLink to="/style">STYLE</NavLink>
+            <NavLink to="/shop">SHOP</NavLink>
+          </nav>
+          <Link to="/search" className="navbar-icon-btn" aria-label="검색">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="11" cy="11" r="7.5" />
+              <line x1="21" y1="21" x2="16.5" y2="16.5" />
+            </svg>
+          </Link>
+        </div>
+      </div>
+    </header>
   );
 }
 

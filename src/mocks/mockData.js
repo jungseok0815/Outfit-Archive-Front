@@ -1,6 +1,8 @@
 // 관리자 화면 확인용 더미 데이터 (개발 서버 + mock 모드에서만 사용)
 // 응답 형태는 백엔드 DTO 기준 (src/api 주석 참고)
 
+import { productIllust, postIllust, brandBannerIllust, brandLogoIllust, ITEM_COLORS } from './mockIllust';
+
 // ── 이미지: 외부 요청 없이 SVG data URI로 생성 ─────────────────
 export const placeholderImg = (text, bg = '#e5e7eb', fg = '#6b7280', w = 400, h = 400) => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`
@@ -52,29 +54,39 @@ export const keywords = [
 const BRAND_NAMES = ['Archive Studio', 'Mono Basic', 'Urban Thread', 'Nordic Line', 'Seoul Edit', 'Field Works'];
 const LOCATIONS = ['서울 성동구', '서울 마포구', '부산 해운대구', '서울 강남구', '경기 성남시', '대구 중구'];
 
+// 브랜드별 배너 색 (왼쪽 → 오른쪽 그라데이션), 로고 색, 대표 아이템
+const BRAND_LOOKS = [
+  { from: '#1c2640', to: '#3d5585', logo: '#2b3a5c', items: [['coat', '#c9b08a'], ['shirt', '#f4efe6'], ['slacks', '#8a5340']] },
+  { from: '#262626', to: '#5a5a5a', logo: '#222222', items: [['tee', '#f4efe6'], ['denim', '#4f6f9f'], ['shoes', '#f4efe6']] },
+  { from: '#3a1f17', to: '#a8664e', logo: '#8a5340', items: [['blouson', '#c9b08a'], ['tee', '#3f4a5a'], ['bag', '#2e1a14']] },
+  { from: '#1b2b25', to: '#3f6052', logo: '#2c4239', items: [['coat', '#8c8f96'], ['slacks', '#d9d1c3'], ['shoes', '#5a3a22']] },
+  { from: '#2a0a10', to: '#923546', logo: '#7a2433', items: [['dress', '#efe6d2'], ['shirt', '#a9c4e0'], ['bag', '#c98f6c']] },
+  { from: '#2e2a1f', to: '#8a7a4f', logo: '#5a4e2e', items: [['blouson', '#7a8f6b'], ['denim', '#4f6f9f'], ['shoes', '#3a2a1e']] },
+];
+
 export const brands = BRAND_NAMES.map((brandNm, i) => ({
   id: i + 1,
   brandNm,
   brandNum: `10${i + 1}-86-${String(10000 + i * 137).slice(0, 5)}`,
   brandLocation: LOCATIONS[i],
   brandDc: `${brandNm}의 데일리 컬렉션 브랜드입니다.`,
-  imgPath: placeholderImg(brandNm.split(' ').map((w) => w[0]).join(''), pick(PALETTE, i), '#374151', 200, 200),
+  imgPath: brandLogoIllust(brandNm.split(' ').map((w) => w[0]).join(''), BRAND_LOOKS[i % BRAND_LOOKS.length].logo),
   imgNm: `brand-${i + 1}.png`,
   imgOriginNm: `brand-${i + 1}.png`,
-  bannerImgPath: placeholderImg(brandNm, pick(PALETTE, i + 3), '#374151', 1200, 300),
+  bannerImgPath: brandBannerIllust(BRAND_LOOKS[i % BRAND_LOOKS.length].from, BRAND_LOOKS[i % BRAND_LOOKS.length].to, BRAND_LOOKS[i % BRAND_LOOKS.length].items),
 }));
 
 // ── 상품 ─────────────────────────────────────────────────
 const PRODUCT_TEMPLATES = [
-  { nm: '오버핏 옥스포드 셔츠', en: 'Oversized Oxford Shirt', cat: 1, price: 59000 },
-  { nm: '헤비웨이트 반팔 티셔츠', en: 'Heavyweight Tee', cat: 1, price: 29000 },
-  { nm: '와이드 울 슬랙스', en: 'Wide Wool Slacks', cat: 2, price: 79000 },
-  { nm: '스트레이트 데님 팬츠', en: 'Straight Denim Pants', cat: 2, price: 69000 },
-  { nm: '싱글 울 코트', en: 'Single Wool Coat', cat: 3, price: 259000 },
-  { nm: '라이트 블루종', en: 'Light Blouson', cat: 3, price: 139000 },
-  { nm: '플리츠 롱 원피스', en: 'Pleated Long Dress', cat: 4, price: 98000 },
-  { nm: '레더 더비 슈즈', en: 'Leather Derby Shoes', cat: 5, price: 179000 },
-  { nm: '캔버스 토트백', en: 'Canvas Tote Bag', cat: 6, price: 49000 },
+  { type: 'shirt', nm: '오버핏 옥스포드 셔츠', en: 'Oversized Oxford Shirt', cat: 1, price: 59000 },
+  { type: 'tee', nm: '헤비웨이트 반팔 티셔츠', en: 'Heavyweight Tee', cat: 1, price: 29000 },
+  { type: 'slacks', nm: '와이드 울 슬랙스', en: 'Wide Wool Slacks', cat: 2, price: 79000 },
+  { type: 'denim', nm: '스트레이트 데님 팬츠', en: 'Straight Denim Pants', cat: 2, price: 69000 },
+  { type: 'coat', nm: '싱글 울 코트', en: 'Single Wool Coat', cat: 3, price: 259000 },
+  { type: 'blouson', nm: '라이트 블루종', en: 'Light Blouson', cat: 3, price: 139000 },
+  { type: 'dress', nm: '플리츠 롱 원피스', en: 'Pleated Long Dress', cat: 4, price: 98000 },
+  { type: 'shoes', nm: '레더 더비 슈즈', en: 'Leather Derby Shoes', cat: 5, price: 179000 },
+  { type: 'bag', nm: '캔버스 토트백', en: 'Canvas Tote Bag', cat: 6, price: 49000 },
 ];
 
 let productImgId = 1;
@@ -96,7 +108,7 @@ brands.forEach((brand, bi) => {
       brandId: brand.id,
       brandNm: brand.brandNm,
       category,
-      images: [{ id: productImgId++, imgPath: placeholderImg(category.korName, pick(PALETTE, id), '#4b5563'), imgNm: `p${id}.png`, imgOriginNm: `p${id}.png` }],
+      images: [{ id: productImgId++, imgPath: productIllust(t.type, pick(PALETTE, id), t.type === 'denim' ? '#4f6f9f' : pick(ITEM_COLORS, id + bi)), imgNm: `p${id}.png`, imgOriginNm: `p${id}.png` }],
       sizes,
       reviewCount: 0,
       orderCount: 0,
@@ -178,9 +190,9 @@ products.forEach((product, pi) => {
 
 // ── 배너 ─────────────────────────────────────────────────
 export const banners = [
-  { id: 1, title: '2026 F/W 컬렉션', highlight: 'NEW SEASON', description: '이번 시즌 새로 들어온 아우터를 만나보세요.', buttonText: '보러가기', buttonUrl: '/shop', sortOrder: 1, active: true, imgPath: placeholderImg('', '#1f2937', '#f9fafb', 1200, 400) },
-  { id: 2, title: '윈터 세일 최대 40%', highlight: 'SALE', description: '인기 상품 한정 수량 할인.', buttonText: '세일 상품', buttonUrl: '/shop?sort=sale', sortOrder: 2, active: true, imgPath: placeholderImg('', '#fee2e2', '#991b1b', 1200, 400) },
-  { id: 3, title: '브랜드 위크: Mono Basic', highlight: 'BRAND', description: '브랜드 위크 기간 한정 혜택.', buttonText: '브랜드관', buttonUrl: '/brand/2', sortOrder: 3, active: false, imgPath: placeholderImg('', '#e0e7ff', '#3730a3', 1200, 400) },
+  { id: 1, title: '2026 F/W 컬렉션', highlight: 'NEW SEASON', description: '이번 시즌 새로 들어온 아우터를 만나보세요.', buttonText: '보러가기', buttonUrl: '/shop', sortOrder: 1, active: true, imgPath: '/images/banner/banner-fw.svg' },
+  { id: 2, title: '윈터 세일 최대 40%', highlight: 'SALE', description: '인기 상품 한정 수량 할인.', buttonText: '세일 상품', buttonUrl: '/shop?sort=sale', sortOrder: 2, active: true, imgPath: '/images/banner/banner-sale.svg' },
+  { id: 3, title: '브랜드 위크: Mono Basic', highlight: 'BRAND', description: '브랜드 위크 기간 한정 혜택.', buttonText: '브랜드관', buttonUrl: '/brand/2', sortOrder: 3, active: false, imgPath: '/images/banner/banner-style.svg' },
 ];
 
 // ── 쿠폰 ─────────────────────────────────────────────────
@@ -230,7 +242,7 @@ for (let i = 0; i < 24; i += 1) {
     userNm: user.userNm,
     profileImgNm: user.profileImgNm,
     images: [0, 1].slice(0, i % 3 === 0 ? 2 : 1).map((k) => ({
-      id: i * 10 + k, imgPath: placeholderImg(`OOTD ${i + 1}`, pick(PALETTE, i + k), '#4b5563', 600, 750), imgNm: `post${i}-${k}.png`, imgOriginNm: `post${i}-${k}.png`,
+      id: i * 10 + k, imgPath: postIllust(i, pick(PALETTE, i + k)), imgNm: `post${i}-${k}.png`, imgOriginNm: `post${i}-${k}.png`,
     })),
     products: tagged.map((p) => ({ id: p.id, productNm: p.productNm, productPrice: p.productPrice, category: p.category, brandNm: p.brandNm })),
     likeCount: randInt(0, 120),

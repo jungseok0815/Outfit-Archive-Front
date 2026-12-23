@@ -39,11 +39,12 @@
 
 /* UserMain styles */
 .app {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   background-color: #ffffff;
   color: #222222;
   padding: 0;
-  margin: 0;
+  width: 80%;
+  margin: 0 auto;
 }
 
 .product-list {

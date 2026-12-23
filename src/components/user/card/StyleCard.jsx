@@ -1,10 +1,11 @@
 import React from "react";
 import "./Card.css";
 
-function StyleCard({ card, onClick, onLike }) {
+// portrait: 세로형(3:4) 이미지 (STYLE 피드용)
+function StyleCard({ card, onClick, onLike, portrait = false }) {
   return (
     <div className="card" onClick={onClick} style={{ cursor: onClick ? 'pointer' : 'default' }}>
-      <div className="card-image">
+      <div className={`card-image${portrait ? ' card-image--portrait' : ''}`}>
         {card.image
           ? <img src={card.image} alt={card.title} />
           : <div style={{ width: '100%', height: '100%', background: '#f0f0f0' }} />

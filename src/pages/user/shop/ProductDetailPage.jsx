@@ -215,6 +215,7 @@ function ProductDetailPage() {
             )}
 
             {/* 가격 */}
+            <span className="detail-price-label">판매가</span>
             <div className="detail-price">
               {product.productPrice?.toLocaleString()}원
             </div>

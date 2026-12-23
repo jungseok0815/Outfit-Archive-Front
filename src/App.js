@@ -17,6 +17,8 @@ import PaymentSuccessPage from './pages/user/payment/PaymentSuccessPage';
 import PaymentFailPage from './pages/user/payment/PaymentFailPage';
 import ResetPasswordPage from './pages/user/auth/ResetPasswordPage';
 import { AuthProvider } from './store/context/UserContext';
+// 반응형 규칙: 페이지 CSS를 덮어쓰도록 마지막에 불러옴
+import './styles/user/responsive.css';
 
 
 function App() {

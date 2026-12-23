@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { useSearchParams } from "react-router-dom";
 import Navbar from '../../../components/user/header/Header';
 import AuthModal from '../auth/AuthPage';
 import ProductCard from '../../../components/user/card/ProductCard';
+import SubTabs from '../../../components/user/tabs/SubTabs';
 import ProductDetailModal from './ProductDetailModal';
 import { ListProduct } from '../../../api/user/product';
 import { GetWishlistProductIds } from '../../../api/user/wishlist';
@@ -29,6 +31,18 @@ const CATEGORY_KOR = {
 
 const categories = ["전체", "상의", "하의", "아우터", "원피스", "신발", "가방"];
 
+// 하위 탭: 카테고리 + AI 추천
+const AI_TAB = 'AI';
+const SHOP_TABS = [...categories.map(c => ({ value: c, label: c })), { value: AI_TAB, label: 'AI 추천' }];
+
+// 정렬 (TODO(백엔드): sortBy 값 latest / priceAsc / priceDesc 지원 확인 필요)
+const SORT_OPTIONS = [
+  { value: 'popular', label: '인기순' },
+  { value: 'latest', label: '신상품순' },
+  { value: 'priceAsc', label: '낮은가격순' },
+  { value: 'priceDesc', label: '높은가격순' },
+];
+
 function ShopPage() {
   const { user } = useAuth();
   const [wishlistedIds, setWishlistedIds] = useState([]);
@@ -36,7 +50,13 @@ function ShopPage() {
   const [inputValue, setInputValue] = useState("");
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const [selectedCategory, setSelectedCategory] = useState("전체");
+  // 메인 바로가기에서 /shop?category=상의 처럼 들어오면 해당 카테고리 선택
+  const [searchParams] = useSearchParams();
+  const initialCategory = searchParams.get('category');
+  const [selectedCategory, setSelectedCategory] = useState(
+    categories.includes(initialCategory) ? initialCategory : "전체"
+  );
+  const [sort, setSort] = useState('popular');
   const [products, setProducts] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -102,7 +122,7 @@ function ShopPage() {
     loadingRef.current = true;
 
     const categoryEnum = CATEGORY_MAP[selectedCategory];
-    ListProduct(searchQuery, categoryEnum, 0, PAGE_SIZE)
+    ListProduct(searchQuery, categoryEnum, 0, PAGE_SIZE, null, sort)
       .then(res => {
         const data = res.data;
         setTotalCount(data.totalElements || 0);
@@ -114,7 +134,7 @@ function ShopPage() {
         setLoading(false);
         loadingRef.current = false;
       });
-  }, [searchQuery, selectedCategory, aiMode]);
+  }, [searchQuery, selectedCategory, aiMode, sort]);
 
   // 다음 페이지 로드
   const loadMore = useCallback(() => {
@@ -125,7 +145,7 @@ function ShopPage() {
     loadingRef.current = true;
 
     const categoryEnum = CATEGORY_MAP[selectedCategory];
-    ListProduct(searchQuery, categoryEnum, nextPage, PAGE_SIZE)
+    ListProduct(searchQuery, categoryEnum, nextPage, PAGE_SIZE, null, sort)
       .then(res => {
         const data = res.data;
         setProducts(prev => [...prev, ...(data.content || []).map(mapProduct)]);
@@ -135,7 +155,7 @@ function ShopPage() {
       .finally(() => {
         loadingRef.current = false;
       });
-  }, [page, hasMore, searchQuery, selectedCategory, aiMode]);
+  }, [page, hasMore, searchQuery, selectedCategory, aiMode, sort]);
 
   // IntersectionObserver — 하단 감지 시 다음 페이지 로드
   const sentinelRef = useCallback(node => {
@@ -234,47 +254,19 @@ function ShopPage() {
         />
       )}
 
-      {/* 페이지 헤더 */}
+      {/* 페이지 제목 + 하위 탭 */}
       <div className="shop-header">
-        <h1 className="shop-title">Shop</h1>
-        <p className="shop-subtitle">모든 상품을 둘러보세요</p>
+        <h1 className="shop-title">SHOP</h1>
       </div>
-
-      {/* 검색바 */}
-      <div className="shop-search-container">
-        <form onSubmit={handleSearch} className="shop-search-form">
-          <svg className="shop-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#999" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="11" cy="11" r="8"/>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-          </svg>
-          <input
-            type="text"
-            className="shop-search-input"
-            placeholder="브랜드, 상품명 검색"
-            value={inputValue}
-            onChange={handleInputChange}
-          />
-        </form>
-      </div>
-
-      {/* 카테고리 탭 + AI 추천 버튼 */}
-      <div className="shop-categories">
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            className={`category-tab ${!isAiActive && selectedCategory === cat ? 'active' : ''}`}
-            onClick={() => { setAiMode(false); setSelectedCategory(cat); }}
-          >
-            {cat}
-          </button>
-        ))}
-        <button className={`shop-ai-btn ${isAiActive ? 'active' : ''}`} onClick={handleAiClick}>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-          </svg>
-          AI 추천 받기
-        </button>
-      </div>
+      <SubTabs
+        tabs={SHOP_TABS}
+        active={isAiActive ? AI_TAB : selectedCategory}
+        onChange={(value) => {
+          if (value === AI_TAB) { handleAiClick(); return; }
+          setAiMode(false);
+          setSelectedCategory(value);
+        }}
+      />
 
       {/* AI 추천 모드 */}
       {isAiActive ? (
@@ -326,9 +318,35 @@ function ShopPage() {
         </>
       ) : (
         <>
-          {/* 상품 수 */}
+          {/* 상품 수 + 검색 + 정렬 */}
           <div className="shop-toolbar">
-            <span className="shop-count">상품 {totalCount}개</span>
+            <span className="shop-count">상품 {totalCount.toLocaleString()}개</span>
+            <div className="shop-toolbar-right">
+              <form onSubmit={handleSearch} className="shop-search-form">
+                <svg className="shop-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#999" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input
+                  type="text"
+                  className="shop-search-input"
+                  placeholder="브랜드, 상품명 검색"
+                  value={inputValue}
+                  onChange={handleInputChange}
+                />
+              </form>
+              <div className="shop-sort">
+                {SORT_OPTIONS.map(opt => (
+                  <button
+                    key={opt.value}
+                    className={`shop-sort-btn ${sort === opt.value ? 'active' : ''}`}
+                    onClick={() => setSort(opt.value)}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
           {/* 상품 그리드 */}

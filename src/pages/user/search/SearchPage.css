@@ -1,36 +1,50 @@
+/* 큰 검색 입력창 (밑줄형) */
 .search-page-header {
-  padding: 40px 20px 20px;
-  text-align: center;
+  padding: 40px 0 28px;
 }
 
-.search-page-title {
-  font-size: 1.4rem;
-  font-weight: 600;
-  color: #222;
-}
-
-.search-tabs {
+.search-page-input-wrap {
   display: flex;
-  border-bottom: 1px solid #eee;
-  margin: 0 20px 24px;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 2px solid #222222;
 }
 
-.search-tab {
+.search-page-input {
   flex: 1;
-  padding: 12px;
+  min-width: 0;
+  padding: 12px 4px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #222222;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+}
+
+.search-page-input::placeholder {
+  color: #c4c4c4;
+  font-weight: 500;
+}
+
+.search-page-clear,
+.search-page-submit {
+  display: flex;
+  align-items: center;
   background: none;
   border: none;
-  border-bottom: 2px solid transparent;
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: #999;
+  padding: 4px;
+  color: #222222;
   cursor: pointer;
-  transition: all 0.2s;
 }
 
-.search-tab.active {
-  color: #222;
-  border-bottom-color: #222;
+.search-page-clear {
+  color: #aaaaaa;
+}
+
+.search-tabs-gap {
+  height: 24px;
 }
 
 .search-empty {

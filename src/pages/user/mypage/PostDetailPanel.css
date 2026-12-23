@@ -627,9 +627,4 @@
     }
 }
 
-/* ===== 반응형 ===== */
-@media (max-width: 480px) {
-    .detail-panel {
-        width: 100%;
-    }
-}
+/* 반응형 규칙은 src/styles/user/responsive.css에서 관리 */

@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import Navbar from '../../../components/user/header/Header';
 import AuthModal from '../auth/AuthPage';
 import ProductCard from '../../../components/user/card/ProductCard';
+import SubTabs from '../../../components/user/tabs/SubTabs';
 import { GetBrand } from '../../../api/user/brand';
 import { ListProduct } from '../../../api/user/product';
 import { GetWishlistProductIds } from '../../../api/user/wishlist';
@@ -164,17 +165,8 @@ function BrandPage() {
       {/* 상품 목록 */}
       <div className="brand-products-section">
         {/* 카테고리 필터 */}
-        <div className="brand-category-tabs">
-          {CATEGORIES.map(cat => (
-            <button
-              key={cat.value}
-              className={`brand-category-tab ${selectedCategory === cat.value ? 'active' : ''}`}
-              onClick={() => setSelectedCategory(cat.value)}
-            >
-              {cat.label}
-            </button>
-          ))}
-        </div>
+        <SubTabs tabs={CATEGORIES} active={selectedCategory} onChange={setSelectedCategory} />
+        <div className="brand-products-gap" />
 
         {loading && products.length === 0 ? (
           <div className="brand-empty"><p>상품을 불러오는 중...</p></div>

@@ -1,8 +1,7 @@
 /* 전체 컨텐츠 래퍼 */
 .brand-content-wrap {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 24px;
+  padding-top: 28px;
+  text-align: left;
 }
 
 /* 배너 섹션 */
@@ -13,7 +12,9 @@
 
 .brand-banner-bg {
   width: 100%;
-  height: 280px;
+  aspect-ratio: 4 / 1;
+  min-height: 200px;
+  border-radius: 16px;
   overflow: hidden;
   background-color: #e5e7eb;
 }
@@ -33,9 +34,9 @@
 .brand-banner-bottom {
   display: flex;
   align-items: flex-end;
-  padding: 0 40px;
+  padding: 0 32px;
   position: relative;
-  margin-top: -40px;
+  margin-top: -44px;
 }
 
 /* 로고 */
@@ -70,8 +71,7 @@
 
 /* 브랜드 정보 섹션 */
 .brand-info-section {
-  padding: 16px 40px 32px;
-  border-bottom: 1px solid #f0f0f0;
+  padding: 16px 32px 28px;
 }
 
 .brand-info-name-row {
@@ -119,10 +119,11 @@
 
 /* 상품 섹션 */
 .brand-products-section {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 20px 60px;
-  border-top: 1px solid #eee;
+  padding: 0 0 60px;
+}
+
+.brand-products-gap {
+  height: 24px;
 }
 
 /* 카테고리 탭 */

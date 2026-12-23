@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from '../../../components/user/header/Header';
 import AuthModal from '../auth/AuthPage';
@@ -7,44 +7,73 @@ import StyleCard from '../../../components/user/card/StyleCard';
 import ProductCard from '../../../components/user/card/ProductCard';
 import PostDetailPanel from '../mypage/PostDetailPanel';
 import ProductDetailModal from '../shop/ProductDetailModal';
-import { ListPost, SearchPost, ToggleLike } from '../../../api/user/post';
+import SubTabs from '../../../components/user/tabs/SubTabs';
+import { ListPost } from '../../../api/user/post';
 import { ListProduct } from '../../../api/user/product';
 import { GetWishlistProductIds } from '../../../api/user/wishlist';
 import { ListBanner } from '../../../api/user/banner';
+import { ListUserBrand } from '../../../api/user/brand';
 import { useAuth } from '../../../store/context/UserContext';
+import { DEFAULT_HERO_SLIDES, HERO_BG_COLORS } from '../../../constants/heroBanner';
+import { MAIN_TABS, MAIN_SHORTCUTS } from '../../../constants/mainMenu';
+import { posts as dummyPosts, products as dummyProducts, brands as dummyBrands } from '../../../mocks/mockData';
 import "../../../App.css";
 import "./UserMain.css";
 import "../../../styles/user/Hero.css";
 
+// 백엔드 응답이 비었거나 실패하면 메인 하단 섹션(인기/신상품/스타일/브랜드)에 더미 데이터를 표시
+// 실제 데이터만 보여주려면 false로 변경
+const USE_DUMMY_FALLBACK = true;
+
+const mapFeedItem = (p) => ({
+  id: p.id,
+  userId: p.userId,
+  user: p.userNm,
+  avatar: p.profileImgNm || null,
+  image: p.images?.length > 0 ? p.images[0].imgPath : '',
+  images: p.images?.map(img => img.imgPath) || [],
+  title: p.title,
+  content: p.content || '',
+  likes: p.likeCount,
+  liked: p.liked || false,
+  comments: p.commentCount,
+  products: p.products || [],
+});
+
+const mapProduct = (p) => ({
+  id: p.id,
+  image: p.images?.length > 0 ? p.images[0].imgPath : '',
+  brand: p.brandNm,
+  name: p.productNm,
+  enName: p.productEnNm,
+  price: p.productPrice?.toLocaleString(),
+  _raw: p,
+});
+
 function App() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [inputValue, setInputValue] = useState("");
-  const [searchKeyword, setSearchKeyword] = useState("");
-  const [heroSlides, setHeroSlides] = useState([]);
+  // 활성 배너가 없으면 기본 배너를 보여줌
+  const [heroSlides, setHeroSlides] = useState(DEFAULT_HERO_SLIDES);
   const [heroIndex, setHeroIndex] = useState(0);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [feedItems, setFeedItems] = useState([]);
   const [popularProducts, setPopularProducts] = useState([]);
+  const [newProducts, setNewProducts] = useState([]);
+  const [brandList, setBrandList] = useState([]);
+  const [activeTab, setActiveTab] = useState('recommend');
   const [wishlistedIds, setWishlistedIds] = useState([]);
   const [selectedPost, setSelectedPost] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const [searchTab, setSearchTab] = useState("products");
-
-  // 검색 결과
-  const [searchProducts, setSearchProducts] = useState([]);
-  const [searchPosts, setSearchPosts] = useState([]);
-  const [searchLoading, setSearchLoading] = useState(false);
-
-  const debounceRef = useRef(null);
-
-  const isSearching = searchKeyword.trim().length > 0;
 
   useEffect(() => {
     ListBanner()
       .then(res => {
         const active = (res.data || []).filter(b => b.active);
-        if (active.length > 0) setHeroSlides(active);
+        if (active.length > 0) {
+          setHeroSlides(active);
+          setHeroIndex(0);
+        }
       })
       .catch(() => {});
   }, []);
@@ -55,113 +84,100 @@ function App() {
   }, [user]);
 
   useEffect(() => {
+    const showDummyPosts = () => USE_DUMMY_FALLBACK && setFeedItems(dummyPosts.slice(0, 12).map(mapFeedItem));
+    const showDummyProducts = () => USE_DUMMY_FALLBACK && setPopularProducts(dummyProducts.slice(0, 12).map(mapProduct));
+    const showDummyNew = () => USE_DUMMY_FALLBACK && setNewProducts([...dummyProducts].reverse().slice(0, 5).map(mapProduct));
+    const showDummyBrands = () => USE_DUMMY_FALLBACK && setBrandList(dummyBrands.slice(0, 6));
+
     ListPost('', 0, 12)
       .then(res => {
-        const posts = res.data.content || [];
-        setFeedItems(posts.map(p => ({
-          id: p.id,
-          userId: p.userId,
-          user: p.userNm,
-          avatar: p.profileImgNm || null,
-          image: p.images?.length > 0 ? p.images[0].imgPath : '',
-          images: p.images?.map(img => img.imgPath) || [],
-          title: p.title,
-          content: p.content || '',
-          likes: p.likeCount,
-          liked: p.liked || false,
-          comments: p.commentCount,
-          products: p.products || [],
-        })));
+        const posts = res.data?.content || [];
+        if (posts.length > 0) setFeedItems(posts.map(mapFeedItem));
+        else showDummyPosts();
       })
-      .catch(() => {});
+      .catch(showDummyPosts);
 
     ListProduct('', null, 0, 12)
       .then(res => {
-        const items = res.data.content || [];
-        setPopularProducts(items.map(p => ({
-          id: p.id,
-          image: p.images?.length > 0 ? p.images[0].imgPath : '',
-          brand: p.brandNm,
-          name: p.productNm,
-          enName: p.productEnNm,
-          price: p.productPrice?.toLocaleString(),
-          _raw: p,
-        })));
+        const items = res.data?.content || [];
+        if (items.length > 0) setPopularProducts(items.map(mapProduct));
+        else showDummyProducts();
       })
-      .catch(() => {});
+      .catch(showDummyProducts);
+
+    // 신상품: 최신순 (TODO(백엔드): sortBy=latest 지원 확인 필요)
+    ListProduct('', null, 0, 5, null, 'latest')
+      .then(res => {
+        const items = res.data?.content || [];
+        if (items.length > 0) setNewProducts(items.map(mapProduct));
+        else showDummyNew();
+      })
+      .catch(showDummyNew);
+
+    ListUserBrand('', 0, 6)
+      .then(res => {
+        const items = res.data?.content || [];
+        if (items.length > 0) setBrandList(items);
+        else showDummyBrands();
+      })
+      .catch(showDummyBrands);
   }, []);
 
+  // 하위 탭/바로가기: 메인 안의 섹션으로 스크롤 (고정 헤더 높이만큼 띄움)
+  const scrollToSection = (sectionId) => {
+    if (sectionId === 'top') { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    const el = document.getElementById(sectionId);
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 110, behavior: 'smooth' });
+  };
+
+  const handleTabChange = (value) => {
+    setActiveTab(value);
+    const tab = MAIN_TABS.find(t => t.value === value);
+    if (tab?.section) scrollToSection(tab.section);
+  };
+
+  const handleShortcutClick = (sc) => {
+    if (sc.to) navigate(sc.to);
+    else if (sc.section) scrollToSection(sc.section);
+  };
+
+  // 5초마다 다음 배너 (배너 개수가 바뀌면 타이머 재설정)
   useEffect(() => {
+    if (heroSlides.length < 2) return;
     const timer = setInterval(() => {
       setHeroIndex((prev) => (prev + 1) % heroSlides.length);
     }, 5000);
     return () => clearInterval(timer);
-  }, []);
+  }, [heroSlides.length]);
 
-  // 실시간 검색 (debounce 400ms)
-  useEffect(() => {
-    if (!searchKeyword.trim()) {
-      setSearchProducts([]);
-      setSearchPosts([]);
-      return;
+  const slideStyle = (slide, index) => {
+    const style = { backgroundColor: slide.bgColor || HERO_BG_COLORS[index % HERO_BG_COLORS.length] };
+    if (slide.imgPath) {
+      style.backgroundImage = `url(${slide.imgPath})`;
+      style.backgroundSize = 'cover';
+      style.backgroundPosition = 'center';
     }
-
-    setSearchLoading(true);
-    Promise.all([
-      ListProduct(searchKeyword, null, 0, 12),
-      SearchPost(searchKeyword, 0, 12),
-    ])
-      .then(([productRes, postRes]) => {
-        setSearchProducts((productRes.data.content || []).map(p => ({
-          id: p.id,
-          image: p.images?.length > 0 ? p.images[0].imgPath : '',
-          brand: p.brandNm,
-          name: p.productNm,
-          enName: p.productEnNm,
-          price: p.productPrice?.toLocaleString(),
-          _raw: p,
-        })));
-        setSearchPosts((postRes.data.content || []).map(p => ({
-          id: p.id,
-          userId: p.userId,
-          user: p.userNm,
-          avatar: p.profileImgNm || null,
-          image: p.images?.length > 0 ? p.images[0].imgPath : '',
-          images: p.images?.map(img => img.imgPath) || [],
-          title: p.title,
-          content: p.content || '',
-          likes: p.likeCount,
-          liked: p.liked || false,
-          comments: p.commentCount,
-          products: p.products || [],
-        })));
-      })
-      .catch(() => {})
-      .finally(() => setSearchLoading(false));
-  }, [searchKeyword]);
-
-  const handleInputChange = (e) => {
-    const value = e.target.value;
-    setInputValue(value);
-    clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => {
-      setSearchKeyword(value);
-    }, 400);
+    return style;
   };
 
-  const handleLike = (postId) => {
-    if (!user) { setShowAuthModal(true); return; }
-    ToggleLike(postId)
-      .then(res => {
-        setSearchPosts(prev => prev.map(p =>
-          p.id === postId ? { ...p, liked: res.data.liked, likes: res.data.likeCount } : p
-        ));
-      })
-      .catch(() => {});
-  };
+  const visibleFeed = feedItems.slice(0, 5);
+  const visibleProducts = popularProducts.slice(0, 10);
 
-  const visibleFeed = feedItems.slice(0, 4);
-  const visibleProducts = popularProducts.slice(0, 8);
+  // 섹션 제목 (왼쪽: 제목+부제, 오른쪽: 더보기)
+  const SectionHeader = ({ title, subtitle, moreTo }) => (
+    <div className="main-section-header">
+      <div>
+        <h2 className="main-section-title">{title}</h2>
+        {subtitle && <p className="main-section-subtitle">{subtitle}</p>}
+      </div>
+      {moreTo && (
+        <button className="main-section-more" onClick={() => navigate(moreTo)}>
+          더보기
+          <svg width="7" height="11" viewBox="0 0 7 11" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><polyline points="1,1 5.5,5.5 1,10" /></svg>
+        </button>
+      )}
+    </div>
+  );
 
   return (
     <div className="app">
@@ -174,135 +190,100 @@ function App() {
         <ProductDetailModal product={selectedProduct._raw || selectedProduct} onClose={() => setSelectedProduct(null)} />
       )}
 
-      {/* 히어로 섹션 - 배너 없으면 미표시 */}
-      {heroSlides.length > 0 && <div className="hero-container">
+      {/* 하위 탭 */}
+      <div className="main-tabs">
+        <SubTabs tabs={MAIN_TABS} active={activeTab} onChange={handleTabChange} />
+      </div>
+
+      {/* 상단 배너 - 버튼 없이 배너 클릭 시 buttonUrl로 이동 */}
+      <div className="hero-container">
         <div className="hero-slider">
           {heroSlides.map((slide, index) => (
             <div
-              key={index}
-              className={`hero-slide ${index === heroIndex ? 'active' : ''} ${slide.imgPath ? 'has-image' : ''}`}
-              style={slide.imgPath ? { backgroundImage: `url(${slide.imgPath})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}}
+              key={slide.id ?? index}
+              className={`hero-slide ${index === heroIndex ? 'active' : ''} ${slide.imgPath ? 'has-image' : ''} ${slide.buttonUrl ? 'clickable' : ''}`}
+              style={slideStyle(slide, index)}
+              onClick={() => slide.buttonUrl && navigate(slide.buttonUrl)}
             >
               {slide.imgPath && <div className="hero-slide-dim" />}
               <div className="hero-slide-content">
-                <h1>{slide.title} <span>{slide.highlight}</span></h1>
-                <p>{slide.description}</p>
+                <h1>{slide.title}{slide.highlight && <span>{slide.highlight}</span>}</h1>
+                {slide.description && <p>{slide.description}</p>}
               </div>
-              {slide.buttonText && (
-                <button className="hero-slide-btn" onClick={() => slide.buttonUrl && navigate(slide.buttonUrl)}>
-                  {slide.buttonText}
-                </button>
-              )}
             </div>
           ))}
         </div>
-        <button className="slider-button prev" onClick={() => setHeroIndex((prev) => (prev - 1 + heroSlides.length) % heroSlides.length)}>&#8249;</button>
-        <button className="slider-button next" onClick={() => setHeroIndex((prev) => (prev + 1) % heroSlides.length)}>&#8250;</button>
-        <div className="slider-dots">
-          {heroSlides.map((_, index) => (
-            <button key={index} className={`dot ${index === heroIndex ? 'active' : ''}`} onClick={() => setHeroIndex(index)} />
-          ))}
-        </div>
-      </div>}
-
-      {/* 검색바 영역 */}
-      <div className="search-container">
-        <div className="search-form">
-          <input
-            type="text"
-            className="search-input"
-            placeholder="Search styles, brands, looks..."
-            value={inputValue}
-            onChange={handleInputChange}
-          />
-          {inputValue && (
-            <button
-              className="search-clear-btn"
-              onClick={() => { setInputValue(""); setSearchKeyword(""); }}
-            >✕</button>
-          )}
-        </div>
+        {heroSlides.length > 1 && (
+          <>
+            <button className="slider-button prev" aria-label="이전 배너" onClick={() => setHeroIndex((prev) => (prev - 1 + heroSlides.length) % heroSlides.length)}>
+              <svg width="28" height="56" viewBox="0 0 28 56" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="24,4 4,28 24,52" /></svg>
+            </button>
+            <button className="slider-button next" aria-label="다음 배너" onClick={() => setHeroIndex((prev) => (prev + 1) % heroSlides.length)}>
+              <svg width="28" height="56" viewBox="0 0 28 56" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="4,4 24,28 4,52" /></svg>
+            </button>
+            <button className="slider-counter" onClick={() => setHeroIndex((prev) => (prev + 1) % heroSlides.length)}>
+              {heroIndex + 1} / {heroSlides.length}
+              <svg width="8" height="10" viewBox="0 0 8 10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><polyline points="2,1 6,5 2,9" /></svg>
+            </button>
+          </>
+        )}
       </div>
 
-      {/* 검색 결과 */}
-      {isSearching ? (
-        <div className="search-result-section">
-          <div className="search-result-tabs">
-            <button
-              className={`search-result-tab ${searchTab === "products" ? "active" : ""}`}
-              onClick={() => setSearchTab("products")}
-            >
-              상품 {searchProducts.length > 0 && `(${searchProducts.length})`}
-            </button>
-            <button
-              className={`search-result-tab ${searchTab === "styles" ? "active" : ""}`}
-              onClick={() => setSearchTab("styles")}
-            >
-              스타일 {searchPosts.length > 0 && `(${searchPosts.length})`}
-            </button>
-          </div>
+      {/* 카테고리 바로가기 */}
+      <div className="main-shortcuts">
+        {MAIN_SHORTCUTS.map(sc => (
+          <button key={sc.label} className="main-shortcut" onClick={() => handleShortcutClick(sc)}>
+            <span className="main-shortcut-thumb"><img src={sc.image} alt={sc.label} /></span>
+            <span className="main-shortcut-label">{sc.label}</span>
+          </button>
+        ))}
+      </div>
 
-          {searchLoading ? (
-            <div className="search-empty"><p>검색 중...</p></div>
-          ) : searchTab === "products" ? (
-            searchProducts.length === 0
-              ? <div className="search-empty"><p>"{searchKeyword}"에 해당하는 상품이 없습니다.</p></div>
-              : <div className="popular-grid">
-                  {searchProducts.map(product => (
-                    <ProductCard key={product.id} product={product} isWished={wishlistedIds.includes(product.id)} onDetailClick={setSelectedProduct} />
-                  ))}
-                </div>
-          ) : (
-            searchPosts.length === 0
-              ? <div className="search-empty"><p>"{searchKeyword}" 브랜드가 태그된 스타일이 없습니다.</p></div>
-              : <div className="feed-static-grid">
-                  {searchPosts.map(card => (
-                    <StyleCard
-                      key={card.id}
-                      card={card}
-                      onClick={() => setSelectedPost(card)}
-                      onLike={() => handleLike(card.id)}
-                    />
-                  ))}
-                </div>
-          )}
+      {/* 인기 상품 */}
+      <section className="main-section" id="section-ranking">
+        <SectionHeader title="인기 상품" subtitle="지금 가장 많이 거래되는 상품" moreTo="/shop" />
+        <div className="main-grid">
+          {visibleProducts.map((product, index) => (
+            <ProductCard key={product.id} product={product} rank={index + 1} isWished={wishlistedIds.includes(product.id)} onDetailClick={setSelectedProduct} />
+          ))}
         </div>
-      ) : (
-        <>
-          {/* 피드 섹션 */}
-          <div className="feed-section-title">
-            <h2>Style Feed</h2>
-            <div className="feed-section-line"></div>
-          </div>
-          <div className="feed-container">
-            <div className="feed-static-grid">
-              {visibleFeed.map((item) => (
-                <StyleCard key={item.id} card={item} onClick={() => setSelectedPost(item)} />
-              ))}
-            </div>
-            <div className="feed-more">
-              <button className="more-button" onClick={() => navigate('/style')}>더보기</button>
-            </div>
-          </div>
+      </section>
 
-          {/* 인기 상품 섹션 */}
-          <div className="popular-section">
-            <div className="popular-header">
-              <h2 className="popular-title">Popular</h2>
-              <div className="popular-line"></div>
-              <p className="popular-subtitle">지금 가장 많이 찾는 상품</p>
-            </div>
-            <div className="popular-grid">
-              {visibleProducts.map((product, index) => (
-                <ProductCard key={product.id} product={product} rank={index + 1} isWished={wishlistedIds.includes(product.id)} onDetailClick={setSelectedProduct} />
-              ))}
-            </div>
-            <div className="popular-more">
-              <button className="more-button" onClick={() => navigate('/shop')}>더보기</button>
-            </div>
-          </div>
-        </>
-      )}
+      {/* 신상품 */}
+      <section className="main-section" id="section-new">
+        <SectionHeader title="신상품" subtitle="새로 들어온 상품을 가장 먼저 만나보세요" moreTo="/shop" />
+        <div className="main-grid">
+          {newProducts.map(product => (
+            <ProductCard key={product.id} product={product} isWished={wishlistedIds.includes(product.id)} onDetailClick={setSelectedProduct} />
+          ))}
+        </div>
+      </section>
+
+      {/* 스타일 피드 */}
+      <section className="main-section" id="section-style">
+        <SectionHeader title="스타일 피드" subtitle="다른 사람들의 코디를 구경해보세요" moreTo="/style" />
+        <div className="main-grid">
+          {visibleFeed.map(item => (
+            <StyleCard key={item.id} card={item} portrait onClick={() => setSelectedPost(item)} />
+          ))}
+        </div>
+      </section>
+
+      {/* 브랜드 */}
+      <section className="main-section main-section-last" id="section-brand">
+        <SectionHeader title="브랜드" subtitle="Outfit Archive 입점 브랜드" />
+        <div className="main-brand-grid">
+          {brandList.map(brand => (
+            <button key={brand.id} className="main-brand-card" onClick={() => navigate(`/brand/${brand.id}`)}>
+              <span className="main-brand-logo">
+                {brand.imgPath ? <img src={brand.imgPath} alt={brand.brandNm} /> : brand.brandNm?.charAt(0)}
+              </span>
+              <span className="main-brand-name">{brand.brandNm}</span>
+              {brand.brandDc && <span className="main-brand-desc">{brand.brandDc}</span>}
+            </button>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

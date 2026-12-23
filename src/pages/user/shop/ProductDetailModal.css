@@ -624,24 +624,10 @@
 .pd-sheet-body::-webkit-scrollbar { width: 4px; }
 .pd-sheet-body::-webkit-scrollbar-thumb { background: #e0e0e0; border-radius: 4px; }
 
-/* ── 반응형 ── */
-@media (max-width: 760px) {
-  .pd-panel {
-    width: 100vw;
-    max-width: 100vw;
-    max-height: 100vh;
-    border-radius: 0;
-    top: 0;
-    left: 0;
-    transform: none;
-    animation: pdPanelInMobile 0.2s ease;
-  }
-  @keyframes pdPanelInMobile {
-    from { opacity: 0; transform: translateY(12px); }
-    to   { opacity: 1; transform: none; }
-  }
-  .pd-top { flex-direction: column; gap: 16px; }
-  .pd-img-area { flex: none; width: 100%; }
-  .pd-posts-grid { grid-template-columns: repeat(3, 1fr); }
-  .pd-similar-grid { grid-template-columns: repeat(3, 1fr); }
+/* 반응형 규칙은 src/styles/user/responsive.css에서 관리 */
+
+/* 모바일 등장 애니메이션 (responsive.css의 767px 이하 .pd-panel에서 사용) */
+@keyframes pdPanelInMobile {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
 }
