@@ -1,12 +1,17 @@
 // axios mock adapter: 실제 서버 대신 더미 데이터로 응답 (개발 서버 + mock 모드에서만 사용)
 // 켜기:  브라우저 콘솔에서 localStorage.setItem('useMock', 'true'); location.reload();
 // 끄기:  localStorage.removeItem('useMock'); location.reload();
-// 로그인: 관리자 아이디 super / admin / partner / partner2 (비밀번호는 아무거나)
-//         사용자 로그인은 아이디/비밀번호와 상관없이 항상 1번 사용자(김민준)
+// 로그인: 사용자 로그인은 아이디/비밀번호와 상관없이 항상 1번 사용자(김민준)
+// ※ 관리자 API(/api/admin/*)는 mock 모드에서도 항상 실제 서버로 요청합니다.
 // ※ 화면 확인용이라 조회만 더미 데이터를 돌려줍니다.
 //   등록/수정/삭제 요청은 성공(200)만 응답하고 데이터는 바뀌지 않습니다.
 // ※ SSE(EventSource)는 axios를 거치지 않아 mock되지 않습니다 (자동 수집 진행, 알림).
+import axios from 'axios';
 import * as db from './mockData';
+
+// mock하지 않고 실제 서버로 보내는 요청에 쓰는 axios 기본 어댑터
+const realAdapter = axios.getAdapter('xhr');
+const isPassThrough = (path) => path.startsWith('/api/admin/');
 
 const DELAY_MS = 250;
 
@@ -42,9 +47,6 @@ const readBody = (data) => {
   try { return JSON.parse(data); } catch { return {}; }
 };
 
-// 응답용 주문 (mock 내부 필드 제거)
-const publicOrder = ({ _brandId, ...order }) => order;
-
 // 사용자 화면용: 숨김 제외 상품, 정렬, 팔로우 사용자 목록
 const visibleProducts = () => db.products.filter((p) => !p.hidden);
 
@@ -68,18 +70,6 @@ const followUsers = (ids) => ids.map((id) => db.users.find((u) => u.id === id))
 
 // ── 라우트: [method, path 패턴, handler({ params, body, match })] ───
 const routes = [
-  // 관리자 로그인 (아이디만 맞으면 통과)
-  ['post', '/api/admin/auth/login', ({ body }) => {
-    const admin = db.admins.find((a) => a.memberId === body.memberId);
-    return admin ? ok(admin) : fail(401, 'mock 계정: super / admin / partner / partner2');
-  }],
-
-  // 목록 조회
-  ['get', '/api/admin/auth/membersList', () => ok(db.admins)],
-  ['get', '/api/admin/brand/list', ({ params }) =>
-    ok(toPage(db.brands.filter((b) => includesKw(b.brandNm, params.keyword)), params.page, params.size || 100))],
-  ['get', '/api/admin/product/list', ({ params }) =>
-    ok(toPage(db.products.filter((p) => includesKw(p.productNm, params.keyword) || includesKw(p.productCode, params.keyword)), params.page, params.size || 100))],
   ['get', '/api/usr/product/list', ({ params }) => ok(toPage(
     sortProducts(visibleProducts().filter((p) =>
       (includesKw(p.productNm, params.keyword) || includesKw(p.brandNm, params.keyword))
@@ -87,21 +77,6 @@ const routes = [
       && matchCategory(p, params.category || params.categoryId)), params.sortBy),
     params.page, params.size || 12,
   ))],
-  ['get', '/api/admin/order/list', ({ params }) => ok(toPage(
-    db.orders
-      .filter((o) => !params.brandId || String(o._brandId) === String(params.brandId))
-      .filter((o) => !params.keyword || includesKw(o.productNm, params.keyword) || includesKw(o.userNm, params.keyword))
-      .map(publicOrder),
-    params.page, params.size || 50,
-  ))],
-  ['get', '/api/admin/review/product/:productId', ({ params, match }) => ok(toPage(
-    db.reviews.filter((r) => String(r.productId) === String(match.productId)).sort((a, b) => (a.createdDate < b.createdDate ? 1 : -1)),
-    params.page, params.size || 10,
-  ))],
-  ['get', '/api/admin/banner/list', () => ok([...db.banners].sort((a, b) => a.sortOrder - b.sortOrder))],
-  ['get', '/api/admin/coupon/list', () => ok(db.coupons)],
-  ['get', '/api/admin/category/list', () => ok(db.categories)],
-  ['get', '/api/admin/keyword/list', () => ok(db.keywords)],
 
   // ══════════ 사용자 화면 ══════════
   // 로그인 (아이디/비밀번호 무관, 항상 1번 사용자)
@@ -190,7 +165,7 @@ const routes = [
   ['get', '/api/usr/notification/unread-count', () => ok({ unreadCount: db.notifications.filter((n) => !n.read).length })],
 ];
 
-// "/api/admin/review/product/:productId" 같은 패턴을 정규식으로 변환
+// "/api/usr/review/product/:productId" 같은 패턴을 정규식으로 변환
 const compiled = routes.map(([method, pattern, handler]) => {
   const keys = [];
   const regex = new RegExp(`^${pattern.replace(/:(\w+)/g, (_, key) => { keys.push(key); return '([^/]+)'; })}$`);
@@ -207,7 +182,12 @@ const findRoute = (method, path) => {
 };
 
 // axios adapter
-export const mockAdapter = (config) => new Promise((resolve, reject) => {
+export const mockAdapter = (config) => {
+  if (isPassThrough(new URL(config.url, 'http://mock.local').pathname)) return realAdapter(config);
+  return mockResponse(config);
+};
+
+const mockResponse = (config) => new Promise((resolve, reject) => {
   const url = new URL(config.url, 'http://mock.local');
   const params = { ...Object.fromEntries(url.searchParams.entries()), ...(config.params || {}) };
   const method = (config.method || 'get').toLowerCase();

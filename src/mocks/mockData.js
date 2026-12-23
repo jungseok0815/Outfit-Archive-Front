@@ -42,14 +42,6 @@ export const categories = [
   { id: 6, name: 'BAG', korName: '가방', engName: 'Bag', defaultSizes: 'FREE', active: false },
 ];
 
-export const keywords = [
-  { id: 1, keyword: '오버핏 셔츠', categoryId: 1, categoryName: '상의', active: true, createdAt: daysAgo(30) },
-  { id: 2, keyword: '와이드 슬랙스', categoryId: 2, categoryName: '하의', active: true, createdAt: daysAgo(25) },
-  { id: 3, keyword: '울 코트', categoryId: 3, categoryName: '아우터', active: true, createdAt: daysAgo(20) },
-  { id: 4, keyword: '데님 자켓', categoryId: 3, categoryName: '아우터', active: false, createdAt: daysAgo(12) },
-  { id: 5, keyword: '러닝화', categoryId: 5, categoryName: '신발', active: true, createdAt: daysAgo(5) },
-];
-
 // ── 브랜드 ───────────────────────────────────────────────
 const BRAND_NAMES = ['Archive Studio', 'Mono Basic', 'Urban Thread', 'Nordic Line', 'Seoul Edit', 'Field Works'];
 const LOCATIONS = ['서울 성동구', '서울 마포구', '부산 해운대구', '서울 강남구', '경기 성남시', '대구 중구'];
@@ -117,46 +109,11 @@ brands.forEach((brand, bi) => {
   }
 });
 
-// ── 주문 (최근 90일) ──────────────────────────────────────
+// ── 상품별 주문 수 (사용자 화면 인기순 · 순위에 사용) ──────────────
 const NAMES = ['김민준', '이서연', '박도윤', '최지우', '정하준', '강서윤', '조예준', '윤지민', '장시우', '임수아'];
-const ADDRESSES = ['서울 성동구 왕십리로 12', '서울 마포구 양화로 45', '부산 해운대구 해운대로 210', '경기 성남시 분당구 판교로 88', '인천 연수구 송도과학로 32'];
-
-export const orders = [];
 for (let i = 0; i < 48; i += 1) {
-  const product = pick(products, randInt(0, products.length - 1));
-  const day = randInt(0, 89);
-  const status = day > 14 ? (rand() < 0.12 ? 'CANCELLED' : 'DELIVERED')
-    : day > 5 ? pick(['SHIPPING', 'DELIVERED', 'CANCELLED', 'SHIPPING'], i)
-      : pick(['PAYMENT_COMPLETE', 'PAYMENT_COMPLETE', 'SHIPPING'], i);
-  const quantity = randInt(1, 3);
-  const totalPrice = product.productPrice * quantity;
-  const usedPoint = rand() < 0.3 ? randInt(1, 5) * 1000 : 0;
-  const couponDiscount = rand() < 0.25 ? 5000 : 0;
-  const name = pick(NAMES, i);
-  product.orderCount += 1;
-  orders.push({
-    id: 1000 + i,
-    userId: `user${(i % 10) + 1}@example.com`,
-    userNm: name,
-    productNm: product.productNm,
-    productImgPath: product.images[0].imgPath,
-    quantity,
-    totalPrice,
-    usedPoint,
-    couponDiscount,
-    actualPayment: totalPrice - usedPoint - couponDiscount,
-    status,
-    orderDate: daysAgo(day, randInt(9, 22)),
-    shippingAddress: pick(ADDRESSES, i),
-    recipientName: name,
-    recipientPhone: `010-${randInt(1000, 9999)}-${randInt(1000, 9999)}`,
-    trackingNumber: status === 'SHIPPING' || status === 'DELIVERED' ? String(randInt(100000000, 999999999)) + String(randInt(100, 999)) : null,
-    sizeNm: product.sizes.length ? pick(product.sizes, i).sizeNm : null,
-    // mock 내부용 (응답 DTO에는 없음): 협력 업체 brandId 필터에 사용
-    _brandId: product.brandId,
-  });
+  pick(products, randInt(0, products.length - 1)).orderCount += 1;
 }
-orders.sort((a, b) => (a.orderDate < b.orderDate ? 1 : -1));
 
 // ── 리뷰 ─────────────────────────────────────────────────
 const REVIEW_TEXTS = [
@@ -195,22 +152,8 @@ export const banners = [
   { id: 3, title: '브랜드 위크: Mono Basic', highlight: 'BRAND', description: '브랜드 위크 기간 한정 혜택.', buttonText: '브랜드관', buttonUrl: '/brand/2', sortOrder: 3, active: false, imgPath: '/images/banner/banner-style.svg' },
 ];
 
-// ── 쿠폰 ─────────────────────────────────────────────────
+// 날짜 헬퍼 (마이페이지 쿠폰 유효기간에 사용)
 const dateOffset = (days) => daysAgo(-days, 0).slice(0, 16) + ':00';
-export const coupons = [
-  { id: 1, code: 'WELCOME5000', name: '신규 가입 쿠폰', discountType: 'FIXED', discountValue: 5000, minOrderPrice: 30000, maxDiscountPrice: 0, totalQuantity: 1000, issuedCount: 412, startAt: dateOffset(-60), endAt: dateOffset(120), targetCategoryIds: [], targetBrandIds: [] },
-  { id: 2, code: 'WINTER10', name: '윈터 10% 할인', discountType: 'PERCENT', discountValue: 10, minOrderPrice: 50000, maxDiscountPrice: 20000, totalQuantity: 500, issuedCount: 233, startAt: dateOffset(-10), endAt: dateOffset(20), targetCategoryIds: [3], targetBrandIds: [] },
-  { id: 3, code: 'MONO15', name: 'Mono Basic 브랜드 위크', discountType: 'PERCENT', discountValue: 15, minOrderPrice: 0, maxDiscountPrice: 30000, totalQuantity: 300, issuedCount: 0, startAt: dateOffset(7), endAt: dateOffset(14), targetCategoryIds: [], targetBrandIds: [2] },
-  { id: 4, code: 'AUTUMN3000', name: '가을 시즌 쿠폰', discountType: 'FIXED', discountValue: 3000, minOrderPrice: 20000, maxDiscountPrice: 0, totalQuantity: 200, issuedCount: 200, startAt: dateOffset(-90), endAt: dateOffset(-30), targetCategoryIds: [], targetBrandIds: [] },
-];
-
-// ── 관리자 계정 (mock 로그인: 아이디만 맞으면 비밀번호 무관) ──────
-export const admins = [
-  { id: 1, memberId: 'super', memberNm: '최고관리자', brandId: null, brandNm: null, adminRole: 'SUPER_ADMIN' },
-  { id: 2, memberId: 'admin', memberNm: '운영관리자', brandId: null, brandNm: null, adminRole: 'ADMIN' },
-  { id: 3, memberId: 'partner', memberNm: '아카이브담당', brandId: 1, brandNm: brands[0].brandNm, adminRole: 'PARTNER' },
-  { id: 4, memberId: 'partner2', memberNm: '모노담당', brandId: 2, brandNm: brands[1].brandNm, adminRole: 'PARTNER' },
-];
 
 // ══════════════════════ 사용자 화면용 ══════════════════════
 
