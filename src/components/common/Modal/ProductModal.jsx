@@ -3,6 +3,7 @@ import Modal from "./Modal";
 import ConfirmModal from "./ConfirmModal";
 import "./ProductModal.css";
 import { InsertProduct, UpdateProduct, DeleteProduct, HideProduct } from "../../../api/admin/product";
+import { ListCategory } from "../../../api/admin/category";
 import { ImagePlus, X } from 'lucide-react'
 import { toast } from "react-toastify";
 import { CancelButton, DeleteButton, SubmitButton } from "../Button/Button";
@@ -20,8 +21,9 @@ const ProductModal = ({ isOpen, onClose, updateProduct, product, user }) => {
     productPrice : "",
     brandId : "",
     productCode : "",
-    category: "",
+    categoryId: "",
   });
+  const [categories, setCategories] = useState([]);
 
   // 기존 이미지 (수정 모드)
   const [existingImages, setExistingImages] = useState([]); // [{id, imgPath}]
@@ -42,7 +44,7 @@ const ProductModal = ({ isOpen, onClose, updateProduct, product, user }) => {
         productPrice: product.productPrice || "",
         brandId: product.brandId || autoBrandId,
         productCode: product.productCode || "",
-        category: typeof product.category === 'object' ? (product.category?.name || '') : (product.category || ''),
+        categoryId: product.category?.id || "",
       });
       setExistingImages(
         product.images?.map(img => ({ id: img.id, imgPath: img.imgPath })) || []
@@ -60,7 +62,7 @@ const ProductModal = ({ isOpen, onClose, updateProduct, product, user }) => {
         productPrice: "",
         brandId: autoBrandId,
         productCode: "",
-        category:  "",
+        categoryId: "",
       });
       setExistingImages([]);
       setRemovedImageIds([]);
@@ -70,6 +72,17 @@ const ProductModal = ({ isOpen, onClose, updateProduct, product, user }) => {
       setHidden(false);
     }
   }, [product, user]);
+
+  // 모달을 열 때마다 최신 카테고리 목록 조회
+  useEffect(() => {
+    if (!isOpen) return;
+    ListCategory()
+      .then(res => setCategories(res.data || []))
+      .catch(() => toast.error('카테고리를 불러오지 못했습니다.'));
+  }, [isOpen]);
+
+  // 비활성 카테고리는 숨기되, 수정 중인 상품에 이미 지정된 것은 표시
+  const categoryOptions = categories.filter(c => c.active || c.id === formData.categoryId);
 
   const handleToggleHidden = () => {
     HideProduct(formData.id)
@@ -132,8 +145,8 @@ const ProductModal = ({ isOpen, onClose, updateProduct, product, user }) => {
           updateProduct()
           onClose();
         }
-      }).catch(() => {
-        toast.error("상품등록 실패")
+      }).catch((err) => {
+        toast.error(err.response?.data?.msg || "상품등록 실패")
       }).finally(() => setSubmitting(false));
   };
 
@@ -152,8 +165,8 @@ const ProductModal = ({ isOpen, onClose, updateProduct, product, user }) => {
           updateProduct()
           onClose();
         }
-      }).catch(() => {
-        toast.error("상품 수정 실패")
+      }).catch((err) => {
+        toast.error(err.response?.data?.msg || "상품 수정 실패")
       }).finally(() => setSubmitting(false));
   };
 
@@ -316,19 +329,16 @@ const ProductModal = ({ isOpen, onClose, updateProduct, product, user }) => {
                       카테고리
                     </label>
                     <select
-                      name="category"
-                      value={formData.category}
+                      name="categoryId"
+                      value={formData.categoryId}
                       onChange={handleChange}
                       className="w-full px-3 py-1.5 border border-gray-300 rounded-md"
                       required
                     >
                       <option value="">선택하세요</option>
-                      <option value="TOP">상의</option>
-                      <option value="BOTTOM">하의</option>
-                      <option value="OUTER">아우터</option>
-                      <option value="DRESS">드레스</option>
-                      <option value="SHOES">신발</option>
-                      <option value="BAG">가방</option>
+                      {categoryOptions.map(c => (
+                        <option key={c.id} value={c.id}>{c.korName || c.name}</option>
+                      ))}
                     </select>
                   </div>
 

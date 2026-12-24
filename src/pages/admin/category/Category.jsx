@@ -12,6 +12,7 @@ const EMPTY_FORM = { name: '', korName: '', engName: '', defaultSizes: '' };
 const CategoryManagement = () => {
     const [categories, setCategories] = useState([]);
     const [keywords, setKeywords] = useState([]);
+    const [keywordAvailable, setKeywordAvailable] = useState(false); // 키워드 API를 쓸 수 있을 때만 키워드 영역 표시
     const [loading, setLoading] = useState(true);
 
     // 카테고리 등록 폼
@@ -35,10 +36,12 @@ const CategoryManagement = () => {
 
     const loadAll = () => {
         setLoading(true);
-        Promise.all([ListCategory(), ListKeyword()])
+        // 키워드 조회가 실패해도 카테고리 목록은 표시
+        Promise.all([ListCategory(), ListKeyword().catch(() => null)])
             .then(([catRes, kwRes]) => {
                 setCategories(catRes.data || []);
-                setKeywords(kwRes.data || []);
+                setKeywords(kwRes?.data || []);
+                setKeywordAvailable(!!kwRes);
             })
             .catch(() => toast.error('목록을 불러오지 못했습니다.'))
             .finally(() => setLoading(false));
@@ -252,7 +255,7 @@ const CategoryManagement = () => {
                             <tr><td colSpan={7} className="catmgmt-empty">등록된 카테고리가 없습니다.</td></tr>
                         ) : (
                             categories.map(cat => {
-                                const isExpanded = expandedId === cat.id;
+                                const isExpanded = keywordAvailable && expandedId === cat.id;
                                 const catKeywords = keywordsByCategory[cat.id] || [];
                                 const inputVal = kwInputs[cat.id] || '';
                                 const adding = !!kwAdding[cat.id];
@@ -266,10 +269,10 @@ const CategoryManagement = () => {
                                             onClick={() => toggleExpand(cat.id)}
                                         >
                                             <td className="catmgmt-chevron-cell">
-                                                {isExpanded
+                                                {keywordAvailable && (isExpanded
                                                     ? <ChevronDown size={14} className="catmgmt-chevron" />
                                                     : <ChevronRight size={14} className="catmgmt-chevron" />
-                                                }
+                                                )}
                                             </td>
                                             <td>
                                                 <span className="catmgmt-name-badge">{cat.name}</span>
