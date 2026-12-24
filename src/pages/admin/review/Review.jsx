@@ -36,6 +36,7 @@ const Stars = ({ rating, size = 14 }) => (
 const ReviewPanel = ({ productId, canDelete }) => {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [page, setPage] = useState(0);
   const [totalElements, setTotalElements] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
@@ -44,6 +45,7 @@ const ReviewPanel = ({ productId, canDelete }) => {
 
   const load = useCallback((p) => {
     setLoading(true);
+    setLoadError(false);
     AdminListProductReview(productId, p, REVIEW_PAGE_SIZE)
       .then(res => {
         const data = res.data;
@@ -52,7 +54,7 @@ const ReviewPanel = ({ productId, canDelete }) => {
         setTotalPages(data.totalPages || 0);
         setPage(p);
       })
-      .catch(() => {})
+      .catch(() => setLoadError(true))
       .finally(() => setLoading(false));
   }, [productId]);
 
@@ -65,7 +67,8 @@ const ReviewPanel = ({ productId, canDelete }) => {
       .then(() => {
         toast.success('리뷰가 삭제되었습니다.');
         setConfirmTarget(null);
-        load(page);
+        // 페이지의 마지막 리뷰를 삭제했으면 이전 페이지로 이동
+        load(reviews.length === 1 && page > 0 ? page - 1 : page);
       })
       .catch(() => {
         toast.error('삭제에 실패했습니다.');
@@ -76,6 +79,8 @@ const ReviewPanel = ({ productId, canDelete }) => {
   useEffect(() => { load(0); }, [load]);
 
   if (loading) return <div className="review-panel-empty">불러오는 중...</div>;
+
+  if (loadError) return <div className="review-panel-empty">리뷰를 불러오지 못했습니다.</div>;
 
   if (totalElements === 0) return (
     <div className="review-panel-empty">아직 등록된 리뷰가 없습니다.</div>
@@ -192,6 +197,7 @@ const ReviewManagement = ({ user }) => {
   const [products, setProducts] = useState([]);
   const [totalProducts, setTotalProducts] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [inputValue, setInputValue] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(0);
@@ -202,12 +208,13 @@ const ReviewManagement = ({ user }) => {
 
   const loadProducts = useCallback((keyword, page) => {
     setLoading(true);
+    setLoadError(false);
     ListProduct(keyword, null, page, PRODUCT_PAGE_SIZE, partnerBrandId)
       .then(res => {
         setProducts(res.data.content || []);
         setTotalProducts(res.data.totalElements || 0);
       })
-      .catch(() => {})
+      .catch(() => setLoadError(true))
       .finally(() => setLoading(false));
   }, [partnerBrandId]);
 
@@ -260,9 +267,15 @@ const ReviewManagement = ({ user }) => {
               <tr>
                 <td colSpan={5} className="review-mgmt-empty">불러오는 중...</td>
               </tr>
+            ) : loadError ? (
+              <tr>
+                <td colSpan={5} className="review-mgmt-empty">상품을 불러오지 못했습니다.</td>
+              </tr>
             ) : products.length === 0 ? (
               <tr>
-                <td colSpan={5} className="review-mgmt-empty">검색 결과가 없습니다.</td>
+                <td colSpan={5} className="review-mgmt-empty">
+                  {searchTerm ? '검색 결과가 없습니다.' : '등록된 상품이 없습니다.'}
+                </td>
               </tr>
             ) : (
               products.map(product => (

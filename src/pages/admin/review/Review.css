@@ -71,9 +71,10 @@
   text-align: left;
 }
 
-.review-mgmt-empty {
+/* td:first-child 왼쪽 정렬보다 우선 적용되도록 선택자를 맞춤 */
+.review-mgmt-table td.review-mgmt-empty:first-child {
   text-align: center;
-  padding: 48px 0 !important;
+  padding: 48px 0;
   font-size: 14px;
   color: #999999;
 }
