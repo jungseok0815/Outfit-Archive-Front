@@ -239,7 +239,7 @@ function MyPage() {
   const handleProfileImgChange = (e) => {
     const file = e.target.files[0];
     if (!file || !user?.id) return;
-    UpdateProfileImg(user.id, file)
+    UpdateProfileImg(file)
       .then(res => {
         login({ ...user, profileImgNm: res.data.profileImgNm });
       })

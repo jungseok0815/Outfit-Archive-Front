@@ -2,136 +2,107 @@ import React,{useState, useCallback} from "react";
 import "../auth/loginForm.css"
 import { postJoin } from '../../../api/user/auth';
 import Toast from '../../../components/common/Toast/Toast';
+import {
+  validateUserNm, validateUserAge, validateEmail, validatePhone, validatePassword, validatePasswordConfirm,
+} from '../../../utils/userValidation';
+
+const FIELDS = [
+  { name: "userNm", label: "사용자 이름", type: "text", placeholder: "이름을 입력하세요 (2~20자)", autoComplete: "name" },
+  { name: "userAge", label: "나이", type: "number", placeholder: "나이를 입력하세요", min: 1, max: 120 },
+  { name: "userId", label: "이메일", type: "email", placeholder: "이메일을 입력하세요", autoComplete: "email" },
+  { name: "phone", label: "전화번호", type: "tel", placeholder: "숫자만 입력하세요 (예: 01012345678)", autoComplete: "tel" },
+  { name: "userPwd", label: "비밀번호", type: "password", placeholder: "비밀번호를 입력하세요 (8~16자)", autoComplete: "new-password" },
+  { name: "confirmPwd", label: "비밀번호 확인", type: "password", placeholder: "비밀번호를 다시 입력하세요", autoComplete: "new-password" },
+];
+
+const validate = (form) => ({
+  userNm: validateUserNm(form.userNm),
+  userAge: validateUserAge(form.userAge),
+  userId: validateEmail(form.userId),
+  phone: validatePhone(form.phone),
+  userPwd: validatePassword(form.userPwd),
+  confirmPwd: validatePasswordConfirm(form.userPwd, form.confirmPwd),
+});
 
 function JoinForm({ onSuccess }){
-  const [joinForm, setJoinForm] = useState({
-    userId: "",
-    userPwd: "",
-    userNm: "",
-    userAge: "",
-    authName: "USER",
-    phone: ""
-  });
-  const [confirmPwd, setConfirmPwd] = useState("");
-  const [pwdMismatch, setPwdMismatch] = useState(false);
+  const [form, setForm] = useState({ userNm: "", userAge: "", userId: "", phone: "", userPwd: "", confirmPwd: "" });
+  const [touched, setTouched] = useState({}); // 입력을 마친 항목만 오류 표시
+  const [submitting, setSubmitting] = useState(false);
   const [toast, setToast] = useState({ message: "", type: "success" });
 
   const closeToast = useCallback(() => setToast({ message: "", type: "success" }), []);
 
-  const handleInputChange = (e) => {
+  const errors = validate(form);
+
+  const handleChange = (e) => {
     const { name, value } = e.target;
-    setJoinForm({ ...joinForm, [name]: value });
+    // 전화번호는 하이픈 등 숫자가 아닌 글자를 자동으로 제거
+    setForm(prev => ({ ...prev, [name]: name === "phone" ? value.replace(/\D/g, "") : value }));
   };
 
-  const handleConfirmPwdChange = (e) => {
-    const value = e.target.value;
-    setConfirmPwd(value);
-    setPwdMismatch(joinForm.userPwd !== value);
+  const handleBlur = (e) => {
+    const { name, value } = e.target;
+    if (value) setTouched(prev => ({ ...prev, [name]: true }));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (joinForm.userPwd !== confirmPwd) {
-      setPwdMismatch(true);
+    if (submitting) return;
+
+    const firstInvalid = FIELDS.find(({ name }) => errors[name]);
+    if (firstInvalid) {
+      setTouched(Object.fromEntries(FIELDS.map(({ name }) => [name, true])));
+      document.getElementById(firstInvalid.name)?.focus();
       return;
     }
-    postJoin(joinForm).then(() => {
+
+    setSubmitting(true);
+    postJoin({
+      userId: form.userId.trim(),
+      userPwd: form.userPwd,
+      userNm: form.userNm.trim(),
+      userAge: Number(form.userAge),
+      phone: form.phone,
+    }).then(() => {
+        // 로그인 화면으로 넘어갈 때까지 버튼을 막아 중복 가입 요청 방지
         setToast({ message: "회원가입이 완료되었습니다! 로그인해주세요.", type: "success" });
         setTimeout(() => { if (onSuccess) onSuccess(); }, 1500);
     }).catch(error => {
         const msg = error.response?.data?.msg || '회원가입에 실패했습니다.';
         setToast({ message: msg, type: "error" });
+        setSubmitting(false);
     });
   };
-    return (
-      <>
+
+  return (
+    <>
       <Toast message={toast.message} type={toast.type} onClose={closeToast} />
-      <form onSubmit={handleSubmit}>
-        <div className="form-group">
-            <label htmlFor="userNm">사용자 이름</label>
-            <input
-            type="text"
-            id="userNm"
-            name="userNm"
-            value={joinForm.userNm}
-            onChange={handleInputChange}
-            placeholder="사용자 이름을 입력하세요"
-            required
-            />
-        </div>
-        <div className="form-group">
-            <label htmlFor="userAge">나이</label>
-            <input
-            type="number"
-            id="userAge"
-            name="userAge"
-            value={joinForm.userAge}
-            onChange={handleInputChange}
-            placeholder="나이를 입력하세요"
-            required
-            min="1"
-            max="120"
-            />
-        </div>
-        <div className="form-group">
-          <label htmlFor="userId">이메일</label>
-          <input
-            type="email"
-            id="userId"
-            name="userId"
-            value={joinForm.userId}
-            onChange={handleInputChange}
-            placeholder="이메일을 입력하세요"
-            required
-          />
-        </div>
-        <div className="form-group">
-          <label htmlFor="phone">전화번호</label>
-          <input
-            type="tel"
-            id="phone"
-            name="phone"
-            value={joinForm.phone}
-            onChange={handleInputChange}
-            placeholder="전화번호를 입력하세요 (예: 01012345678)"
-            required
-          />
-        </div>
-        <div className="form-group">
-          <label htmlFor="userPwd">비밀번호</label>
-          <input
-            type="password"
-            id="userPwd"
-            name="userPwd"
-            value={joinForm.userPwd}
-            onChange={handleInputChange}
-            placeholder="비밀번호를 입력하세요"
-            required
-          />
-        </div>
-        <div className="form-group">
-          <label htmlFor="confirmPwd">비밀번호 확인</label>
-          <input
-            type="password"
-            id="confirmPwd"
-            name="confirmPwd"
-            value={confirmPwd}
-            onChange={handleConfirmPwdChange}
-            placeholder="비밀번호를 다시 입력하세요"
-            required
-          />
-          {pwdMismatch && (
-            <p style={{ color: "red", fontSize: "0.8rem", marginTop: "4px" }}>
-              비밀번호가 일치하지 않습니다.
-            </p>
-          )}
-        </div>
-        <button type="submit" className="submit-button">
-            회원가입
+      <form onSubmit={handleSubmit} noValidate>
+        {FIELDS.map(({ name, label, ...inputProps }) => {
+          const error = touched[name] ? errors[name] : "";
+          return (
+            <div className="form-group" key={name}>
+              <label htmlFor={name}>{label}</label>
+              <input
+                {...inputProps}
+                id={name}
+                name={name}
+                value={form[name]}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                aria-invalid={!!error}
+                aria-describedby={error ? `${name}-error` : undefined}
+              />
+              {error && <p className="form-error" id={`${name}-error`}>{error}</p>}
+            </div>
+          );
+        })}
+        <button type="submit" className="submit-button" disabled={submitting}>
+          {submitting ? "처리 중..." : "회원가입"}
         </button>
       </form>
-      </>
-    );
+    </>
+  );
 }
 
 export default JoinForm;

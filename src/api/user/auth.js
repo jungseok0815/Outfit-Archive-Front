@@ -9,14 +9,15 @@ export const postLogin = (loginForm) => {
 }
 
 // 회원가입
-// 요청: { userId(이메일), userPwd, userNm, userAge, authName, phone }
-// 응답: { id, userId, userPwd, userNm, userAge, authName, bio } (201)
+// 요청: { userId(이메일), userPwd(8~16자), userNm(2~20자), userAge(1~120), phone(010 + 숫자 8자리) }
+// 응답: { id, userId, userNm, userAge, authName, bio } (201)
+//   실패: 400 형식 오류, 409 이미 가입된 이메일 / 전화번호
 export const postJoin = (joinForm) => {
     return api.post("/api/usr/join", joinForm);
 }
 
-// 프로필 수정 (이름, 나이, 비밀번호, 소개)
-// 요청: { id, userNm, userAge, userPwd, bio }
+// 프로필 수정 (이름, 나이, 비밀번호, 소개) - 수정 대상은 서버가 로그인 정보로 정함
+// 요청: { userNm, userAge, userPwd, bio }
 // 응답: 없음
 export const UpdateUser = (updateForm) => {
     return api.put("/api/usr/update", updateForm);
@@ -51,18 +52,17 @@ export const postForgotPassword = (email) => {
 }
 
 // 비밀번호 재설정 (이메일 링크의 토큰 + 새 비밀번호)
-// 요청: { token, newPassword }
+// 요청: { token, newPassword(8~16자) }
 // 응답: 없음
 export const postResetPassword = (token, newPassword) => {
     return api.post("/api/usr/reset-password", { token, newPassword });
 }
 
-// 프로필 이미지 수정
-// 요청(multipart): { id, profileImg(파일) }
+// 프로필 이미지 수정 (대상은 서버가 로그인 정보로 정함)
+// 요청(multipart): { profileImg(파일) }
 // 응답: { profileImgNm }
-export const UpdateProfileImg = (id, file) => {
+export const UpdateProfileImg = (file) => {
     const fd = new FormData();
-    fd.append('id', id);
     fd.append('profileImg', file);
     return api.put("/api/usr/profile-img", fd, {
         headers: { 'Content-Type': 'multipart/form-data' }

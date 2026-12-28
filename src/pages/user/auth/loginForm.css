@@ -71,6 +71,16 @@
     font-weight: 400;
 }
 
+.form-group input[aria-invalid="true"] {
+    border-color: #dc2626;
+}
+
+.form-error {
+    margin: 4px 0 0;
+    font-size: 0.8em;
+    color: #dc2626;
+}
+
 .submit-button {
     width: 100%;
     padding: 14px;

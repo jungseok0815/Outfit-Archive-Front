@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import "../auth/loginForm.css";
 import "../auth/auth.css";
 import { postResetPassword } from "../../../api/user/auth";
+import { validatePassword } from "../../../utils/userValidation";
 import Toast from "../../../components/common/Toast/Toast";
 
 function ResetPasswordPage() {
@@ -27,6 +28,11 @@ function ResetPasswordPage() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const pwdError = validatePassword(newPassword);
+    if (pwdError) {
+      setToast({ message: pwdError, type: "error" });
+      return;
+    }
     if (newPassword !== confirmPassword) {
       setPwdMismatch(true);
       return;
@@ -94,9 +100,8 @@ function ResetPasswordPage() {
                   setNewPassword(e.target.value);
                   setPwdMismatch(confirmPassword !== "" && confirmPassword !== e.target.value);
                 }}
-                placeholder="새 비밀번호를 입력하세요 (6자 이상)"
+                placeholder="새 비밀번호를 입력하세요 (8~16자)"
                 required
-                minLength={6}
               />
             </div>
             <div className="form-group">

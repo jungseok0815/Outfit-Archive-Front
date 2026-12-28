@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { UpdateUser } from "../../../api/user/auth";
 import { useAuth } from "../../../store/context/UserContext";
+import { validateUserNm, validateUserAge, validatePassword, validatePasswordConfirm } from "../../../utils/userValidation";
 import "./ProfileEditModal.css";
 import { toast } from "react-toastify";
 
@@ -28,16 +29,14 @@ function ProfileEditModal({ onClose, onSuccess }) {
     };
 
     const validate = () => {
-        const errs = {};
-        if (form.userNm.trim().length < 2 || form.userNm.trim().length > 20)
-            errs.userNm = "이름은 2~20자 사이여야 합니다.";
-        if (!form.userAge || isNaN(form.userAge) || Number(form.userAge) < 1)
-            errs.userAge = "올바른 나이를 입력하세요.";
-        if (form.userPwd.length < 8 || form.userPwd.length > 16)
-            errs.userPwd = "비밀번호는 8~16자 사이여야 합니다.";
-        if (form.userPwd !== form.userPwdConfirm)
-            errs.userPwdConfirm = "비밀번호가 일치하지 않습니다.";
-        return errs;
+        const errs = {
+            userNm: validateUserNm(form.userNm),
+            userAge: validateUserAge(form.userAge),
+            userPwd: validatePassword(form.userPwd),
+            userPwdConfirm: validatePasswordConfirm(form.userPwd, form.userPwdConfirm),
+        };
+        // 문제가 있는 항목만 남김
+        return Object.fromEntries(Object.entries(errs).filter(([, msg]) => msg));
     };
 
     const handleSubmit = () => {
@@ -48,7 +47,6 @@ function ProfileEditModal({ onClose, onSuccess }) {
         }
         setSubmitting(true);
         UpdateUser({
-            id: user.id,
             userNm: form.userNm.trim(),
             userAge: Number(form.userAge),
             userPwd: form.userPwd,
@@ -93,6 +91,7 @@ function ProfileEditModal({ onClose, onSuccess }) {
                         onChange={handleChange}
                         placeholder="나이"
                         min="1"
+                        max="120"
                     />
                     {errors.userAge && <span className="profile-edit-error">{errors.userAge}</span>}
                 </div>
