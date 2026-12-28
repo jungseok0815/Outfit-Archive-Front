@@ -9,6 +9,7 @@ import PostDetailPanel from "./PostDetailPanel";
 import ProfileEditModal from "./ProfileEditModal";
 import FollowListModal from "./FollowListModal";
 import ReviewWriteModal from "./ReviewWriteModal";
+import AddressTab from "./AddressTab";
 import { useAuth } from "../../../store/context/UserContext";
 import { ListMyPost, ListUserPost, DeletePost } from '../../../api/user/post';
 import { GetFollowCount, CheckFollow, Follow, Unfollow } from '../../../api/user/follow';
@@ -27,12 +28,13 @@ const MYPAGE_MENU = [
     { value: 'wishlist', label: '관심 상품' },
     { value: 'points', label: '포인트' },
     { value: 'coupons', label: '쿠폰' },
+    { value: 'addresses', label: '배송지 관리' },
   ] },
   { label: '스타일', items: [
     { value: 'posts', label: '내 게시물' },
   ] },
 ];
-const MYPAGE_TAB_LABELS = { posts: '내 게시물', orders: '구매 내역', wishlist: '관심 상품', points: '포인트', coupons: '쿠폰' };
+const MYPAGE_TAB_LABELS = { posts: '내 게시물', orders: '구매 내역', wishlist: '관심 상품', points: '포인트', coupons: '쿠폰', addresses: '배송지 관리' };
 
 function MyPage() {
   const { userId: paramUserId } = useParams();
@@ -685,6 +687,9 @@ function MyPage() {
           )}
         </div>
       )}
+
+      {/* 배송지 탭 */}
+      {activeTab === "addresses" && isOwnPage && user && <AddressTab key={user.id} />}
 
       {/* 쿠폰 탭 */}
       {activeTab === "coupons" && (

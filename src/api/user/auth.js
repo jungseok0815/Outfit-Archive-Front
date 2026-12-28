@@ -16,8 +16,8 @@ export const postJoin = (joinForm) => {
     return api.post("/api/usr/join", joinForm);
 }
 
-// 프로필 수정 (이름, 나이, 비밀번호, 소개) - 수정 대상은 서버가 로그인 정보로 정함
-// 요청: { userNm, userAge, userPwd, bio }
+// 프로필 수정 (이름, 나이, 소개. 비밀번호는 재설정 메일로만 변경) - 수정 대상은 서버가 로그인 정보로 정함
+// 요청: { userNm, userAge, bio }
 // 응답: 없음
 export const UpdateUser = (updateForm) => {
     return api.put("/api/usr/update", updateForm);

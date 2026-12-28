@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { UpdateUser } from "../../../api/user/auth";
 import { useAuth } from "../../../store/context/UserContext";
-import { validateUserNm, validateUserAge, validatePassword, validatePasswordConfirm, MAX_LENGTH, toDigits, blockLongPasswordPaste } from "../../../utils/userValidation";
+import { validateUserNm, validateUserAge, MAX_LENGTH, toDigits } from "../../../utils/userValidation";
 import "./ProfileEditModal.css";
 import { toast } from "react-toastify";
 
@@ -11,8 +11,6 @@ function ProfileEditModal({ onClose, onSuccess }) {
     const [form, setForm] = useState({
         userNm: user?.userNm || "",
         userAge: user?.userAge || "",
-        userPwd: "",
-        userPwdConfirm: "",
         bio: user?.bio || "",
     });
     const [errors, setErrors] = useState({});
@@ -33,8 +31,6 @@ function ProfileEditModal({ onClose, onSuccess }) {
         const errs = {
             userNm: validateUserNm(form.userNm),
             userAge: validateUserAge(form.userAge),
-            userPwd: validatePassword(form.userPwd),
-            userPwdConfirm: validatePasswordConfirm(form.userPwd, form.userPwdConfirm),
         };
         // 문제가 있는 항목만 남김
         return Object.fromEntries(Object.entries(errs).filter(([, msg]) => msg));
@@ -50,7 +46,6 @@ function ProfileEditModal({ onClose, onSuccess }) {
         UpdateUser({
             userNm: form.userNm.trim(),
             userAge: Number(form.userAge),
-            userPwd: form.userPwd,
             bio: form.bio.trim(),
         })
             .then(() => {
@@ -107,34 +102,6 @@ function ProfileEditModal({ onClose, onSuccess }) {
                         placeholder="자신을 소개해보세요 (최대 200자)"
                         maxLength={200}
                     />
-                </div>
-
-                <div className="profile-edit-field">
-                    <label>새 비밀번호</label>
-                    <input
-                        type="password"
-                        name="userPwd"
-                        value={form.userPwd}
-                        onChange={handleChange}
-                        placeholder="비밀번호 (8~16자)"
-                        maxLength={MAX_LENGTH.password}
-                        onPaste={(e) => blockLongPasswordPaste(e, toast.error)}
-                    />
-                    {errors.userPwd && <span className="profile-edit-error">{errors.userPwd}</span>}
-                </div>
-
-                <div className="profile-edit-field">
-                    <label>비밀번호 확인</label>
-                    <input
-                        type="password"
-                        name="userPwdConfirm"
-                        value={form.userPwdConfirm}
-                        onChange={handleChange}
-                        placeholder="비밀번호 재입력"
-                        maxLength={MAX_LENGTH.password}
-                        onPaste={(e) => blockLongPasswordPaste(e, toast.error)}
-                    />
-                    {errors.userPwdConfirm && <span className="profile-edit-error">{errors.userPwdConfirm}</span>}
                 </div>
 
                 <button
