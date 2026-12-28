@@ -9,6 +9,17 @@ import { toast } from "react-toastify";
 import { CancelButton, DeleteButton, SubmitButton } from "../Button/Button";
 import { ADMIN_ROLE } from "../../../constants/adminRole";
 
+// 카테고리의 기본 사이즈 문자열 "S,M,L" → ['S', 'M', 'L'] (중복·빈 값 제거)
+const parseDefaultSizes = (defaultSizes) =>
+  [...new Set((defaultSizes || '').split(',').map(s => s.trim()).filter(Boolean))];
+
+// 저장할 사이즈 목록 (수량을 비워 두면 0개)
+const toSizesJson = (sizes) => JSON.stringify(
+  sizes
+    .filter(s => s.sizeNm.toString().trim())
+    .map(s => ({ sizeNm: s.sizeNm.toString().trim(), quantity: Number(s.quantity) || 0 }))
+);
+
 const ProductModal = ({ isOpen, onClose, updateProduct, product, user }) => {
 
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -33,9 +44,11 @@ const ProductModal = ({ isOpen, onClose, updateProduct, product, user }) => {
   const [newFiles, setNewFiles] = useState([]);
   const [newPreviews, setNewPreviews] = useState([]);
   // 사이즈
-  const [sizes, setSizes] = useState([]); // [{sizeNm, quantity}]
+  const [sizes, setSizes] = useState([]); // [{sizeNm, quantity, auto}] auto: 카테고리 기본 사이즈로 채워졌고 아직 손대지 않은 행
 
+  // 모달을 열 때마다 입력값 초기화 (등록: 빈 값, 수정: 상품 정보)
   useEffect(() => {
+    if (!isOpen) return;
     const autoBrandId = user?.brandId || "";
     if (product) {
       setFormData({
@@ -72,7 +85,7 @@ const ProductModal = ({ isOpen, onClose, updateProduct, product, user }) => {
       setSizes([]);
       setHidden(false);
     }
-  }, [product, user]);
+  }, [isOpen, product, user]);
 
   // 모달을 열 때마다 최신 카테고리 목록 조회 (서버가 로그인한 협력 업체의 브랜드 것만 반환)
   useEffect(() => {
@@ -108,6 +121,24 @@ const ProductModal = ({ isOpen, onClose, updateProduct, product, user }) => {
     }));
   };
 
+  // 카테고리를 고르면 기본 사이즈를 자동으로 채움
+  // - 직접 입력하거나 수량을 넣은 행은 유지하고, 손대지 않은 자동 행만 새 카테고리 것으로 교체
+  // - 이미 사이즈가 저장된 상품을 수정할 때는 재고가 바뀌지 않도록 그대로 둠
+  const handleCategoryChange = (e) => {
+    handleChange(e);
+    const category = categories.find(c => String(c.id) === e.target.value);
+    const defaults = parseDefaultSizes(category?.defaultSizes);
+    setSizes(prev => {
+      const kept = prev.filter(s => !s.auto);
+      if (product && kept.length > 0) return prev;
+      const keptNames = kept.map(s => s.sizeNm.toString().trim().toUpperCase());
+      const added = defaults
+        .filter(name => !keptNames.includes(name.toUpperCase()))
+        .map(name => ({ sizeNm: name, quantity: '', auto: true }));
+      return [...kept, ...added];
+    });
+  };
+
   const handleImageChange = (e) => {
     const files = Array.from(e.target.files);
     const totalCount = existingImages.length + newFiles.length + files.length;
@@ -134,7 +165,7 @@ const ProductModal = ({ isOpen, onClose, updateProduct, product, user }) => {
   const handleAddSize = () => setSizes(prev => [...prev, { sizeNm: '', quantity: '' }]);
   const handleRemoveSize = (i) => setSizes(prev => prev.filter((_, idx) => idx !== i));
   const handleSizeChange = (i, field, value) =>
-    setSizes(prev => prev.map((s, idx) => idx === i ? { ...s, [field]: value } : s));
+    setSizes(prev => prev.map((s, idx) => idx === i ? { ...s, [field]: value, auto: false } : s));
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -142,7 +173,7 @@ const ProductModal = ({ isOpen, onClose, updateProduct, product, user }) => {
     const form = new FormData();
     Object.entries(formData).forEach(([k, v]) => { if (v !== "") form.append(k, v); });
     newFiles.forEach(f => form.append('image', f));
-    if (sizes.length > 0) form.append('sizesJson', JSON.stringify(sizes.filter(s => s.sizeNm.trim())));
+    if (sizes.length > 0) form.append('sizesJson', toSizesJson(sizes));
     InsertProduct(form)
       .then(res => {
         if (res.status === 200 || res.status === 201) {
@@ -162,7 +193,7 @@ const ProductModal = ({ isOpen, onClose, updateProduct, product, user }) => {
     Object.entries(formData).forEach(([k, v]) => { if (v !== "") form.append(k, v); });
     newFiles.forEach(f => form.append('image', f));
     removedImageIds.forEach(id => form.append('deleteImageIds', id));
-    form.append('sizesJson', JSON.stringify(sizes.filter(s => s.sizeNm.toString().trim())));
+    form.append('sizesJson', toSizesJson(sizes));
     UpdateProduct(form)
       .then(res => {
         if (res.status === 200) {
@@ -336,7 +367,7 @@ const ProductModal = ({ isOpen, onClose, updateProduct, product, user }) => {
                     <select
                       name="categoryId"
                       value={formData.categoryId}
-                      onChange={handleChange}
+                      onChange={handleCategoryChange}
                       className="w-full px-3 py-1.5 border border-gray-300 rounded-md"
                       required
                     >
@@ -390,7 +421,7 @@ const ProductModal = ({ isOpen, onClose, updateProduct, product, user }) => {
                     <button type="button" className="pm-size-add-btn" onClick={handleAddSize}>+ 사이즈 추가</button>
                   </div>
                   {sizes.length === 0 ? (
-                    <p className="pm-size-empty">사이즈를 추가하여 사이즈별 수량을 관리하세요.</p>
+                    <p className="pm-size-empty">카테고리를 선택하면 기본 사이즈가 자동으로 표시됩니다. 직접 추가할 수도 있습니다.</p>
                   ) : (
                     <div className="pm-size-list">
                       {sizes.map((s, i) => (
