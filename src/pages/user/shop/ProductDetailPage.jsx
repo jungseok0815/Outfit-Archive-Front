@@ -1,15 +1,16 @@
 import { useState, useEffect } from "react";
-import { useParams, useLocation, useNavigate } from "react-router-dom";
+import { Link, useParams, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import Navbar from "../../../components/user/header/Header";
 import AuthModal from "../auth/AuthPage";
-import OrderModal from "./OrderModal";
 import { GetProduct, ListProductReview } from "../../../api/user/product";
 import { RecordProductView } from "../../../api/user/productView";
 import { CheckWishlist, ToggleWishlist } from "../../../api/user/wishlist";
 import { ListPostByProduct } from "../../../api/user/post";
 import PostDetailPanel from "../../user/mypage/PostDetailPanel";
+import { GetSimilarProducts } from "../../../api/user/recommend";
 import { useAuth } from "../../../store/context/UserContext";
+import { useScrollTopOnOpen } from "../../../utils/pageSnapshot";
 import "../../../App.css";
 import "./ProductDetailPage.css";
 
@@ -18,34 +19,41 @@ const CATEGORY_KOR = {
   DRESS: "원피스/세트", SHOES: "신발", BAG: "가방",
 };
 
+// 비슷한 상품을 누르면 주소의 상품 번호만 바뀌므로, key로 화면을 새로 시작
 function ProductDetailPage() {
   const { productId } = useParams();
+  return <ProductDetail key={productId} productId={productId} />;
+}
+
+function ProductDetail({ productId }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  const [product, setProduct] = useState(location.state?.product || null);
+  useScrollTopOnOpen();
+
+  // 목록에서 받은 정보를 먼저 보여주고 최신 정보로 갱신 (AI 추천 목록은 번호만 넘어오므로 제외)
+  const passedProduct = location.state?.product?.productNm ? location.state.product : null;
+  const [product, setProduct] = useState(passedProduct);
   const [loading, setLoading] = useState(!product);
   const [imgIndex, setImgIndex] = useState(0);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [showOrderModal, setShowOrderModal] = useState(false);
   const [reviews, setReviews] = useState([]);
   const [wishlisted, setWishlisted] = useState(false);
   const [productPosts, setProductPosts] = useState([]);
   const [selectedPost, setSelectedPost] = useState(null);
   const [selectedSize, setSelectedSize] = useState(null);
+  const [similarProducts, setSimilarProducts] = useState([]);
 
   useEffect(() => {
-    if (!product) {
-      setLoading(true);
-      GetProduct(productId)
-        .then((res) => {
-          setProduct(res.data);
-        })
-        .catch(() => {})
-        .finally(() => setLoading(false));
-    }
-  }, [productId, product]);
+    GetProduct(productId)
+      .then((res) => setProduct(res.data))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+    GetSimilarProducts(productId, 5)
+      .then((res) => setSimilarProducts(res.data || []))
+      .catch(() => {});
+  }, [productId]);
 
   useEffect(() => {
     if (productId && user) {
@@ -56,11 +64,9 @@ function ProductDetailPage() {
   }, [productId, user]);
 
   useEffect(() => {
-    if (productId && user) {
-      ListPostByProduct(productId, 0, 12)
-        .then(res => setProductPosts(res.data.content || []))
-        .catch(() => {});
-    }
+    ListPostByProduct(productId, 0, 12)
+      .then(res => setProductPosts(res.data.content || []))
+      .catch(() => {});
   }, [productId]);
 
   useEffect(() => {
@@ -75,8 +81,6 @@ function ProductDetailPage() {
     if (!user || !productId) return;
     RecordProductView(productId).catch(() => {});
   }, [user, productId]);
-
-
 
   const formatDate = (dateStr) => {
     if (!dateStr) return '';
@@ -120,7 +124,7 @@ function ProductDetailPage() {
   }
 
   const images = product.images || [];
-  const currentImg = images.length > 0 ? images[imgIndex].imgPath : "";
+  const currentImg = images[imgIndex]?.imgPath || "";
 
   const handlePrev = () =>
     setImgIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
@@ -131,7 +135,9 @@ function ProductDetailPage() {
 
   const handleBuyClick = () => {
     if (!user) { setShowAuthModal(true); return; }
-    setShowOrderModal(true);
+    const query = new URLSearchParams({ productId });
+    if (selectedSize) query.set("size", selectedSize.sizeNm);
+    navigate(`/order?${query}`);
   };
 
   const handleCopyLink = () => {
@@ -152,16 +158,9 @@ function ProductDetailPage() {
     <div className="app">
       <Navbar onLoginClick={() => setShowAuthModal(true)} />
       {showAuthModal && <AuthModal onClose={() => setShowAuthModal(false)} />}
-      {showOrderModal && (
-        <OrderModal
-          product={product}
-          selectedSize={selectedSize}
-          onClose={() => setShowOrderModal(false)}
-        />
-      )}
 
       <div className="detail-container">
-        <button className="detail-back" onClick={() => navigate(-1)}>
+        <button className="detail-back" onClick={() => (location.key === "default" ? navigate("/shop") : navigate(-1))}>
           ← 뒤로가기
         </button>
 
@@ -176,19 +175,26 @@ function ProductDetailPage() {
                   이미지 없음
                 </div>
               )}
+              {images.length > 1 && (
+                <>
+                  <button className="detail-carousel-btn prev" onClick={handlePrev} aria-label="이전 이미지">‹</button>
+                  <button className="detail-carousel-btn next" onClick={handleNext} aria-label="다음 이미지">›</button>
+                </>
+              )}
             </div>
 
             {images.length > 1 && (
               <>
-                <button className="detail-carousel-btn prev" onClick={handlePrev}>‹</button>
-                <button className="detail-carousel-btn next" onClick={handleNext}>›</button>
-                <div className="detail-carousel-dots">
-                  {images.map((_, i) => (
+                <div className="detail-thumbs">
+                  {images.map((img, i) => (
                     <button
                       key={i}
-                      className={`detail-carousel-dot ${i === imgIndex ? "active" : ""}`}
+                      className={`detail-thumb ${i === imgIndex ? "active" : ""}`}
                       onClick={() => setImgIndex(i)}
-                    />
+                      aria-label={`${i + 1}번째 이미지 보기`}
+                    >
+                      <img src={img.imgPath} alt="" />
+                    </button>
                   ))}
                 </div>
               </>
@@ -361,6 +367,29 @@ function ProductDetailPage() {
             )}
           </div>
         </div>
+
+        {/* 비슷한 상품 */}
+        {similarProducts.length > 0 && (
+          <div className="product-posts-section">
+            <div className="product-posts-header">
+              <h2 className="product-posts-title">비슷한 상품</h2>
+            </div>
+            <div className="product-posts-grid">
+              {similarProducts.map(p => (
+                <Link key={p.productId} to={`/shop/${p.productId}`} className="product-post-card product-similar-card">
+                  <div className="product-post-thumb">
+                    {p.imgPath ? <img src={p.imgPath} alt={p.productNm} /> : <div className="product-post-thumb-empty" />}
+                  </div>
+                  <div className="product-post-info">
+                    <span className="product-post-user">{p.brandNm}</span>
+                    <p className="product-post-title-text">{p.productNm}</p>
+                    <strong className="product-similar-price">{p.productPrice?.toLocaleString()}원</strong>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* 이 상품을 담은 게시글 */}
         {productPosts.length > 0 && (

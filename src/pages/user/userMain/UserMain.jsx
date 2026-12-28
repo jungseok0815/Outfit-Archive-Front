@@ -6,7 +6,6 @@ import AuthModal from '../auth/AuthPage';
 import StyleCard from '../../../components/user/card/StyleCard';
 import ProductCard from '../../../components/user/card/ProductCard';
 import PostDetailPanel from '../mypage/PostDetailPanel';
-import ProductDetailModal from '../shop/ProductDetailModal';
 import SubTabs from '../../../components/user/tabs/SubTabs';
 import { ListPost } from '../../../api/user/post';
 import { ListProduct } from '../../../api/user/product';
@@ -14,6 +13,7 @@ import { GetWishlistProductIds } from '../../../api/user/wishlist';
 import { ListBanner } from '../../../api/user/banner';
 import { ListUserBrand } from '../../../api/user/brand';
 import { useAuth } from '../../../store/context/UserContext';
+import { usePageSnapshot } from '../../../utils/pageSnapshot';
 import { DEFAULT_HERO_SLIDES, HERO_BG_COLORS } from '../../../constants/heroBanner';
 import { MAIN_TABS, MAIN_SHORTCUTS } from '../../../constants/mainMenu';
 import { posts as dummyPosts, products as dummyProducts, brands as dummyBrands } from '../../../mocks/mockData';
@@ -53,18 +53,21 @@ const mapProduct = (p) => ({
 function App() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  // 상품을 보고 뒤로 오면 보던 위치로 복원
+  const { restored, save } = usePageSnapshot();
   // 활성 배너가 없으면 기본 배너를 보여줌
   const [heroSlides, setHeroSlides] = useState(DEFAULT_HERO_SLIDES);
   const [heroIndex, setHeroIndex] = useState(0);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [feedItems, setFeedItems] = useState([]);
-  const [popularProducts, setPopularProducts] = useState([]);
-  const [newProducts, setNewProducts] = useState([]);
-  const [brandList, setBrandList] = useState([]);
+  const [feedItems, setFeedItems] = useState(restored?.feedItems ?? []);
+  const [popularProducts, setPopularProducts] = useState(restored?.popularProducts ?? []);
+  const [newProducts, setNewProducts] = useState(restored?.newProducts ?? []);
+  const [brandList, setBrandList] = useState(restored?.brandList ?? []);
   const [activeTab, setActiveTab] = useState('recommend');
   const [wishlistedIds, setWishlistedIds] = useState([]);
   const [selectedPost, setSelectedPost] = useState(null);
-  const [selectedProduct, setSelectedProduct] = useState(null);
+
+  const handleProductGridClick = () => save({ feedItems, popularProducts, newProducts, brandList });
 
   useEffect(() => {
     ListBanner()
@@ -186,9 +189,6 @@ function App() {
       {selectedPost && (
         <PostDetailPanel post={selectedPost} onClose={() => setSelectedPost(null)} />
       )}
-      {selectedProduct && (
-        <ProductDetailModal product={selectedProduct._raw || selectedProduct} onClose={() => setSelectedProduct(null)} />
-      )}
 
       {/* 하위 탭 */}
       <div className="main-tabs">
@@ -242,9 +242,9 @@ function App() {
       {/* 인기 상품 */}
       <section className="main-section" id="section-ranking">
         <SectionHeader title="인기 상품" subtitle="지금 가장 많이 거래되는 상품" moreTo="/shop" />
-        <div className="main-grid">
+        <div className="main-grid" onClickCapture={handleProductGridClick}>
           {visibleProducts.map((product, index) => (
-            <ProductCard key={product.id} product={product} rank={index + 1} isWished={wishlistedIds.includes(product.id)} onDetailClick={setSelectedProduct} />
+            <ProductCard key={product.id} product={product} rank={index + 1} isWished={wishlistedIds.includes(product.id)} />
           ))}
         </div>
       </section>
@@ -252,9 +252,9 @@ function App() {
       {/* 신상품 */}
       <section className="main-section" id="section-new">
         <SectionHeader title="신상품" subtitle="새로 들어온 상품을 가장 먼저 만나보세요" moreTo="/shop?sort=latest" />
-        <div className="main-grid">
+        <div className="main-grid" onClickCapture={handleProductGridClick}>
           {newProducts.map(product => (
-            <ProductCard key={product.id} product={product} isWished={wishlistedIds.includes(product.id)} onDetailClick={setSelectedProduct} />
+            <ProductCard key={product.id} product={product} isWished={wishlistedIds.includes(product.id)} />
           ))}
         </div>
       </section>

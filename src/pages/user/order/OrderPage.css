@@ -1,0 +1,379 @@
+/* 주문 페이지 (900px 이하 1단 전환은 styles/user/responsive.css) */
+.checkout-container {
+  padding: 24px 0 80px;
+  text-align: left;
+}
+
+.checkout-back {
+  padding: 0;
+  font-family: inherit;
+  font-size: 14px;
+  color: #777777;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.checkout-back:hover {
+  color: #222222;
+}
+
+.checkout-title {
+  margin: 16px 0 24px;
+  font-size: 26px;
+  font-weight: 700;
+  color: #222222;
+}
+
+/* 왼쪽: 주문 내용 / 오른쪽: 결제 금액 (스크롤해도 고정) */
+.checkout-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 48px;
+  align-items: start;
+}
+
+.checkout-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px 0;
+  border-top: 1px solid #ebebeb;
+}
+
+.checkout-section:first-child {
+  border-top: 2px solid #222222;
+}
+
+.checkout-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.checkout-section-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #222222;
+}
+
+.checkout-sub {
+  margin: 0;
+  font-size: 13px;
+  color: #777777;
+}
+
+.checkout-warn {
+  margin: 0;
+  font-size: 13px;
+  color: #d32f2f;
+}
+
+/* 주문 상품 */
+.checkout-product {
+  display: flex;
+  gap: 20px;
+}
+
+.checkout-product-img {
+  flex-shrink: 0;
+  width: 112px;
+  height: 112px;
+  overflow: hidden;
+  background: #f5f5f5;
+  border-radius: 12px;
+}
+
+.checkout-product-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.checkout-product-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  color: #222222;
+}
+
+.checkout-product-brand {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.checkout-product-name {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.checkout-product-price {
+  margin-top: 4px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.checkout-quantity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: #222222;
+}
+
+.checkout-quantity button {
+  width: 34px;
+  height: 34px;
+  font-size: 17px;
+  color: #222222;
+  background: #ffffff;
+  border: 1px solid #dddddd;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.checkout-quantity button:disabled {
+  color: #cccccc;
+  cursor: default;
+}
+
+.checkout-quantity strong {
+  min-width: 24px;
+  text-align: center;
+}
+
+/* 배송지 */
+.checkout-empty {
+  margin: 0;
+  padding: 28px 16px;
+  font-size: 14px;
+  text-align: center;
+  color: #777777;
+  background: #fafafa;
+  border-radius: 12px;
+}
+
+.checkout-address-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checkout-address {
+  padding: 16px;
+  border: 1px solid #dddddd;
+  border-radius: 12px;
+}
+
+.checkout-address.selected {
+  border-color: #222222;
+  box-shadow: inset 0 0 0 1px #222222;
+}
+
+.checkout-address label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.checkout-address input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: #222222;
+}
+
+.checkout-address-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.checkout-address-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 15px;
+  color: #222222;
+}
+
+.checkout-address-text {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #555555;
+  overflow-wrap: anywhere;
+}
+
+.checkout-badge {
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #ffffff;
+  background: #222222;
+  border-radius: 4px;
+}
+
+.checkout-address-actions {
+  display: flex;
+  gap: 14px;
+  margin: 10px 0 0 30px;
+}
+
+.checkout-address-actions button {
+  padding: 0;
+  font-family: inherit;
+  font-size: 12px;
+  color: #777777;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.checkout-address-actions button:hover {
+  color: #222222;
+}
+
+/* 쿠폰 / 포인트 */
+.checkout-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: 15px;
+  color: #222222;
+  background: #ffffff;
+  border: 1px solid #dddddd;
+  border-radius: 10px;
+}
+
+.checkout-input:focus {
+  border-color: #222222;
+  outline: none;
+}
+
+.checkout-input:disabled {
+  background: #f5f5f5;
+}
+
+.checkout-point-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkout-point-row .checkout-input {
+  text-align: right;
+}
+
+.checkout-point-row .checkout-small-btn {
+  height: 48px;
+}
+
+.checkout-small-btn {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #222222;
+  background: #ffffff;
+  border: 1px solid #dddddd;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.checkout-small-btn:hover:not(:disabled) {
+  border-color: #222222;
+}
+
+.checkout-small-btn:disabled {
+  color: #bbbbbb;
+  cursor: default;
+}
+
+/* 결제 금액 */
+.checkout-aside {
+  position: sticky;
+  top: 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  border: 1px solid #ebebeb;
+  border-radius: 16px;
+}
+
+.checkout-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  color: #555555;
+}
+
+.checkout-row.discount {
+  color: #d32f2f;
+}
+
+.checkout-row.total {
+  align-items: center;
+  padding-top: 16px;
+  font-weight: 700;
+  color: #222222;
+  border-top: 1px solid #ebebeb;
+}
+
+.checkout-row.total strong {
+  font-size: 20px;
+}
+
+.checkout-pay-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checkout-pay-btn {
+  width: 100%;
+  height: 54px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  background: #222222;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.checkout-pay-btn:hover:not(:disabled) {
+  background: #000000;
+}
+
+.checkout-pay-btn:disabled {
+  background: #cccccc;
+  cursor: default;
+}
+
+.checkout-message {
+  padding: 120px 20px;
+  font-size: 15px;
+  text-align: center;
+  color: #777777;
+}

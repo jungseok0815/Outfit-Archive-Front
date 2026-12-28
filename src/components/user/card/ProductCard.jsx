@@ -11,7 +11,7 @@ const formatCount = (n) => {
   return n.toLocaleString();
 };
 
-function ProductCard({ product, rank, isWished = false, onDetailClick }) {
+function ProductCard({ product, rank, isWished = false }) {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [wishlisted, setWishlisted] = useState(isWished);
@@ -21,11 +21,7 @@ function ProductCard({ product, rank, isWished = false, onDetailClick }) {
   }, [isWished]);
 
   const handleClick = () => {
-    if (onDetailClick) {
-      onDetailClick(product);
-    } else {
-      navigate(`/shop/${product.id}`, { state: { product: product._raw || product } });
-    }
+    navigate(`/shop/${product.id}`, { state: { product: product._raw } });
   };
 
   const handleWishlistClick = (e) => {

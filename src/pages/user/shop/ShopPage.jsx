@@ -4,11 +4,11 @@ import Navbar from '../../../components/user/header/Header';
 import AuthModal from '../auth/AuthPage';
 import ProductCard from '../../../components/user/card/ProductCard';
 import SubTabs from '../../../components/user/tabs/SubTabs';
-import ProductDetailModal from './ProductDetailModal';
 import { ListProduct } from '../../../api/user/product';
 import { GetWishlistProductIds } from '../../../api/user/wishlist';
 import { RecommendAiProducts } from '../../../api/user/recommend';
 import { useAuth } from '../../../store/context/UserContext';
+import { usePageSnapshot } from '../../../utils/pageSnapshot';
 import "../../../App.css";
 import "./ShopPage.css";
 
@@ -45,38 +45,48 @@ const SORT_OPTIONS = [
 
 function ShopPage() {
   const { user } = useAuth();
+  // 상품을 보고 뒤로 오면 보던 목록과 스크롤 위치를 그대로 복원
+  const { restored, save } = usePageSnapshot();
   const [wishlistedIds, setWishlistedIds] = useState([]);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [inputValue, setInputValue] = useState("");
+  const [searchQuery, setSearchQuery] = useState(restored?.searchQuery ?? "");
+  const [inputValue, setInputValue] = useState(restored?.searchQuery ?? "");
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState(null);
   // 메인 바로가기에서 /shop?category=상의 처럼 들어오면 해당 카테고리 선택
   const [searchParams] = useSearchParams();
   const initialCategory = searchParams.get('category');
   const [selectedCategory, setSelectedCategory] = useState(
-    categories.includes(initialCategory) ? initialCategory : "전체"
+    restored?.selectedCategory ?? (categories.includes(initialCategory) ? initialCategory : "전체")
   );
   // 메인 "신상품 더보기"에서 /shop?sort=latest 처럼 들어오면 해당 정렬 선택
   const initialSort = searchParams.get('sort');
   const [sort, setSort] = useState(
-    SORT_OPTIONS.some(o => o.value === initialSort) ? initialSort : 'popular'
+    restored?.sort ?? (SORT_OPTIONS.some(o => o.value === initialSort) ? initialSort : 'popular')
   );
-  const [products, setProducts] = useState([]);
-  const [totalCount, setTotalCount] = useState(0);
+  const [products, setProducts] = useState(restored?.products ?? []);
+  const [totalCount, setTotalCount] = useState(restored?.totalCount ?? 0);
   const [loading, setLoading] = useState(false);
-  const [page, setPage] = useState(0);
-  const [hasMore, setHasMore] = useState(true);
+  const [page, setPage] = useState(restored?.page ?? 0);
+  const [hasMore, setHasMore] = useState(restored?.hasMore ?? true);
 
   // AI 추천 모드
-  const [aiMode, setAiMode] = useState(false);
-  const [aiProducts, setAiProducts] = useState([]);
+  const [aiMode, setAiMode] = useState(restored?.aiMode ?? false);
+  const [aiProducts, setAiProducts] = useState(restored?.aiProducts ?? []);
   const [aiLoading, setAiLoading] = useState(false);
   const [, setAiPage] = useState(0);
-  const [aiHasMore, setAiHasMore] = useState(true);
+  const [aiHasMore, setAiHasMore] = useState(restored?.aiHasMore ?? true);
   const aiLoadingRef = useRef(false);
   const aiObserverRef = useRef(null);
-  const aiPageRef = useRef(0);
-  const aiHasMoreRef = useRef(true);
+  const aiPageRef = useRef(restored?.aiPage ?? 0);
+  const aiHasMoreRef = useRef(restored?.aiHasMore ?? true);
+
+  // 지금 목록이 어떤 조건으로 불러온 것인지 (복원한 목록을 다시 불러오지 않기 위함)
+  const listKey = JSON.stringify([searchQuery, selectedCategory, sort]);
+  const loadedKeyRef = useRef(restored?.products.length > 0 ? listKey : null);
+
+  const handleGridClick = () => save({
+    searchQuery, selectedCategory, sort, products, totalCount, page, hasMore,
+    aiMode, aiProducts, aiHasMore, aiPage: aiPageRef.current,
+  });
 
   useEffect(() => {
     if (!user) return;
@@ -118,7 +128,8 @@ function ShopPage() {
 
   // 첫 페이지 로드 (검색어·카테고리 변경 시 리셋)
   useEffect(() => {
-    if (aiMode) return;
+    if (aiMode || loadedKeyRef.current === listKey) return;
+    loadedKeyRef.current = listKey;
     setProducts([]);
     setPage(0);
     setHasMore(true);
@@ -138,6 +149,7 @@ function ShopPage() {
         setLoading(false);
         loadingRef.current = false;
       });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchQuery, selectedCategory, aiMode, sort]);
 
   // 다음 페이지 로드
@@ -251,12 +263,6 @@ function ShopPage() {
     <div className="app">
       <Navbar onLoginClick={() => setShowAuthModal(true)} />
       {showAuthModal && <AuthModal onClose={() => setShowAuthModal(false)} />}
-      {selectedProduct && (
-        <ProductDetailModal
-          product={selectedProduct._raw || selectedProduct}
-          onClose={() => setSelectedProduct(null)}
-        />
-      )}
 
       {/* 페이지 제목 + 하위 탭 */}
       <div className="shop-header">
@@ -303,10 +309,10 @@ function ShopPage() {
             <div className="shop-empty"><p>추천 상품을 불러오지 못했습니다.</p></div>
           ) : (
             <>
-              <div className="shop-grid">
+              <div className="shop-grid" onClickCapture={handleGridClick}>
                 {aiProducts.map((product) => (
                   <div key={product.id} className="shop-ai-card-wrap">
-                    <ProductCard product={product} isWished={wishlistedIds.includes(product.id)} onDetailClick={setSelectedProduct} />
+                    <ProductCard product={product} isWished={wishlistedIds.includes(product.id)} />
                   </div>
                 ))}
               </div>
@@ -358,9 +364,9 @@ function ShopPage() {
             <div className="shop-empty"><p>상품을 불러오는 중...</p></div>
           ) : (
             <>
-              <div className="shop-grid">
+              <div className="shop-grid" onClickCapture={handleGridClick}>
                 {products.map((product) => (
-                  <ProductCard key={product.id} product={product} isWished={wishlistedIds.includes(product.id)} onDetailClick={setSelectedProduct} />
+                  <ProductCard key={product.id} product={product} isWished={wishlistedIds.includes(product.id)} />
                 ))}
               </div>
 
