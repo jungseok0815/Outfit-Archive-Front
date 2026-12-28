@@ -3,7 +3,7 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import "../auth/loginForm.css";
 import "../auth/auth.css";
 import { postResetPassword } from "../../../api/user/auth";
-import { validatePassword } from "../../../utils/userValidation";
+import { validatePassword, MAX_LENGTH, blockLongPasswordPaste } from "../../../utils/userValidation";
 import Toast from "../../../components/common/Toast/Toast";
 
 function ResetPasswordPage() {
@@ -19,6 +19,9 @@ function ResetPasswordPage() {
   const [toast, setToast] = useState({ message: "", type: "success" });
 
   const closeToast = useCallback(() => setToast({ message: "", type: "success" }), []);
+
+  const handlePasswordPaste = (e) =>
+    blockLongPasswordPaste(e, (message) => setToast({ message, type: "error" }));
 
   const handleConfirmChange = (e) => {
     const value = e.target.value;
@@ -101,6 +104,8 @@ function ResetPasswordPage() {
                   setPwdMismatch(confirmPassword !== "" && confirmPassword !== e.target.value);
                 }}
                 placeholder="새 비밀번호를 입력하세요 (8~16자)"
+                maxLength={MAX_LENGTH.password}
+                onPaste={handlePasswordPaste}
                 required
               />
             </div>
@@ -112,6 +117,8 @@ function ResetPasswordPage() {
                 value={confirmPassword}
                 onChange={handleConfirmChange}
                 placeholder="비밀번호를 다시 입력하세요"
+                maxLength={MAX_LENGTH.password}
+                onPaste={handlePasswordPaste}
                 required
               />
               {pwdMismatch && (

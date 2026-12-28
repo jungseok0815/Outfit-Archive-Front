@@ -1,6 +1,7 @@
 import React, { useState, useCallback } from "react";
 import "../auth/loginForm.css";
 import { getFindId } from "../../../api/user/auth";
+import { MAX_LENGTH, toDigits } from "../../../utils/userValidation";
 import Toast from "../../../components/common/Toast/Toast";
 
 function FindIdForm({ onBack }) {
@@ -51,7 +52,7 @@ function FindIdForm({ onBack }) {
               type="tel"
               id="findIdPhone"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => setPhone(toDigits(e.target.value, MAX_LENGTH.phone))}
               placeholder="전화번호를 입력하세요 (예: 01012345678)"
               required
             />

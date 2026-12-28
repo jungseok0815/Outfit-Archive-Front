@@ -4,15 +4,16 @@ import { postJoin } from '../../../api/user/auth';
 import Toast from '../../../components/common/Toast/Toast';
 import {
   validateUserNm, validateUserAge, validateEmail, validatePhone, validatePassword, validatePasswordConfirm,
+  MAX_LENGTH, toDigits, blockLongPasswordPaste,
 } from '../../../utils/userValidation';
 
 const FIELDS = [
-  { name: "userNm", label: "사용자 이름", type: "text", placeholder: "이름을 입력하세요 (2~20자)", autoComplete: "name" },
+  { name: "userNm", label: "사용자 이름", type: "text", placeholder: "이름을 입력하세요 (2~20자)", maxLength: MAX_LENGTH.userNm, autoComplete: "name" },
   { name: "userAge", label: "나이", type: "number", placeholder: "나이를 입력하세요", min: 1, max: 120 },
-  { name: "userId", label: "이메일", type: "email", placeholder: "이메일을 입력하세요", autoComplete: "email" },
+  { name: "userId", label: "이메일", type: "email", placeholder: "이메일을 입력하세요", maxLength: MAX_LENGTH.email, autoComplete: "email" },
   { name: "phone", label: "전화번호", type: "tel", placeholder: "숫자만 입력하세요 (예: 01012345678)", autoComplete: "tel" },
-  { name: "userPwd", label: "비밀번호", type: "password", placeholder: "비밀번호를 입력하세요 (8~16자)", autoComplete: "new-password" },
-  { name: "confirmPwd", label: "비밀번호 확인", type: "password", placeholder: "비밀번호를 다시 입력하세요", autoComplete: "new-password" },
+  { name: "userPwd", label: "비밀번호", type: "password", placeholder: "비밀번호를 입력하세요 (8~16자)", maxLength: MAX_LENGTH.password, autoComplete: "new-password" },
+  { name: "confirmPwd", label: "비밀번호 확인", type: "password", placeholder: "비밀번호를 다시 입력하세요", maxLength: MAX_LENGTH.password, autoComplete: "new-password" },
 ];
 
 const validate = (form) => ({
@@ -36,9 +37,13 @@ function JoinForm({ onSuccess }){
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    // 전화번호는 하이픈 등 숫자가 아닌 글자를 자동으로 제거
-    setForm(prev => ({ ...prev, [name]: name === "phone" ? value.replace(/\D/g, "") : value }));
+    // 전화번호와 나이는 숫자만, 정해진 자릿수까지만 입력됨
+    const next = name === "phone" || name === "userAge" ? toDigits(value, MAX_LENGTH[name]) : value;
+    setForm(prev => ({ ...prev, [name]: next }));
   };
+
+  const handlePasswordPaste = (e) =>
+    blockLongPasswordPaste(e, (message) => setToast({ message, type: "error" }));
 
   const handleBlur = (e) => {
     const { name, value } = e.target;
@@ -90,6 +95,7 @@ function JoinForm({ onSuccess }){
                 value={form[name]}
                 onChange={handleChange}
                 onBlur={handleBlur}
+                onPaste={inputProps.type === "password" ? handlePasswordPaste : undefined}
                 aria-invalid={!!error}
                 aria-describedby={error ? `${name}-error` : undefined}
               />

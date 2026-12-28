@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { UpdateUser } from "../../../api/user/auth";
 import { useAuth } from "../../../store/context/UserContext";
-import { validateUserNm, validateUserAge, validatePassword, validatePasswordConfirm } from "../../../utils/userValidation";
+import { validateUserNm, validateUserAge, validatePassword, validatePasswordConfirm, MAX_LENGTH, toDigits, blockLongPasswordPaste } from "../../../utils/userValidation";
 import "./ProfileEditModal.css";
 import { toast } from "react-toastify";
 
@@ -24,7 +24,8 @@ function ProfileEditModal({ onClose, onSuccess }) {
 
     const handleChange = (e) => {
         const { name, value } = e.target;
-        setForm((prev) => ({ ...prev, [name]: value }));
+        const next = name === "userAge" ? toDigits(value, MAX_LENGTH.userAge) : value;
+        setForm((prev) => ({ ...prev, [name]: next }));
         setErrors((prev) => ({ ...prev, [name]: "" }));
     };
 
@@ -78,6 +79,7 @@ function ProfileEditModal({ onClose, onSuccess }) {
                         value={form.userNm}
                         onChange={handleChange}
                         placeholder="이름 (2~20자)"
+                        maxLength={MAX_LENGTH.userNm}
                     />
                     {errors.userNm && <span className="profile-edit-error">{errors.userNm}</span>}
                 </div>
@@ -115,6 +117,8 @@ function ProfileEditModal({ onClose, onSuccess }) {
                         value={form.userPwd}
                         onChange={handleChange}
                         placeholder="비밀번호 (8~16자)"
+                        maxLength={MAX_LENGTH.password}
+                        onPaste={(e) => blockLongPasswordPaste(e, toast.error)}
                     />
                     {errors.userPwd && <span className="profile-edit-error">{errors.userPwd}</span>}
                 </div>
@@ -127,6 +131,8 @@ function ProfileEditModal({ onClose, onSuccess }) {
                         value={form.userPwdConfirm}
                         onChange={handleChange}
                         placeholder="비밀번호 재입력"
+                        maxLength={MAX_LENGTH.password}
+                        onPaste={(e) => blockLongPasswordPaste(e, toast.error)}
                     />
                     {errors.userPwdConfirm && <span className="profile-edit-error">{errors.userPwdConfirm}</span>}
                 </div>
