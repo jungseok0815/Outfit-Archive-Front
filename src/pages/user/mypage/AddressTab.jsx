@@ -200,10 +200,10 @@ function AddressTab() {
       ) : (
         <ul className="mypage-address-list">
           {addresses.map(addr => (
-            <li key={addr.id} className="mypage-address-card">
+            <li key={addr.id} className={`mypage-address-card${addr.isDefault ? ' is-default' : ''}`}>
               <div className="mypage-address-top">
+                {addr.isDefault && <span className="mypage-address-badge">✓ 기본 배송지</span>}
                 <strong>{addr.recipientName}</strong>
-                {addr.isDefault && <span className="mypage-address-badge">기본 배송지</span>}
               </div>
               <p className="mypage-address-phone">{formatPhone(addr.recipientPhone)}</p>
               <p className="mypage-address-text">[{addr.zipCode}] {addr.baseAddress} {addr.detailAddress}</p>

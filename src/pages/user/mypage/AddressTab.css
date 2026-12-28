@@ -36,6 +36,13 @@
   border-radius: 12px;
 }
 
+/* 기본 배송지는 진한 테두리와 배경으로 구분 */
+.mypage-address-card.is-default {
+  background: #fafafa;
+  border-color: #222222;
+  box-shadow: inset 0 0 0 1px #222222;
+}
+
 .mypage-address-top {
   display: flex;
   align-items: center;
@@ -46,8 +53,8 @@
 }
 
 .mypage-address-badge {
-  padding: 2px 8px;
-  font-size: 11px;
+  padding: 4px 10px;
+  font-size: 12px;
   font-weight: 600;
   color: #ffffff;
   background: #222222;
