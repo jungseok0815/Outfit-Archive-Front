@@ -130,10 +130,8 @@
     margin: 0 16px;
   }
 
-  /* 헤더: 유틸 메뉴는 마이페이지/알림/로그인만, 메인 줄은 작게 */
+  /* 헤더: 유틸 메뉴와 메인 줄을 작게 */
   .app .navbar-util { gap: 14px; padding-top: 6px; }
-  .app .navbar-util li:first-child { display: none; } /* 고객센터 */
-  .app .navbar-util-notif { margin-right: 8px; } /* 알림 숫자 배지가 옆 메뉴와 겹치지 않게 */
   .app .navbar-util li a,
   .app .navbar-util li > span { font-size: 11px; }
   .app .navbar-main { height: 52px; }
@@ -142,7 +140,6 @@
   .app .nav-links { gap: 14px; }
   .app .nav-links a { font-size: 14px; }
   .app .navbar-icon-btn svg { width: 22px; height: 22px; }
-  .app .notif-dropdown { width: 280px; right: -40px; }
 
   /* 하위 탭 */
   .app .sub-tabs { gap: 18px; }
