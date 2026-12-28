@@ -1,0 +1,184 @@
+/* 상품 ZIP 일괄 등록 안내 모달 */
+.bug-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: bug-step;
+}
+
+.bug-step {
+  position: relative;
+  padding: 0 0 28px 40px;
+  counter-increment: bug-step;
+}
+.bug-step:last-child { padding-bottom: 0; }
+
+.bug-step::before {
+  content: counter(bug-step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #1a1a2e;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 26px;
+  text-align: center;
+}
+
+.bug-step-title {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 26px;
+  color: #111827;
+}
+
+.bug-step-desc {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #4b5563;
+}
+.bug-step:last-child .bug-step-desc { margin-bottom: 0; }
+
+.bug-step-desc code {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #f3f4f6;
+  color: #111827;
+  font-size: 12px;
+}
+
+/* 엑셀 예시 표 */
+.bug-scroll { overflow-x: auto; }
+
+.bug-sheet {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.bug-sheet th,
+.bug-sheet td {
+  padding: 7px 10px;
+  border: 1px solid #e5e7eb;
+  text-align: left;
+  color: #374151;
+}
+.bug-sheet th {
+  background: #f3f4f6;
+  color: #6b7280;
+  font-weight: 500;
+  text-align: center;
+}
+.bug-sheet-head td {
+  background: #e8f5ec;
+  color: #1a6b3a;
+  font-weight: 700;
+}
+
+/* 열별 입력 방법 */
+.bug-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 20px;
+  margin: 16px 0;
+}
+.bug-field dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+}
+.bug-field dd {
+  margin: 3px 0 0 26px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #6b7280;
+}
+.bug-col {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: #e8f5ec;
+  color: #1a6b3a;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* 카테고리 코드 */
+.bug-label {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+}
+.bug-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.bug-categories li {
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: #f3f4f6;
+  font-size: 12px;
+  color: #6b7280;
+}
+.bug-categories strong {
+  margin-right: 5px;
+  color: #111827;
+}
+
+/* ZIP 내부 구조 */
+.bug-files {
+  padding: 12px 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #f9fafb;
+}
+.bug-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0 5px 22px;
+  font-size: 13px;
+  color: #374151;
+}
+.bug-file svg { flex-shrink: 0; }
+.bug-file--root {
+  padding-left: 0;
+  font-weight: 700;
+  color: #111827;
+}
+.bug-file span {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.bug-tip {
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border-radius: 6px;
+  background: #fffbeb;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #92400e;
+}
+
+@media (max-width: 600px) {
+  .bug-step { padding-left: 0; }
+  .bug-step-title { padding-left: 36px; }
+  .bug-fields { grid-template-columns: 1fr; }
+}
