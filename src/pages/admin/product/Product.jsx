@@ -10,11 +10,11 @@ import useUpdateEffect from '../../../hooks/useDidMountEffect';
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
 import Pagination from '../../../components/common/Pagination/Pagination';
 import { ADMIN_ROLE } from '../../../constants/adminRole';
-import { FileSpreadsheet, Trash2 } from 'lucide-react';
+import { FileSpreadsheet, Plus, Trash2 } from 'lucide-react';
 
 const PAGE_SIZE = 24;
 
-const ProductManagement = ({ registerTrigger, user }) => {
+const ProductManagement = ({ user }) => {
   const isPartner = user?.adminRole === ADMIN_ROLE.PARTNER;
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -55,12 +55,6 @@ const ProductManagement = ({ registerTrigger, user }) => {
       }
     })
   },[searchTerm])
-
-  // 헤더 등록 버튼 클릭 시 모달 열기
-  useEffect(() => {
-    if (registerTrigger > 0) handleOpenModal(false);
-  }, [registerTrigger])
- 
 
   //product list를 호출하는 api
   const fetchProducts =  async () => {
@@ -154,10 +148,14 @@ const ProductManagement = ({ registerTrigger, user }) => {
           <div className="pm-upload-progress-bar" />
         </div>
       )}
-      {/* 툴바: 검색 + ZIP 일괄 등록 (상품 등록은 헤더 버튼) */}
+      {/* 툴바: 검색 + 상품 등록 + ZIP 일괄 등록 */}
       <div className="admin-toolbar">
         <AdminSearch value={searchTerm} onChange={handleChangeSearchTerm} placeholder="상품명 검색" />
         <div className="admin-toolbar-actions">
+        <button className="admin-btn admin-btn--primary" onClick={() => handleOpenModal(null)}>
+          <Plus size={16} strokeWidth={2.5}/>
+          상품 등록
+        </button>
         <button className="admin-btn admin-btn--secondary" onClick={() => excelInputRef.current?.click()} disabled={uploading}>
           <FileSpreadsheet size={15}/>
           {uploading ? '등록 중...' : 'ZIP 일괄 등록'}
