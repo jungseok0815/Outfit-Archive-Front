@@ -25,6 +25,23 @@ export const UpdateBrand = (updateForm) => {
     });
 }
 
+// 내 브랜드 조회 (PARTNER 전용, 브랜드는 서버가 로그인 정보로 정함)
+// 요청: 없음
+// 응답: { id, brandNm, brandNum, brandLocation, brandDc, imgPath, imgNm, imgOriginNm, bannerImgPath }
+export const GetMyBrand = () => {
+    return api.get('/api/admin/brand/me');
+}
+
+// 내 브랜드 수정 (PARTNER 전용, 브랜드명은 바꿀 수 없음)
+// 요청(multipart): { brandNum, brandLocation, brandDc, brandImg(파일), brandBannerImg(파일) }
+//   보내지 않은 항목은 기존 값 유지, 빈 문자열을 보내면 지워짐
+// 응답: 없음
+export const UpdateMyBrand = (updateForm) => {
+    return api.put('/api/admin/brand/me', updateForm, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+    });
+}
+
 // 브랜드 삭제
 // 요청: ?id
 // 응답: 없음

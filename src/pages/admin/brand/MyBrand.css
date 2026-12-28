@@ -1,0 +1,162 @@
+.mybrand {
+    max-width: 880px;
+    padding: 24px;
+    text-align: left;
+    background: #ffffff;
+    border: 1px solid #ebebeb;
+    border-radius: 12px;
+}
+
+.mybrand-fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.mybrand-columns {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 28px;
+}
+
+.mybrand-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+.mybrand-field,
+.mybrand-image-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.mybrand-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #555555;
+}
+
+.mybrand-hint {
+    font-size: 12px;
+    color: #6b7280;
+    overflow-wrap: anywhere;
+}
+
+.mybrand-input {
+    width: 100%;
+    padding: 9px 12px;
+    font-family: inherit;
+    font-size: 13px;
+    color: #222222;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.15s;
+}
+
+.mybrand-input:focus {
+    border-color: #222222;
+}
+
+.mybrand-input:read-only {
+    color: #6b7280;
+    background: #f3f4f6;
+}
+
+textarea.mybrand-input {
+    line-height: 1.6;
+    resize: vertical;
+}
+
+/* 이미지 선택 */
+.mybrand-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+    font-family: inherit;
+    background: #f9fafb;
+    border: 1px dashed #d1d5db;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+}
+
+.mybrand-image:hover:not(:disabled),
+.mybrand-image:focus-visible {
+    border-color: #1a1a2e;
+}
+
+.mybrand-image--banner {
+    height: 180px;
+}
+
+.mybrand-image--logo {
+    aspect-ratio: 1;
+}
+
+.mybrand-image img {
+    width: 100%;
+    height: 100%;
+}
+
+.mybrand-image--banner img {
+    object-fit: cover;
+}
+
+.mybrand-image--logo img {
+    object-fit: contain;
+}
+
+.mybrand-image-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.mybrand-undo {
+    margin-left: 8px;
+    padding: 0;
+    font-family: inherit;
+    font-size: 12px;
+    color: #374151;
+    text-decoration: underline;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.mybrand-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 16px;
+    border-top: 1px solid #f0f0f0;
+}
+
+.mybrand-error {
+    margin: 0 0 14px;
+}
+
+@media (max-width: 768px) {
+    .mybrand-columns {
+        grid-template-columns: 1fr;
+    }
+
+    .mybrand-image--logo {
+        max-width: 200px;
+    }
+}

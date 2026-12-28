@@ -92,7 +92,7 @@ const BulkUploadGuide = ({ isOpen, onClose }) => {
             ))}
           </ul>
         )}
-        <p className="bug-tip">목록에 없는 카테고리 코드를 적은 상품은 등록되지 않고 건너뜁니다.</p>
+        <p className="bug-tip">한 행이라도 잘못되면 전체가 등록되지 않고, 고쳐야 할 행 번호와 이유를 알려드립니다.</p>
       </li>
 
       <li className="bug-step">

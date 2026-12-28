@@ -1,6 +1,7 @@
-import { Tag, Hexagon, ShoppingBag, BarChart2, MessageSquareText, CreditCard, Ticket, LayoutGrid, Users } from 'lucide-react';
+import { Tag, Hexagon, ShoppingBag, BarChart2, MessageSquareText, CreditCard, Ticket, LayoutGrid, Users, Store } from 'lucide-react';
 import { ADMIN_ROLE } from '../../constants/adminRole';
 import Brand from './brand/Brand';
+import MyBrand from './brand/MyBrand';
 import Product from './product/Product';
 import Order from './order/Order';
 import Sales from './sale/Sales';
@@ -29,6 +30,7 @@ export const ADMIN_MENUS = [
   { id: 'banner',   label: '배너 관리',     roles: [SUPER_ADMIN, ADMIN],          icon: CreditCard,        component: Banner,   registerLabel: '배너 등록' },
   { id: 'coupon',   label: '쿠폰 관리',     roles: [SUPER_ADMIN, ADMIN],          icon: Ticket,            component: Coupon,   registerLabel: '쿠폰 등록' },
   { id: 'category', label: '카테고리 관리', roles: [SUPER_ADMIN, PARTNER],        icon: LayoutGrid,        component: Category },
+  { id: 'myBrand',  label: '내 브랜드 정보', roles: [PARTNER],                    icon: Store,             component: MyBrand },
   { id: 'admin',    label: '관리자 관리',   roles: [SUPER_ADMIN],                 icon: Users,             component: Admin },
 ];
 
