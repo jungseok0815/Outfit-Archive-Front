@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import AdminSearch from "../../../components/admin/AdminSearch/AdminSearch";
 import ProductItemCard from "../../../components/admin/product/ProductItemCard";
+import BulkUploadGuide from "../../../components/admin/product/BulkUploadGuide";
 import ProducttModal from "../../../components/common/Modal/ProductModal"
 import "../../../styles/admin/productManagement/ProductManagement.css"
 import { toast } from "react-toastify";
@@ -27,15 +28,6 @@ const ProductManagement = ({ registerTrigger, user }) => {
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const excelInputRef = useRef(null);
-  const guideRef = useRef(null);
-
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (guideRef.current && !guideRef.current.contains(e.target)) setGuideOpen(false);
-    };
-    if (guideOpen) document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [guideOpen]);
 
   const filterByBrand = (list) => {
     if (!Array.isArray(list)) return [];
@@ -171,51 +163,7 @@ const ProductManagement = ({ registerTrigger, user }) => {
           {uploading ? '등록 중...' : 'ZIP 일괄 등록'}
         </button>
         <input ref={excelInputRef} type="file" accept=".zip" hidden onChange={handleExcelUpload}/>
-        <div className="pm-guide-wrap" ref={guideRef}>
-          <button className="pm-btn-guide" onClick={() => setGuideOpen(prev => !prev)}>?</button>
-          {guideOpen && (
-        <div className="pm-guide">
-          <h4 className="pm-guide-title">ZIP 파일 구성 방법</h4>
-          <p className="pm-guide-desc">ZIP 파일 안에 products.xlsx와 이미지 파일을 함께 넣어주세요.</p>
-          <div className="pm-guide-structure">
-            <code>products.zip</code>
-            <code>├── products.xlsx</code>
-            <code>├── image1.jpg</code>
-            <code>└── image2.jpg</code>
-          </div>
-          <p className="pm-guide-desc" style={{marginTop:'10px'}}>엑셀 열 순서 (1행: 헤더, 2행부터 데이터)</p>
-          <table className="pm-guide-table">
-            <thead>
-              <tr>
-                <th>열</th><th>항목</th><th>형식</th><th>예시</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td>A</td><td>상품명</td><td>텍스트</td><td>슬림 데님 팬츠</td></tr>
-              <tr><td>B</td><td>상품코드</td><td>텍스트</td><td>P2024-001</td></tr>
-              <tr><td>C</td><td>가격</td><td>숫자(원)</td><td>59000</td></tr>
-              <tr><td>D</td><td>사이즈/수량</td><td>사이즈:수량 (쉼표 구분)</td><td>S:10,M:20,L:15</td></tr>
-              <tr><td>E</td><td>카테고리</td><td>코드</td><td>BOTTOM</td></tr>
-              <tr><td>F</td><td>이미지파일명</td><td>텍스트</td><td>image1.jpg</td></tr>
-            </tbody>
-          </table>
-          <p className="pm-guide-desc" style={{marginTop:'8px', color:'#f59e0b'}}>※ 사이즈/수량은 <strong>사이즈:수량</strong> 형식으로 쉼표로 구분하여 입력하세요. (예: S:10,M:20,L:15,XL:5)</p>
-          <div className="pm-guide-categories">
-            <span className="pm-guide-label">카테고리 코드</span>
-            {[
-              { code: 'TOP', label: '상의' },
-              { code: 'BOTTOM', label: '하의' },
-              { code: 'OUTER', label: '아우터' },
-              { code: 'DRESS', label: '원피스/세트' },
-              { code: 'SHOES', label: '신발' },
-              { code: 'BAG', label: '가방' },
-            ].map(({ code, label }) => (
-              <span key={code} className="pm-guide-badge">{code} ({label})</span>
-            ))}
-          </div>
-        </div>
-          )}
-        </div>
+        <button type="button" className="pm-btn-guide" onClick={() => setGuideOpen(true)} aria-label="ZIP 파일 구성 방법 보기" title="ZIP 파일 구성 방법">?</button>
         </div>
       </div>
 
@@ -270,6 +218,7 @@ const ProductManagement = ({ registerTrigger, user }) => {
         />
       )}
 
+      <BulkUploadGuide isOpen={guideOpen} onClose={() => setGuideOpen(false)} />
       <ConfirmModal
         isOpen={bulkDeleteOpen}
         message={`선택한 ${selectedIds.size}개 상품을 삭제하시겠습니까?`}

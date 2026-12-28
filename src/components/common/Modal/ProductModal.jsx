@@ -24,6 +24,7 @@ const ProductModal = ({ isOpen, onClose, updateProduct, product, user }) => {
     categoryId: "",
   });
   const [categories, setCategories] = useState([]);
+  const [categoriesLoaded, setCategoriesLoaded] = useState(false);
 
   // 기존 이미지 (수정 모드)
   const [existingImages, setExistingImages] = useState([]); // [{id, imgPath}]
@@ -73,11 +74,15 @@ const ProductModal = ({ isOpen, onClose, updateProduct, product, user }) => {
     }
   }, [product, user]);
 
-  // 모달을 열 때마다 최신 카테고리 목록 조회
+  // 모달을 열 때마다 최신 카테고리 목록 조회 (서버가 로그인한 협력 업체의 브랜드 것만 반환)
   useEffect(() => {
     if (!isOpen) return;
+    setCategoriesLoaded(false);
     ListCategory()
-      .then(res => setCategories(res.data || []))
+      .then(res => {
+        setCategories(res.data || []);
+        setCategoriesLoaded(true);
+      })
       .catch(() => toast.error('카테고리를 불러오지 못했습니다.'));
   }, [isOpen]);
 
@@ -340,6 +345,11 @@ const ProductModal = ({ isOpen, onClose, updateProduct, product, user }) => {
                         <option key={c.id} value={c.id}>{c.korName || c.name}</option>
                       ))}
                     </select>
+                    {categoriesLoaded && categoryOptions.length === 0 && (
+                      <p className="mt-1 text-xs text-red-500">
+                        사용할 수 있는 카테고리가 없습니다. 카테고리 관리에서 먼저 등록해주세요.
+                      </p>
+                    )}
                   </div>
 
                   <div>

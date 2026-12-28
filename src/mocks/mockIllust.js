@@ -65,13 +65,22 @@ const ITEM_SHAPES = {
     <rect x="166" y="250" width="68" height="40" rx="4" fill="none" stroke="${shade(c, -30)}" stroke-width="3"/>`,
 };
 
+// 상품 컷별 변형 (상세 화면에서 여러 장을 구분하기 위한 용도)
+const PRODUCT_VIEWS = {
+  front: '',
+  tilted: 'rotate(-14 200 200)',
+  upper: 'translate(-160 -100) scale(1.8)',
+  lower: 'translate(-160 -270) scale(1.8)',
+};
+
 // type: shirt | tee | slacks | denim | coat | blouson | dress | shoes | bag
-export const productIllust = (type, bg, color) => {
+// view: front(기본) | tilted | upper(상단 확대) | lower(하단 확대)
+export const productIllust = (type, bg, color, view = 'front') => {
   const shape = (ITEM_SHAPES[type] || ITEM_SHAPES.tee)(color);
   return toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
     <rect width="400" height="400" fill="${bg}"/>
     <ellipse cx="200" cy="352" rx="130" ry="12" fill="#000" opacity="0.06"/>
-    ${shape}
+    <g transform="${PRODUCT_VIEWS[view] || ''}">${shape}</g>
   </svg>`);
 };
 

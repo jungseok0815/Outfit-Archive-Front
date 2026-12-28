@@ -81,6 +81,9 @@ const PRODUCT_TEMPLATES = [
   { type: 'bag', nm: '캔버스 토트백', en: 'Canvas Tote Bag', cat: 6, price: 49000 },
 ];
 
+// 상품 이미지 컷 (첫 번째가 대표 이미지, 상품마다 2~4장)
+const PRODUCT_IMG_VIEWS = ['front', 'tilted', 'upper', 'lower'];
+
 let productImgId = 1;
 let sizeId = 1;
 export const products = [];
@@ -90,6 +93,7 @@ brands.forEach((brand, bi) => {
     const category = categories.find((c) => c.id === t.cat);
     const id = products.length + 1;
     const sizes = category.defaultSizes.split(',').map((sizeNm) => ({ id: sizeId++, sizeNm, quantity: randInt(0, 30) }));
+    const itemColor = t.type === 'denim' ? '#4f6f9f' : pick(ITEM_COLORS, id + bi);
     products.push({
       id,
       productNm: `${brand.brandNm.split(' ')[0]} ${t.nm}`,
@@ -100,7 +104,9 @@ brands.forEach((brand, bi) => {
       brandId: brand.id,
       brandNm: brand.brandNm,
       category,
-      images: [{ id: productImgId++, imgPath: productIllust(t.type, pick(PALETTE, id), t.type === 'denim' ? '#4f6f9f' : pick(ITEM_COLORS, id + bi)), imgNm: `p${id}.png`, imgOriginNm: `p${id}.png` }],
+      images: PRODUCT_IMG_VIEWS.slice(0, 2 + (id % 3)).map((view, v) => ({
+        id: productImgId++, imgPath: productIllust(t.type, pick(PALETTE, id + v), itemColor, view), imgNm: `p${id}-${v + 1}.png`, imgOriginNm: `p${id}-${v + 1}.png`,
+      })),
       sizes,
       reviewCount: 0,
       orderCount: 0,

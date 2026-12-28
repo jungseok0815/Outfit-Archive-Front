@@ -4,12 +4,19 @@ import { toast } from 'react-toastify';
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
 import { ListCategory, InsertCategory, UpdateCategory, DeleteCategory } from '../../../api/admin/category';
 import { ListKeyword, InsertKeyword, DeleteKeyword } from '../../../api/admin/keyword';
+import { can, PERMISSION } from '../../../constants/adminPermission';
 import './Category.css';
 import StatusBadge from '../../../components/common/StatusBadge/StatusBadge';
 
 const EMPTY_FORM = { name: '', korName: '', engName: '', defaultSizes: '' };
 
-const CategoryManagement = () => {
+// 카테고리는 브랜드마다 따로 관리한다
+// - 협력 업체: 자기 브랜드 카테고리 등록 / 수정 / 비활성화
+// - 관리자: 전체 브랜드 카테고리 조회만 가능 (브랜드 필터 제공)
+const CategoryManagement = ({ user }) => {
+    const canWrite = can(user, PERMISSION.CATEGORY_WRITE);
+    const columnCount = 7; // 협력 업체는 관리 열, 관리자는 브랜드 열이 추가되어 열 개수가 같음
+    const [brandFilter, setBrandFilter] = useState(''); // 관리자용 브랜드 필터 ('' = 전체)
     const [categories, setCategories] = useState([]);
     const [keywords, setKeywords] = useState([]);
     const [keywordAvailable, setKeywordAvailable] = useState(false); // 키워드 API를 쓸 수 있을 때만 키워드 영역 표시
@@ -58,6 +65,22 @@ const CategoryManagement = () => {
         return map;
     }, [keywords]);
 
+    // 목록에 있는 브랜드로 필터 옵션 구성
+    const brandOptions = useMemo(() => {
+        const map = new Map();
+        categories.forEach(c => map.set(c.brandId, c.brandNm));
+        return [...map].map(([id, name]) => ({ id, name }))
+            .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    }, [categories]);
+
+    // 관리자 화면은 같은 브랜드끼리 모아서 표시
+    const visibleCategories = useMemo(() => {
+        if (canWrite) return categories;
+        return categories
+            .filter(c => !brandFilter || String(c.brandId) === brandFilter)
+            .sort((a, b) => (a.brandNm || '').localeCompare(b.brandNm || ''));
+    }, [categories, canWrite, brandFilter]);
+
     /* ===== 카테고리 CRUD ===== */
     const handleInsert = async (e) => {
         e.preventDefault();
@@ -77,7 +100,7 @@ const CategoryManagement = () => {
             setForm(EMPTY_FORM);
             loadAll();
         } catch (e) {
-            toast.error(e.response?.data?.message || '등록 중 오류가 발생했습니다.');
+            toast.error(e.response?.data?.msg || '등록 중 오류가 발생했습니다.');
         } finally {
             setSubmitting(false);
         }
@@ -106,8 +129,8 @@ const CategoryManagement = () => {
             toast.success('카테고리가 수정되었습니다.');
             cancelEdit();
             loadAll();
-        } catch {
-            toast.error('수정 중 오류가 발생했습니다.');
+        } catch (err) {
+            toast.error(err.response?.data?.msg || '수정 중 오류가 발생했습니다.');
         }
     };
 
@@ -118,8 +141,8 @@ const CategoryManagement = () => {
             toast.success(`"${deleteTarget.korName}" 카테고리가 비활성화되었습니다.`);
             setDeleteTarget(null);
             loadAll();
-        } catch {
-            toast.error('삭제 중 오류가 발생했습니다.');
+        } catch (err) {
+            toast.error(err.response?.data?.msg || '삭제 중 오류가 발생했습니다.');
         }
     };
 
@@ -156,7 +179,7 @@ const CategoryManagement = () => {
         setExpandedId(prev => prev === catId ? null : catId);
     };
 
-    const activeCount = categories.filter(c => c.active).length;
+    const activeCount = visibleCategories.filter(c => c.active).length;
 
     return (
         <div className="catmgmt">
@@ -173,9 +196,13 @@ const CategoryManagement = () => {
                 onCancel={() => setKwDeleteTarget(null)}
             />
 
-            {/* 카테고리 등록 폼 */}
+            {/* 카테고리 등록 폼 (협력 업체만) */}
+            {canWrite && (
             <div className="catmgmt-add-card">
-                <h3 className="catmgmt-add-title">카테고리 등록</h3>
+                <h3 className="catmgmt-add-title">{user?.brandNm ? `${user.brandNm} 카테고리 등록` : '카테고리 등록'}</h3>
+                <p className="catmgmt-add-desc">
+                    우리 브랜드 상품에만 쓰이는 카테고리입니다. 비활성화한 카테고리는 같은 식별자로 다시 등록하면 활성화됩니다.
+                </p>
                 <form className="catmgmt-add-form" onSubmit={handleInsert}>
                     <div className="catmgmt-field-group">
                         <div className="catmgmt-field">
@@ -227,11 +254,25 @@ const CategoryManagement = () => {
                     </button>
                 </form>
             </div>
+            )}
 
             {/* 목록 헤더 */}
             <div className="catmgmt-list-header">
                 <span className="catmgmt-list-title">카테고리 목록</span>
-                <span className="catmgmt-list-count">활성 <strong>{activeCount}</strong> / 전체 <strong>{categories.length}</strong></span>
+                <div className="catmgmt-list-tools">
+                    {!canWrite && (
+                        <select
+                            className="catmgmt-input"
+                            aria-label="브랜드 선택"
+                            value={brandFilter}
+                            onChange={e => setBrandFilter(e.target.value)}
+                        >
+                            <option value="">전체 브랜드</option>
+                            {brandOptions.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+                        </select>
+                    )}
+                    <span className="catmgmt-list-count">활성 <strong>{activeCount}</strong> / 전체 <strong>{visibleCategories.length}</strong></span>
+                </div>
             </div>
 
             {/* 아코디언 테이블 */}
@@ -240,21 +281,22 @@ const CategoryManagement = () => {
                     <thead>
                         <tr>
                             <th style={{ width: 32 }}></th>
+                            {!canWrite && <th>브랜드</th>}
                             <th>식별자</th>
                             <th>한글명</th>
                             <th>영문명</th>
                             <th>기본 사이즈</th>
                             <th>상태</th>
-                            <th>관리</th>
+                            {canWrite && <th>관리</th>}
                         </tr>
                     </thead>
                     <tbody>
                         {loading ? (
-                            <tr><td colSpan={7} className="catmgmt-empty">불러오는 중...</td></tr>
-                        ) : categories.length === 0 ? (
-                            <tr><td colSpan={7} className="catmgmt-empty">등록된 카테고리가 없습니다.</td></tr>
+                            <tr><td colSpan={columnCount} className="catmgmt-empty">불러오는 중...</td></tr>
+                        ) : visibleCategories.length === 0 ? (
+                            <tr><td colSpan={columnCount} className="catmgmt-empty">{canWrite ? '등록된 카테고리가 없습니다. 상품을 등록하려면 카테고리를 먼저 등록해주세요.' : '등록된 카테고리가 없습니다.'}</td></tr>
                         ) : (
-                            categories.map(cat => {
+                            visibleCategories.map(cat => {
                                 const isExpanded = keywordAvailable && expandedId === cat.id;
                                 const catKeywords = keywordsByCategory[cat.id] || [];
                                 const inputVal = kwInputs[cat.id] || '';
@@ -274,6 +316,7 @@ const CategoryManagement = () => {
                                                     : <ChevronRight size={14} className="catmgmt-chevron" />
                                                 )}
                                             </td>
+                                            {!canWrite && <td>{cat.brandNm}</td>}
                                             <td>
                                                 <span className="catmgmt-name-badge">{cat.name}</span>
                                             </td>
@@ -325,7 +368,7 @@ const CategoryManagement = () => {
                                                     {cat.active ? '활성' : '비활성'}
                                                 </StatusBadge>
                                             </td>
-                                            <td>
+                                            {canWrite && <td>
                                                 {editId === cat.id ? (
                                                     <div className="admin-icon-actions">
                                                         <button className="admin-icon-btn admin-icon-btn--success" onClick={(e) => handleUpdate(e, cat.id)} title="저장">
@@ -347,13 +390,13 @@ const CategoryManagement = () => {
                                                         )}
                                                     </div>
                                                 )}
-                                            </td>
+                                            </td>}
                                         </tr>
 
                                         {/* 키워드 확장 행 */}
                                         {isExpanded && (
                                             <tr key={`kw-${cat.id}`} className="catmgmt-kw-expand-row">
-                                                <td colSpan={7}>
+                                                <td colSpan={columnCount}>
                                                     <div className="catmgmt-kw-expand-inner">
                                                         <div className="catmgmt-kw-expand-label">
                                                             <Tag size={12} />

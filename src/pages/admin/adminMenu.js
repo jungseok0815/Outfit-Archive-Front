@@ -28,7 +28,7 @@ export const ADMIN_MENUS = [
   { id: 'review',   label: '리뷰 관리',     roles: [SUPER_ADMIN, ADMIN, PARTNER], icon: MessageSquareText, component: Review },
   { id: 'banner',   label: '배너 관리',     roles: [SUPER_ADMIN, ADMIN],          icon: CreditCard,        component: Banner,   registerLabel: '배너 등록' },
   { id: 'coupon',   label: '쿠폰 관리',     roles: [SUPER_ADMIN, ADMIN],          icon: Ticket,            component: Coupon,   registerLabel: '쿠폰 등록' },
-  { id: 'category', label: '카테고리 관리', roles: [SUPER_ADMIN],                 icon: LayoutGrid,        component: Category },
+  { id: 'category', label: '카테고리 관리', roles: [SUPER_ADMIN, PARTNER],        icon: LayoutGrid,        component: Category },
   { id: 'admin',    label: '관리자 관리',   roles: [SUPER_ADMIN],                 icon: Users,             component: Admin },
 ];
 
