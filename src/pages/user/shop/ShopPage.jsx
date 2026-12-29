@@ -35,7 +35,7 @@ const categories = ["전체", "상의", "하의", "아우터", "원피스", "신
 const AI_TAB = 'AI';
 const SHOP_TABS = [...categories.map(c => ({ value: c, label: c })), { value: AI_TAB, label: 'AI 추천' }];
 
-// 정렬 (TODO(백엔드): sortBy 값 latest / priceAsc / priceDesc 지원 확인 필요)
+// 정렬 (value는 백엔드 sortBy 값)
 const SORT_OPTIONS = [
   { value: 'popular', label: '인기순' },
   { value: 'latest', label: '신상품순' },

@@ -8,10 +8,9 @@ import api from '../api';
 
 // 상품 목록 조회 (비로그인 가능)
 // 요청: ?keyword, category, page, size, brandId, sortBy
-//   sortBy: 기본값 popular
+//   category: 카테고리 이름 (TOP, BOTTOM ...)
+//   sortBy: popular(기본값) | latest | priceAsc | priceDesc
 // 응답: Page<Product>
-// ※ 백엔드는 카테고리 필터를 categoryId(숫자)로 받고 minPrice, maxPrice도 지원합니다.
-//   여기서는 category로 보내고 있어 카테고리 필터가 백엔드에 적용되지 않습니다.
 export const ListProduct = (keyword = '', category = null, page = 0, size = 12, brandId = null, sortBy = 'popular') => {
     const params = { keyword, page, size, sortBy };
     if (category) params.category = category;
