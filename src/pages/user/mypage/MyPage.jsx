@@ -457,6 +457,7 @@ function MyPage() {
           ) : (
             orders.map((order) => {
               const statusMap = {
+                PAYING: { label: "결제 확인 중", cls: "" },
                 PAYMENT_COMPLETE: { label: "결제완료", cls: "status-paid" },
                 SHIPPING: { label: "배송중", cls: "status-shipping" },
                 DELIVERED: { label: "배송완료", cls: "status-delivered" },

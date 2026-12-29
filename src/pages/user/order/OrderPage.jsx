@@ -7,7 +7,7 @@ import AuthModal from "../auth/AuthPage";
 import ConfirmModal from "../../../components/common/Modal/ConfirmModal";
 import AddressFormModal from "../../../components/user/address/AddressFormModal";
 import { GetProduct } from "../../../api/user/product";
-import { InsertOrder } from "../../../api/user/order";
+import { InsertOrder, GetOrderResult } from "../../../api/user/order";
 import { GetPoint } from "../../../api/user/point";
 import { GetMyCoupons } from "../../../api/user/coupon";
 import { ListAddress, DeleteAddress, SetDefaultAddress } from "../../../api/user/address";
@@ -36,6 +36,21 @@ const getCouponDiscount = (coupon, price) => {
   if (coupon.discountType === "FIXED") return Math.min(coupon.discountValue, price);
   const discount = Math.floor(price * coupon.discountValue / 100);
   return coupon.maxDiscountPrice ? Math.min(discount, coupon.maxDiscountPrice) : discount;
+};
+
+// 접수한 주문이 생성될 때까지 기다린다 (재고·쿠폰·포인트 검증은 서버의 주문 큐에서 처리)
+// 품절 등으로 주문이 생성되지 않으면 이유를 담아 에러를 던진다
+const RESULT_INTERVAL = 500;
+const RESULT_TIMEOUT = 10000;
+const waitForOrder = async (tossOrderId) => {
+  const deadline = Date.now() + RESULT_TIMEOUT;
+  while (Date.now() < deadline) {
+    const { data } = await GetOrderResult(tossOrderId);
+    if (data.status === "SUCCESS") return;
+    if (data.status === "FAILED") throw new Error(data.message || "주문을 처리하지 못했습니다.");
+    await new Promise(resolve => setTimeout(resolve, RESULT_INTERVAL));
+  }
+  throw new Error("주문이 많아 처리가 지연되고 있습니다. 결제는 되지 않았으니 잠시 후 다시 시도해주세요.");
 };
 
 const formatCouponLabel = (c) => {
@@ -185,6 +200,7 @@ function OrderPage() {
         // 수량을 줄여 최소 주문금액에 못 미치면 쿠폰은 적용하지 않음
         userCouponId: couponDiscount > 0 ? selectedCoupon.userCouponId : null,
       });
+      await waitForOrder(res.data.tossOrderId);
       const tossPayments = await loadTossPayments(TOSS_CLIENT_KEY);
       // 카드 정보를 저장하지 않는 일반 결제라 고객 식별이 필요 없음 (회원 번호는 토스 규칙에 맞지 않음)
       const payment = tossPayments.payment({ customerKey: ANONYMOUS });

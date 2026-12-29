@@ -1,16 +1,11 @@
 import api from '../api';
 
-// Toss 결제 승인
+// Toss 결제 승인. 같은 요청을 다시 보내도 한 번만 결제된다
 // 요청: { paymentKey, orderId(tossOrderId), amount }
-// 응답: 없음
+// 응답: { orderId, tossOrderId, productNm, quantity, actualPayment, status, ... } (ListMyOrder 항목과 같은 형태)
+//   status: PAYMENT_COMPLETE(완료) | PAYING(결과 확인 중 → 잠시 후 같은 요청으로 다시 확인)
 export const ConfirmPayment = (confirmDto) =>
     api.post('/api/usr/payment/confirm', confirmDto);
-
-// PG 없이 직접 결제 완료 처리
-// 요청: ?orderId(tossOrderId)
-// 응답: { orderId, tossOrderId, productNm, ..., status, reviewWritten } (InsertOrder 응답과 같은 형태)
-export const DirectCompleteOrder = (tossOrderId) =>
-    api.post('/api/usr/payment/direct-complete', null, { params: { orderId: tossOrderId } });
 
 // 결제 취소
 // 요청: path orderId + ?cancelReason (없으면 "고객 요청 취소")

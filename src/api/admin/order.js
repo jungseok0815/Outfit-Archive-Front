@@ -5,7 +5,7 @@ import api from '../api';
 // 응답: Page<{ id, userId, userNm, productNm, productImgPath, quantity, totalPrice, usedPoint,
 //              couponDiscount, actualPayment, status, orderDate, shippingAddress,
 //              recipientName, recipientPhone, trackingNumber, sizeNm }>
-//   status: PENDING | PAYMENT_COMPLETE | SHIPPING | DELIVERED | CANCELLED
+//   status: PENDING | PAYING | PAYMENT_FAILED | PAYMENT_COMPLETE | SHIPPING | DELIVERED | CANCELLED
 export const ListOrder = (keyword = '', page = 0, size = 50, brandId = null) => {
     const params = { keyword, page, size };
     if (brandId) params.brandId = brandId;

@@ -8,7 +8,7 @@ import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
 import Pagination from '../../../components/common/Pagination/Pagination';
 import { ADMIN_ROLE } from '../../../constants/adminRole';
 import { can, PERMISSION } from '../../../constants/adminPermission';
-import { ORDER_STATUS, ORDER_STATUS_INFO, ORDER_STATUS_FLOW } from '../../../constants/orderStatus';
+import { ORDER_STATUS, ORDER_STATUS_INFO, ORDER_STATUS_FLOW, getOrderStatusInfo } from '../../../constants/orderStatus';
 import StatusBadge from '../../../components/common/StatusBadge/StatusBadge';
 import AdminSearch from '../../../components/admin/AdminSearch/AdminSearch';
 
@@ -166,7 +166,7 @@ const OrderManagement = ({ user }) => {
             '쿠폰할인': o.couponDiscount || 0,
             '포인트사용': o.usedPoint || 0,
             '실결제금액': o.actualPayment ?? o.totalPrice,
-            '상태': ORDER_STATUS_INFO[o.status]?.label || o.status,
+            '상태': getOrderStatusInfo(o.status).label,
             '운송장번호': o.trackingNumber || '',
         }));
         const ws = XLSX.utils.json_to_sheet(rows);
@@ -237,7 +237,7 @@ const OrderManagement = ({ user }) => {
 
                             <div className="order-date-items">
                                 {group.orders.map((order) => {
-                                    const statusInfo = ORDER_STATUS_INFO[order.status] || { label: order.status, color: '#999' };
+                                    const statusInfo = getOrderStatusInfo(order.status);
                                     return (
                                         <div
                                             className={`order-item ${expandedOrder === order.id ? 'expanded' : ''}`}

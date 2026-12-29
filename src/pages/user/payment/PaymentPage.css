@@ -40,6 +40,11 @@
   color: #c62828;
 }
 
+.payment-icon.pending {
+  background: #fff8e1;
+  color: #92400e;
+}
+
 /* 스피너 */
 .payment-spinner {
   width: 48px;
