@@ -1,0 +1,110 @@
+/* 상품 ZIP 일괄 등록 결과 모달 */
+.bur-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.bur-summary > div {
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #f3f4f6;
+}
+.bur-summary dt {
+  font-size: 12px;
+  font-weight: 500;
+  color: #4b5563;
+}
+.bur-summary dd {
+  margin: 2px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #111827;
+}
+.bur-summary .bur-summary-ok { background: #e8f5ec; }
+.bur-summary .bur-summary-ok dd { color: #1a6b3a; }
+.bur-summary .bur-summary-fail { background: #fef2f2; }
+.bur-summary .bur-summary-fail dd { color: #b91c1c; }
+
+.bur-notice {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #fffbeb;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #92400e;
+}
+
+.bur-error {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #111827;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* 실패 유형별 묶음 */
+.bur-group { margin-top: 24px; }
+.bur-group-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+}
+.bur-group-title span {
+  margin-left: 4px;
+  color: #b91c1c;
+}
+.bur-group-guide {
+  margin: 4px 0 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #6b7280;
+}
+
+.bur-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 13px;
+}
+.bur-table th,
+.bur-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+  vertical-align: top;
+  color: #374151;
+  overflow-wrap: anywhere;
+}
+.bur-table th {
+  background: #f9fafb;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+}
+.bur-table th:first-child { width: 72px; }
+.bur-table th:nth-child(2) { width: 40%; }
+.bur-table .bur-row {
+  font-weight: 700;
+  color: #111827;
+}
+.bur-name { color: #111827; }
+.bur-code {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #6b7280;
+}
+.bur-reasons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.bur-reasons li + li { margin-top: 4px; }
+
+@media (max-width: 600px) {
+  .bur-summary > div { padding: 10px; }
+  .bur-table th:first-child { width: 56px; }
+}
