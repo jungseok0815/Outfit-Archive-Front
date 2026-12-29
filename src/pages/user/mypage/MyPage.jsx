@@ -16,6 +16,7 @@ import { GetFollowCount, CheckFollow, Follow, Unfollow } from '../../../api/user
 import { UpdateProfileImg, GetUserProfile } from '../../../api/user/auth';
 import { GetPoint, GetPointHistory } from '../../../api/user/point';
 import { ListMyOrder } from '../../../api/user/order';
+import { CancelPayment } from '../../../api/user/payment';
 import { ListWishlist, ToggleWishlist } from '../../../api/user/wishlist';
 import { IssueCoupon, GetMyCoupons } from '../../../api/user/coupon';
 import "../../../App.css";
@@ -59,6 +60,7 @@ function MyPage() {
   const [pointHistory, setPointHistory] = useState([]);
   const [orders, setOrders] = useState([]);
   const [reviewOrder, setReviewOrder] = useState(null);
+  const [cancelOrder, setCancelOrder] = useState(null);
   const [wishlist, setWishlist] = useState([]);
   const [coupons, setCoupons] = useState([]);
   const [couponCode, setCouponCode] = useState('');
@@ -104,6 +106,22 @@ function MyPage() {
     ListMyOrder(0, 50)
       .then(res => setOrders(res.data.content || []))
       .catch(() => {});
+  };
+
+  const handleConfirmCancel = () => {
+    const { tossOrderId } = cancelOrder;
+    setCancelOrder(null);
+    CancelPayment(tossOrderId)
+      .then(res => {
+        if (res.data.status === 'CANCELLED') toast.success('주문이 취소되었습니다.');
+        else toast.info('취소를 처리하고 있습니다. 잠시 후 자동으로 완료됩니다.');
+      })
+      .catch(err => toast.error(err.response?.data?.msg || '취소 결과를 확인하지 못했습니다. 구매 내역을 확인해주세요.'))
+      .finally(() => {
+        loadOrders();
+        // 포인트·쿠폰이 바뀌었으므로 해당 탭을 열 때 다시 불러온다
+        setLoadedTabs(prev => new Set([...prev].filter(tab => tab !== 'points' && tab !== 'coupons')));
+      });
   };
 
   const handleTabChange = (tab) => {
@@ -274,6 +292,15 @@ function MyPage() {
         message="정말 삭제하시겠습니까?"
         onConfirm={handleConfirmDelete}
         onCancel={() => setConfirmTarget(null)}
+      />
+      <ConfirmModal
+        isOpen={cancelOrder !== null}
+        title="주문 취소"
+        message="주문을 취소하시겠습니까? 결제 금액이 환불되고, 사용한 쿠폰과 포인트는 돌려드립니다. 이 주문으로 적립된 포인트는 회수됩니다."
+        confirmText="주문 취소"
+        cancelText="닫기"
+        onConfirm={handleConfirmCancel}
+        onCancel={() => setCancelOrder(null)}
       />
       <Navbar onLoginClick={() => setShowAuthModal(true)} />
       {showAuthModal && <AuthModal onClose={() => setShowAuthModal(false)} />}
@@ -461,6 +488,7 @@ function MyPage() {
                 PAYMENT_COMPLETE: { label: "결제완료", cls: "status-paid" },
                 SHIPPING: { label: "배송중", cls: "status-shipping" },
                 DELIVERED: { label: "배송완료", cls: "status-delivered" },
+                CANCELING: { label: "취소 처리 중", cls: "status-cancelled" },
                 CANCELLED: { label: "취소", cls: "status-cancelled" },
               };
               const { label, cls } = statusMap[order.status] || { label: order.status, cls: "" };
@@ -507,7 +535,7 @@ function MyPage() {
                           <span>− {order.usedPoint?.toLocaleString()}P</span>
                         </div>
                       )}
-                      {order.earnedPoint > 0 && (
+                      {order.earnedPoint > 0 && order.status !== 'CANCELLED' && (
                         <div className="mypage-order-payment-row earn">
                           <span>포인트 적립</span>
                           <span>+ {order.earnedPoint?.toLocaleString()}P</span>
@@ -543,6 +571,13 @@ function MyPage() {
                     <div className="mypage-order-shipping">
                       {order.recipientName && <span>{order.recipientName} {order.recipientPhone}</span>}
                       {order.shippingAddress && <span>{order.shippingAddress}</span>}
+                    </div>
+                  )}
+                  {order.status === 'PAYMENT_COMPLETE' && (
+                    <div className="mypage-order-review">
+                      <button className="mypage-review-btn" onClick={() => setCancelOrder(order)}>
+                        주문 취소
+                      </button>
                     </div>
                   )}
                   {order.status === 'DELIVERED' && (

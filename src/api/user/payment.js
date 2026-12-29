@@ -7,9 +7,8 @@ import api from '../api';
 export const ConfirmPayment = (confirmDto) =>
     api.post('/api/usr/payment/confirm', confirmDto);
 
-// 결제 취소
-// 요청: path orderId + ?cancelReason (없으면 "고객 요청 취소")
-// 응답: 없음
-// ※ 백엔드는 cancelReason을 쿼리 파라미터로 받는데, 여기서는 body로 보내고 있어 취소 사유가 전달되지 않습니다.
-export const CancelPayment = (orderId, cancelReason) =>
-    api.post(`/api/usr/payment/cancel/${orderId}`, { cancelReason });
+// 주문 취소 + 환불 (결제완료 주문만, 본인 주문만)
+// 요청: path orderId(tossOrderId)
+// 응답: { status } CANCELLED(취소 완료) | CANCELING(환불 결과 확인 중, 서버가 자동으로 마무리)
+export const CancelPayment = (orderId) =>
+    api.post(`/api/usr/payment/cancel/${orderId}`);

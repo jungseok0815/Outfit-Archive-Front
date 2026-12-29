@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { Package, Truck, CheckCircle, Clock, ChevronDown, MapPin, Phone, User, Download } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import './Order.css';
-import { ListOrder, UpdateOrderStatus, RegisterShipping, DeleteOrder } from '../../../api/admin/order';
+import { ListOrder, UpdateOrderStatus, RegisterShipping, CancelOrder, DeleteOrder } from '../../../api/admin/order';
 import { toast } from "react-toastify";
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
 import Pagination from '../../../components/common/Pagination/Pagination';
@@ -47,6 +47,7 @@ const OrderManagement = ({ user }) => {
     const [currentPage, setCurrentPage] = useState(1);
     const [trackingInputs, setTrackingInputs] = useState({});
     const [confirmTarget, setConfirmTarget] = useState(null);
+    const [cancelTarget, setCancelTarget] = useState(null);
 
     const loadOrders = async () => {
         setLoading(true);
@@ -133,6 +134,22 @@ const OrderManagement = ({ user }) => {
             .catch(err => toast.error(err.response?.data?.msg || '발송 등록에 실패했습니다.'));
     };
 
+    const handleConfirmCancel = () => {
+        const id = cancelTarget;
+        setCancelTarget(null);
+        CancelOrder(id)
+            .then(res => {
+                const { status } = res.data;
+                setOrders(prev => prev.map(o => o.id === id ? { ...o, status } : o));
+                if (status === ORDER_STATUS.CANCELLED) toast.success('주문이 취소되고 환불되었습니다.');
+                else toast.info('환불 결과를 확인하고 있습니다. 잠시 후 자동으로 처리됩니다.');
+            })
+            .catch(err => {
+                toast.error(err.response?.data?.msg || '주문 취소 결과를 확인하지 못했습니다. 목록을 확인해주세요.');
+                loadOrders();
+            });
+    };
+
     const handleDelete = (orderId) => {
         setConfirmTarget(orderId);
     };
@@ -188,6 +205,15 @@ const OrderManagement = ({ user }) => {
                 message="주문을 삭제하시겠습니까?"
                 onConfirm={handleConfirmDelete}
                 onCancel={() => setConfirmTarget(null)}
+            />
+            <ConfirmModal
+                isOpen={cancelTarget !== null}
+                title="주문 취소"
+                message="결제 금액이 환불되고 재고, 쿠폰, 포인트가 복원됩니다. 취소하시겠습니까?"
+                confirmText="주문 취소"
+                cancelText="닫기"
+                onConfirm={handleConfirmCancel}
+                onCancel={() => setCancelTarget(null)}
             />
             {/* 요약 카드 (클릭 시 필터) */}
             <div className="order-summary-cards">
@@ -380,7 +406,7 @@ const OrderManagement = ({ user }) => {
                                                             </div>
                                                         )}
 
-                                                        {/* 배송 상태 관리 */}
+                                                        {/* 배송 상태 관리 (단계는 표시만 한다. 배송중은 운송장 번호를 등록하면 바뀐다) */}
                                                         <div className="order-detail-section">
                                                             <h4 className="order-detail-title">배송 상태 관리</h4>
                                                             <div className="order-status-track">
@@ -392,8 +418,6 @@ const OrderManagement = ({ user }) => {
                                                                         <div
                                                                             className={`order-status-step ${isActive ? 'active' : ''}`}
                                                                             key={statusKey}
-                                                                            onClick={() => order.status !== ORDER_STATUS.CANCELLED && handleStatusUpdate(order, statusKey)}
-                                                                            style={{ cursor: order.status !== ORDER_STATUS.CANCELLED ? 'pointer' : 'default' }}
                                                                         >
                                                                             <div className="order-status-dot" style={isActive ? { backgroundColor: info.color } : {}} />
                                                                             <span className="order-status-step-label">{info.label}</span>
@@ -413,10 +437,10 @@ const OrderManagement = ({ user }) => {
                                                                         배송완료
                                                                     </button>
                                                                 )}
-                                                                {order.status !== ORDER_STATUS.CANCELLED && (
+                                                                {order.status === ORDER_STATUS.PAYMENT_COMPLETE && (
                                                                     <button
                                                                         className="text-xs px-3 py-1.5 bg-red-50 text-red-500 border border-red-200 rounded-md hover:bg-red-100 transition-colors"
-                                                                        onClick={() => handleStatusUpdate(order, ORDER_STATUS.CANCELLED)}
+                                                                        onClick={() => setCancelTarget(order.id)}
                                                                     >
                                                                         주문 취소
                                                                     </button>

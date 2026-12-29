@@ -15,11 +15,11 @@ export const ORDER_STATUS_INFO = {
   [ORDER_STATUS.CANCELLED]: { label: '취소', color: '#e74c3c' },
 };
 
-// 결제가 끝나지 않은 주문의 표시 이름 (관리자가 처리할 수 없는 상태라 위 목록과 분리)
-const UNPAID_STATUS_LABEL = { PENDING: '결제대기', PAYING: '결제확인중', PAYMENT_FAILED: '결제실패' };
+// 처리 중이거나 결제되지 않은 주문의 표시 이름 (관리자가 처리할 수 없는 상태라 위 목록과 분리)
+const OTHER_STATUS_LABEL = { CANCELING: '취소처리중', PENDING: '결제대기', PAYING: '결제확인중', PAYMENT_FAILED: '결제실패' };
 
 export const getOrderStatusInfo = (status) =>
-  ORDER_STATUS_INFO[status] || { label: UNPAID_STATUS_LABEL[status] || status, color: '#999' };
+  ORDER_STATUS_INFO[status] || { label: OTHER_STATUS_LABEL[status] || status, color: '#999' };
 
 // 배송 진행 순서 (취소 제외)
 export const ORDER_STATUS_FLOW = [ORDER_STATUS.PAYMENT_COMPLETE, ORDER_STATUS.SHIPPING, ORDER_STATUS.DELIVERED];
