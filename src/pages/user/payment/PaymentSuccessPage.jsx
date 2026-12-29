@@ -100,7 +100,7 @@ function PaymentSuccessPage() {
           <button className="payment-btn secondary" onClick={() => navigate("/shop")}>
             쇼핑 계속하기
           </button>
-          <button className="payment-btn primary" onClick={() => navigate("/mypage")}>
+          <button className="payment-btn primary" onClick={() => navigate("/mypage?tab=orders")}>
             주문 내역 보기
           </button>
         </div>

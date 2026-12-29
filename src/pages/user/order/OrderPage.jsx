@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { loadTossPayments } from "@tosspayments/tosspayments-sdk";
+import { ANONYMOUS, loadTossPayments } from "@tosspayments/tosspayments-sdk";
 import { toast } from "react-toastify";
 import Navbar from "../../../components/user/header/Header";
 import AuthModal from "../auth/AuthPage";
@@ -186,7 +186,8 @@ function OrderPage() {
         userCouponId: couponDiscount > 0 ? selectedCoupon.userCouponId : null,
       });
       const tossPayments = await loadTossPayments(TOSS_CLIENT_KEY);
-      const payment = tossPayments.payment({ customerKey: String(user.id) });
+      // 카드 정보를 저장하지 않는 일반 결제라 고객 식별이 필요 없음 (회원 번호는 토스 규칙에 맞지 않음)
+      const payment = tossPayments.payment({ customerKey: ANONYMOUS });
       // 성공하면 토스가 successUrl로 이동시키므로 아래 코드는 실행되지 않음
       await payment.requestPayment({
         method: "CARD",

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import AdminSearch from "../../../components/admin/AdminSearch/AdminSearch";
 import ProductItemCard from "../../../components/admin/product/ProductItemCard";
 import BulkUploadGuide from "../../../components/admin/product/BulkUploadGuide";
@@ -9,14 +9,11 @@ import { ListProduct, BulkInsertProduct, DeleteProduct } from '../../../api/admi
 import useUpdateEffect from '../../../hooks/useDidMountEffect';
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
 import Pagination from '../../../components/common/Pagination/Pagination';
-import { ADMIN_ROLE } from '../../../constants/adminRole';
 import { FileSpreadsheet, Plus, Trash2 } from 'lucide-react';
 
 const PAGE_SIZE = 24;
 
 const ProductManagement = ({ user }) => {
-  const isPartner = user?.adminRole === ADMIN_ROLE.PARTNER;
-
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [products, setProducts] = useState([]);
   const [updateProduct, setUpdateProduct] = useState(false)
@@ -29,14 +26,31 @@ const ProductManagement = ({ user }) => {
   const [uploading, setUploading] = useState(false);
   const excelInputRef = useRef(null);
 
-  const filterByBrand = (list) => {
-    if (!Array.isArray(list)) return [];
-    if (!isPartner || !user?.brandId) return list;
-    return list.filter((p) => p.brandId === user.brandId);
-  };
+  const [totalProducts, setTotalProducts] = useState(0);
+  const [keyword, setKeyword] = useState(""); // 실제 조회에 쓰는 검색어 (입력이 멈추면 searchTerm이 반영됨)
+  const requestIdRef = useRef(0);
 
-  // 초기 상품 리스트 조회
-  useEffect(() => {fetchProducts()}, [])
+  // 현재 페이지의 상품만 서버에서 조회 (PARTNER는 서버가 자기 브랜드로 제한)
+  const fetchProducts = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
+    try {
+      const { data } = await ListProduct(keyword, currentPage - 1, PAGE_SIZE);
+      if (requestId !== requestIdRef.current) return; // 더 늦게 보낸 조회가 있으면 이 응답은 버림
+      const total = data.totalElements || 0;
+      const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      setTotalProducts(total);
+      if (currentPage > lastPage) {
+        setCurrentPage(lastPage); // 마지막 페이지의 상품을 모두 삭제한 경우
+        return;
+      }
+      setProducts(data.content || []);
+    } catch (error) {
+      if (requestId === requestIdRef.current) toast.error('상품 목록을 불러오지 못했습니다.');
+    }
+  }, [keyword, currentPage]);
+
+  // 첫 진입, 페이지 이동, 검색어 변경 시 조회
+  useEffect(() => { fetchProducts(); }, [fetchProducts]);
 
   // 상품 변경 시 렌더링
   useEffect(()=> {
@@ -44,26 +58,16 @@ const ProductManagement = ({ user }) => {
       fetchProducts()
       setUpdateProduct(false)
     }
-  },[updateProduct])
+  },[updateProduct, fetchProducts])
 
-
-  useUpdateEffect(()=>{
-    ListProduct(searchTerm).then((res)=>{
-      if(res.status === 200) {
-        setProducts(filterByBrand(res.data.content))
-        setCurrentPage(1)
-      }
-    })
-  },[searchTerm])
-
-  //product list를 호출하는 api
-  const fetchProducts =  async () => {
-    try {
-        const response = await ListProduct(null);
-        setProducts(filterByBrand(response.data.content));
-    } catch (error) {
-    }
-  };
+  // 입력이 0.4초 멈추면 1페이지부터 검색
+  useUpdateEffect(() => {
+    const timer = setTimeout(() => {
+      setKeyword(searchTerm);
+      setCurrentPage(1);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
 
   //모달이 열리도록 상태값을 변경
   const handleOpenModal = (selectProduct) => {
@@ -103,25 +107,21 @@ const ProductManagement = ({ user }) => {
     }
   };
 
-  // 페이징 계산
-  const totalProducts = products.length;
   const totalPages = Math.max(1, Math.ceil(totalProducts / PAGE_SIZE));
-  const safePage = Math.min(currentPage, totalPages);
-  const pagedProducts = products.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
-  const isAllPageSelected = pagedProducts.length > 0 && pagedProducts.every(p => selectedIds.has(p.id));
+  const isAllPageSelected = products.length > 0 && products.every(p => selectedIds.has(p.id));
 
   const handleSelectAll = () => {
     if (isAllPageSelected) {
       setSelectedIds(prev => {
         const next = new Set(prev);
-        pagedProducts.forEach(p => next.delete(p.id));
+        products.forEach(p => next.delete(p.id));
         return next;
       });
     } else {
       setSelectedIds(prev => {
         const next = new Set(prev);
-        pagedProducts.forEach(p => next.add(p.id));
+        products.forEach(p => next.add(p.id));
         return next;
       });
     }
@@ -135,7 +135,9 @@ const ProductManagement = ({ user }) => {
     BulkInsertProduct(file)
       .then(res => {
         toast.success(res.data);
-        fetchProducts();
+        // 새 상품은 최신순 첫 페이지에 나오므로 1페이지로 이동해 다시 조회
+        setCurrentPage(1);
+        setUpdateProduct(true);
       })
       .catch(err => toast.error(err?.response?.data?.msg || '일괄 등록에 실패했습니다.'))
       .finally(() => setUploading(false));
@@ -172,7 +174,7 @@ const ProductManagement = ({ user }) => {
             type="checkbox"
             checked={isAllPageSelected}
             onChange={handleSelectAll}
-            disabled={pagedProducts.length === 0}
+            disabled={products.length === 0}
           />
           {selectedIds.size > 0 ? `${selectedIds.size}개 선택됨` : '전체 선택'}
         </label>
@@ -188,11 +190,11 @@ const ProductManagement = ({ user }) => {
       </div>
 
       {/* 상품 목록 */}
-      {pagedProducts.length === 0 ? (
-        <div className="admin-empty">{searchTerm ? '검색 결과가 없습니다.' : '등록된 상품이 없습니다.'}</div>
+      {products.length === 0 ? (
+        <div className="admin-empty">{keyword ? '검색 결과가 없습니다.' : '등록된 상품이 없습니다.'}</div>
       ) : (
         <div className="pm-grid">
-          {pagedProducts.map((p) => (
+          {products.map((p) => (
             <ProductItemCard
               key={p.id}
               product={p}
@@ -208,7 +210,7 @@ const ProductManagement = ({ user }) => {
       {/* 페이징 */}
       {totalProducts > 0 && (
         <Pagination
-          currentPage={safePage}
+          currentPage={currentPage}
           totalPages={totalPages}
           totalCount={totalProducts}
           pageSize={PAGE_SIZE}

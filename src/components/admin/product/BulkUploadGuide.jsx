@@ -9,9 +9,9 @@ const COLUMNS = [
   { name: '상품명', desc: '화면에 보일 상품 이름', examples: ['슬림 데님 팬츠', '오버핏 셔츠'] },
   { name: '상품코드', desc: '상품을 구분하는 코드', examples: ['P2024-001', 'P2024-002'] },
   { name: '가격', desc: '원 단위, 숫자만 입력 (쉼표·"원" 제외)', examples: ['59000', '39000'] },
-  { name: '사이즈/수량', desc: '사이즈:수량 형식, 여러 개면 쉼표로 구분', examples: ['S:10,M:20,L:15', 'M:5,L:8'] },
+  { name: '수량', desc: '카테고리 기본 사이즈 순서대로 수량만 입력 (예: S,M,L,XL → 50,30,20,20). 일부 사이즈만 넣으려면 S:10,M:20 형식', examples: ['50,30,20,20', 'S:10,M:20'] },
   { name: '카테고리', desc: '우리 브랜드에 등록된 카테고리 코드 (아래 목록)', examples: ['BOTTOM', 'TOP'] },
-  { name: '이미지파일명', desc: 'ZIP에 넣은 이미지 이름 (확장자 포함)', examples: ['image1.jpg', 'image2.jpg'] },
+  { name: '이미지파일명', desc: 'ZIP에 넣은 이미지 이름 (확장자 포함), 여러 장이면 쉼표로 구분 (첫 번째가 대표 이미지)', examples: ['image1.jpg,image1-2.jpg', 'image2.jpg'] },
 ];
 
 const columnLetter = (i) => String.fromCharCode(65 + i);
@@ -88,7 +88,7 @@ const BulkUploadGuide = ({ isOpen, onClose }) => {
         ) : (
           <ul className="bug-categories">
             {categories.map(c => (
-              <li key={c.id}><strong>{c.name}</strong>{c.korName}</li>
+              <li key={c.id}><strong>{c.name}</strong>{c.korName}{c.defaultSizes ? ` (${c.defaultSizes})` : ''}</li>
             ))}
           </ul>
         )}
@@ -104,6 +104,7 @@ const BulkUploadGuide = ({ isOpen, onClose }) => {
           <div className="bug-file bug-file--root"><FileArchive size={15} />products.zip</div>
           <div className="bug-file"><FileSpreadsheet size={15} />products.xlsx<span>상품 정보</span></div>
           <div className="bug-file"><Image size={15} />image1.jpg<span>슬림 데님 팬츠 이미지</span></div>
+          <div className="bug-file"><Image size={15} />image1-2.jpg<span>슬림 데님 팬츠 추가 이미지</span></div>
           <div className="bug-file"><Image size={15} />image2.jpg<span>오버핏 셔츠 이미지</span></div>
         </div>
         <p className="bug-tip">이미지 파일 이름은 엑셀 F열에 적은 이름과 똑같아야 합니다.</p>
