@@ -81,31 +81,35 @@
   color: rgba(255, 255, 255, 0.85);
 }
 
-/* 좌우 화살표 (얇은 꺾쇠) */
+/* 좌우 화살표 (밝은 이미지 위에서도 보이도록 어두운 원 배경) */
 .slider-button {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
   z-index: 2;
-  padding: 8px;
-  background: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background-color: rgba(0, 0, 0, 0.35);
   border: none;
-  color: rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  color: #ffffff;
   cursor: pointer;
   display: flex;
   align-items: center;
-  transition: color 0.2s ease;
+  justify-content: center;
+  transition: background-color 0.2s ease;
 }
 
 .slider-button:hover {
-  color: #ffffff;
+  background-color: rgba(0, 0, 0, 0.55);
 }
 
-.prev {
+.slider-button.prev {
   left: 20px;
 }
 
-.next {
+.slider-button.next {
   right: 20px;
 }
 

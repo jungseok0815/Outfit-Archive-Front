@@ -1,10 +1,11 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import { Edit2, Trash2, Upload, X, Eye, ChevronDown } from 'lucide-react';
 import { ListBanner, InsertBanner, UpdateBanner, DeleteBanner } from '../../../api/admin/banner';
 import { ListBrand } from '../../../api/admin/brand';
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
 import Pagination from '../../../components/common/Pagination/Pagination';
 import { toast } from 'react-toastify';
+import HeroBanner from '../../../components/common/HeroBanner/HeroBanner';
 import AdminModal from '../../../components/admin/modal/AdminModal';
 import './Banner.css';
 import StatusBadge from '../../../components/common/StatusBadge/StatusBadge';
@@ -13,9 +14,20 @@ const PAGE_SIZE = 10;
 
 const EMPTY_FORM = { title: '', highlight: '', description: '', buttonText: '', buttonUrl: '', sortOrder: 1, active: true };
 
-/* 배너 미리보기 모달 */
-const BannerPreviewModal = ({ banner, onClose }) => {
-    if (!banner) return null;
+/* 배너 미리보기 모달: 메인과 같은 HeroBanner를 데스크톱 실제 크기로 그린 뒤 모달 폭에 맞게 축소 */
+const BannerPreviewModal = ({ preview, onClose }) => {
+    const [index, setIndex] = useState(0);
+    const [scale, setScale] = useState(0);
+    const viewportRef = useRef(null);
+    const stageWidth = Math.max(window.innerWidth, 1280) * 0.8; // 메인 본문 폭(.app 80%)
+
+    useLayoutEffect(() => {
+        if (!preview) return;
+        setIndex(preview.index);
+        setScale(viewportRef.current.clientWidth / stageWidth);
+    }, [preview, stageWidth]);
+
+    if (!preview) return null;
     return (
         <div className="banner-preview-overlay" onClick={onClose}>
             <div className="banner-preview-modal" onClick={e => e.stopPropagation()}>
@@ -23,31 +35,16 @@ const BannerPreviewModal = ({ banner, onClose }) => {
                     <span className="banner-preview-label">배너 미리보기</span>
                     <button className="banner-preview-close" onClick={onClose}><X size={18} /></button>
                 </div>
-                <div
-                    className={`banner-preview-hero ${banner.imgPath ? 'has-image' : ''}`}
-                    style={banner.imgPath ? {
-                        backgroundImage: `url(${banner.imgPath})`,
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                    } : {}}
-                >
-                    {banner.imgPath && <div className="banner-preview-overlay-dim" />}
-                    <div className="banner-preview-content">
-                        <h1 className="banner-preview-title">
-                            {banner.title}{banner.highlight && <> <em>{banner.highlight}</em></>}
-                        </h1>
-                        {banner.description && <p className="banner-preview-desc">{banner.description}</p>}
-                    </div>
-                    {banner.buttonText && (
-                        <button className="banner-preview-btn">{banner.buttonText}</button>
-                    )}
-                    <div className="banner-preview-dots">
-                        <span className="banner-preview-dot active" />
-                        <span className="banner-preview-dot" />
-                        <span className="banner-preview-dot" />
+                <div className="banner-preview-body">
+                    <div className="banner-preview-viewport" ref={viewportRef}>
+                        <div className="banner-preview-stage" style={{ width: stageWidth, transform: `scale(${scale})` }}>
+                            <HeroBanner slides={preview.slides} index={Math.min(index, preview.slides.length - 1)} onIndexChange={setIndex} />
+                        </div>
                     </div>
                 </div>
-                <p className="banner-preview-hint">실제 메인 페이지에서 보여지는 모습입니다.</p>
+                <p className="banner-preview-hint">
+                    PC 메인 화면과 같은 모습입니다. 이동 표시는 활성 배너가 2개 이상일 때 나타납니다.
+                </p>
             </div>
         </div>
     );
@@ -63,7 +60,7 @@ const BannerManagement = ({ registerTrigger }) => {
     const [imagePreview, setImagePreview] = useState(null);
     const [saving, setSaving] = useState(false);
     const [dragOver, setDragOver] = useState(false);
-    const [previewBanner, setPreviewBanner] = useState(null);
+    const [preview, setPreview] = useState(null); // { slides, index }
     const [confirmTarget, setConfirmTarget] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
     const [brands, setBrands] = useState([]);
@@ -112,7 +109,7 @@ const BannerManagement = ({ registerTrigger }) => {
             title: banner.title || '',
             highlight: banner.highlight || '',
             description: banner.description || '',
-            buttonText: banner.buttonText || '',
+            buttonText: banner.buttonText || '', // 화면에서는 쓰지 않음. 서버에 저장된 값만 유지
             buttonUrl: banner.buttonUrl || '',
             sortOrder: banner.sortOrder ?? 1,
             active: banner.active ?? true,
@@ -124,8 +121,9 @@ const BannerManagement = ({ registerTrigger }) => {
 
     const closeForm = () => setShowForm(false);
 
-    const BANNER_WIDTH = 1920;
-    const BANNER_HEIGHT = 480;
+    // 메인 배너와 같은 3:1 비율 (서버가 세로 600px까지 저장)
+    const BANNER_WIDTH = 1800;
+    const BANNER_HEIGHT = 600;
 
     const cropAndResizeImage = (file) => new Promise((resolve, reject) => {
         const img = new Image();
@@ -221,8 +219,15 @@ const BannerManagement = ({ registerTrigger }) => {
             .catch(() => toast.error('삭제에 실패했습니다.'));
     };
 
+    // 메인에 나오는 순서(활성 배너, 순서 오름차순) 그대로 보여주고, 선택한 배너부터 시작
+    const openPreview = (banner) => {
+        const slides = [...banners.filter(b => b.active && b.id !== banner.id), banner]
+            .sort((a, b) => a.sortOrder - b.sortOrder);
+        setPreview({ slides, index: slides.indexOf(banner) });
+    };
+
     const handleFormPreview = () => {
-        setPreviewBanner({ ...form, imgPath: imagePreview });
+        openPreview({ ...form, id: editTarget?.id, imgPath: imagePreview });
     };
 
     return (
@@ -276,7 +281,7 @@ const BannerManagement = ({ registerTrigger }) => {
                                 >
                                     <Upload size={24} className="banner-mgmt-dropzone-icon" />
                                     <p className="banner-mgmt-dropzone-text">클릭하거나 이미지를 드래그하세요</p>
-                                    <p className="banner-mgmt-dropzone-hint">JPG, PNG, WEBP · 권장 비율 16:4 (1920×480) · 업로드 시 자동 크롭</p>
+                                    <p className="banner-mgmt-dropzone-hint">JPG, PNG, WEBP · 권장 비율 3:1 (1800×600) · 업로드 시 자동 크롭</p>
                                 </div>
                             )}
                             <input
@@ -314,16 +319,8 @@ const BannerManagement = ({ registerTrigger }) => {
                                     placeholder="배너 설명 텍스트"
                                 />
                             </div>
-                            <div className="banner-mgmt-field">
-                                <label>버튼 텍스트</label>
-                                <input
-                                    value={form.buttonText}
-                                    onChange={e => setForm(p => ({ ...p, buttonText: e.target.value }))}
-                                    placeholder="예) Explore Now"
-                                />
-                            </div>
-                            <div className="banner-mgmt-field">
-                                <label>버튼 클릭 URL</label>
+                            <div className="banner-mgmt-field banner-mgmt-field--full">
+                                <label>배너 클릭 시 이동 URL</label>
                                 <div className="banner-url-row">
                                     <input
                                         value={form.buttonUrl}
@@ -396,7 +393,7 @@ const BannerManagement = ({ registerTrigger }) => {
                             <th>순서</th>
                             <th>제목</th>
                             <th>설명</th>
-                            <th>버튼</th>
+                            <th>이동 URL</th>
                             <th>상태</th>
                             <th>관리</th>
                         </tr>
@@ -425,7 +422,7 @@ const BannerManagement = ({ registerTrigger }) => {
                                         </div>
                                     </td>
                                     <td className="banner-mgmt-desc">{banner.description}</td>
-                                    <td>{banner.buttonText}</td>
+                                    <td>{banner.buttonUrl}</td>
                                     <td>
                                         <StatusBadge tone={banner.active ? 'success' : 'neutral'}>
                                             {banner.active ? '활성' : '비활성'}
@@ -433,7 +430,7 @@ const BannerManagement = ({ registerTrigger }) => {
                                     </td>
                                     <td>
                                         <div className="admin-icon-actions">
-                                            <button className="admin-icon-btn admin-icon-btn--view" onClick={() => setPreviewBanner(banner)} title="미리보기">
+                                            <button className="admin-icon-btn admin-icon-btn--view" onClick={() => openPreview(banner)} title="미리보기">
                                                 <Eye size={15} />
                                             </button>
                                             <button className="admin-icon-btn" onClick={() => openEdit(banner)} title="수정">
@@ -461,7 +458,7 @@ const BannerManagement = ({ registerTrigger }) => {
                 />
             )}
 
-            <BannerPreviewModal banner={previewBanner} onClose={() => setPreviewBanner(null)} />
+            <BannerPreviewModal preview={preview} onClose={() => setPreview(null)} />
 
             <ConfirmModal
                 isOpen={!!confirmTarget}

@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import Navbar from '../../../components/user/header/Header';
 import AuthModal from '../auth/AuthPage';
 import ProductCard from '../../../components/user/card/ProductCard';
+import HeroBanner from '../../../components/common/HeroBanner/HeroBanner';
 import SubTabs from '../../../components/user/tabs/SubTabs';
 import { ListProduct } from '../../../api/user/product';
 import { GetWishlistProductIds } from '../../../api/user/wishlist';
@@ -11,12 +12,11 @@ import { ListBanner } from '../../../api/user/banner';
 import { ListUserBrand } from '../../../api/user/brand';
 import { useAuth } from '../../../store/context/UserContext';
 import { usePageSnapshot } from '../../../utils/pageSnapshot';
-import { DEFAULT_HERO_SLIDES, HERO_BG_COLORS } from '../../../constants/heroBanner';
+import { DEFAULT_HERO_SLIDES } from '../../../constants/heroBanner';
 import { MAIN_TABS, MAIN_SHORTCUTS } from '../../../constants/mainMenu';
 import { products as dummyProducts, brands as dummyBrands } from '../../../mocks/mockData';
 import "../../../App.css";
 import "./UserMain.css";
-import "../../../styles/user/Hero.css";
 
 // 백엔드 응답이 비었거나 실패하면 메인 하단 섹션(인기/신상품/브랜드)에 더미 데이터를 표시
 // 실제 데이터만 보여주려면 false로 변경
@@ -124,16 +124,6 @@ function App() {
     return () => clearInterval(timer);
   }, [heroSlides.length]);
 
-  const slideStyle = (slide, index) => {
-    const style = { backgroundColor: slide.bgColor || HERO_BG_COLORS[index % HERO_BG_COLORS.length] };
-    if (slide.imgPath) {
-      style.backgroundImage = `url(${slide.imgPath})`;
-      style.backgroundSize = 'cover';
-      style.backgroundPosition = 'center';
-    }
-    return style;
-  };
-
   const visibleProducts = popularProducts.slice(0, 10);
 
   // 섹션 제목 (왼쪽: 제목+부제, 오른쪽: 더보기)
@@ -163,38 +153,12 @@ function App() {
       </div>
 
       {/* 상단 배너 - 버튼 없이 배너 클릭 시 buttonUrl로 이동 */}
-      <div className="hero-container">
-        <div className="hero-slider">
-          {heroSlides.map((slide, index) => (
-            <div
-              key={slide.id ?? index}
-              className={`hero-slide ${index === heroIndex ? 'active' : ''} ${slide.imgPath ? 'has-image' : ''} ${slide.buttonUrl ? 'clickable' : ''}`}
-              style={slideStyle(slide, index)}
-              onClick={() => slide.buttonUrl && navigate(slide.buttonUrl)}
-            >
-              {slide.imgPath && <div className="hero-slide-dim" />}
-              <div className="hero-slide-content">
-                <h1>{slide.title}{slide.highlight && <span>{slide.highlight}</span>}</h1>
-                {slide.description && <p>{slide.description}</p>}
-              </div>
-            </div>
-          ))}
-        </div>
-        {heroSlides.length > 1 && (
-          <>
-            <button className="slider-button prev" aria-label="이전 배너" onClick={() => setHeroIndex((prev) => (prev - 1 + heroSlides.length) % heroSlides.length)}>
-              <svg width="28" height="56" viewBox="0 0 28 56" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="24,4 4,28 24,52" /></svg>
-            </button>
-            <button className="slider-button next" aria-label="다음 배너" onClick={() => setHeroIndex((prev) => (prev + 1) % heroSlides.length)}>
-              <svg width="28" height="56" viewBox="0 0 28 56" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="4,4 24,28 4,52" /></svg>
-            </button>
-            <button className="slider-counter" onClick={() => setHeroIndex((prev) => (prev + 1) % heroSlides.length)}>
-              {heroIndex + 1} / {heroSlides.length}
-              <svg width="8" height="10" viewBox="0 0 8 10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><polyline points="2,1 6,5 2,9" /></svg>
-            </button>
-          </>
-        )}
-      </div>
+      <HeroBanner
+        slides={heroSlides}
+        index={heroIndex}
+        onIndexChange={setHeroIndex}
+        onSlideClick={(slide) => navigate(slide.buttonUrl)}
+      />
 
       {/* 카테고리 바로가기 */}
       <div className="main-shortcuts">

@@ -91,8 +91,9 @@
 
 .banner-mgmt-image-preview-wrap {
     position: relative;
-    width: 220px;
-    height: 140px;
+    width: 330px;
+    max-width: 100%;
+    aspect-ratio: 3 / 1; /* 메인 배너와 같은 비율 */
     border-radius: 10px;
     overflow: hidden;
     border: 1px solid #e8e8e8;
@@ -447,7 +448,7 @@
     border-radius: 14px;
     overflow: hidden;
     width: 100%;
-    max-width: 780px;
+    max-width: 1100px;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
 }
 
@@ -481,106 +482,28 @@
 
 .banner-preview-close:hover { background: #ebebeb; }
 
-/* 히어로 미리보기 영역 */
-.banner-preview-hero {
-    position: relative;
-    width: 100%;
-    height: 320px;
-    background-color: #f5f5f5;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-}
-
-.banner-preview-overlay-dim {
-    position: absolute;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.3);
-}
-
-.banner-preview-content {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
+/* 실제 크기(stage)로 그린 배너를 viewport 폭에 맞게 축소 */
+.banner-preview-body {
     padding: 20px;
 }
 
-.banner-preview-title {
-    font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
-    font-size: 2.4rem;
-    font-weight: 700;
-    color: #222;
-    letter-spacing: 1px;
-    margin: 0 0 14px 0;
-    line-height: 1.2;
+.banner-preview-viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 1;
+    overflow: hidden;
 }
 
-.banner-preview-hero.has-image .banner-preview-title {
-    color: #fff;
-}
-
-.banner-preview-hero.has-image .banner-preview-desc {
-    color: rgba(255, 255, 255, 0.8);
-}
-
-.banner-preview-title em {
-    font-style: italic;
-    color: inherit;
-}
-
-.banner-preview-desc {
-    font-size: 0.95rem;
-    color: #999;
-    margin: 0 0 24px 0;
-    letter-spacing: 0.5px;
-}
-
-.banner-preview-btn {
+.banner-preview-stage {
     position: absolute;
-    bottom: 40px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 2;
-    padding: 12px 36px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    background-color: #222;
-    color: #fff;
-    border: none;
-    cursor: default;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    white-space: nowrap;
+    top: 0;
+    left: 0;
+    transform-origin: top left;
 }
 
-.banner-preview-hero.has-image .banner-preview-btn {
-    background-color: #fff;
-    color: #222;
+.banner-preview-stage .hero-container {
+    margin-top: 0;
 }
-
-.banner-preview-dots {
-    position: absolute;
-    bottom: 16px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    gap: 7px;
-}
-
-.banner-preview-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #d5d5d5;
-    display: inline-block;
-}
-
-.banner-preview-dot.active { background: #222; }
 
 .banner-preview-hint {
     font-size: 11px;
