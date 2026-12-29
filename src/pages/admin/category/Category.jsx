@@ -7,7 +7,9 @@ import { ListKeyword, InsertKeyword, DeleteKeyword } from '../../../api/admin/ke
 import { can, PERMISSION } from '../../../constants/adminPermission';
 import './Category.css';
 import StatusBadge from '../../../components/common/StatusBadge/StatusBadge';
+import Pagination from '../../../components/common/Pagination/Pagination';
 
+const PAGE_SIZE = 10;
 const EMPTY_FORM = { name: '', korName: '', engName: '', defaultSizes: '' };
 
 // 카테고리는 브랜드마다 따로 관리한다
@@ -17,6 +19,7 @@ const CategoryManagement = ({ user }) => {
     const canWrite = can(user, PERMISSION.CATEGORY_WRITE);
     const columnCount = 7; // 협력 업체는 관리 열, 관리자는 브랜드 열이 추가되어 열 개수가 같음
     const [brandFilter, setBrandFilter] = useState(''); // 관리자용 브랜드 필터 ('' = 전체)
+    const [currentPage, setCurrentPage] = useState(1);
     const [categories, setCategories] = useState([]);
     const [keywords, setKeywords] = useState([]);
     const [keywordAvailable, setKeywordAvailable] = useState(false); // 키워드 API를 쓸 수 있을 때만 키워드 영역 표시
@@ -41,12 +44,16 @@ const CategoryManagement = ({ user }) => {
     const [kwAdding, setKwAdding] = useState({});
     const [kwDeleteTarget, setKwDeleteTarget] = useState(null);
 
-    const loadAll = () => {
+    // insertedName: 방금 등록한 카테고리 식별자. 그 카테고리가 있는 페이지로 이동한다
+    const loadAll = (insertedName) => {
         setLoading(true);
         // 키워드 조회가 실패해도 카테고리 목록은 표시
         Promise.all([ListCategory(), ListKeyword().catch(() => null)])
             .then(([catRes, kwRes]) => {
-                setCategories(catRes.data || []);
+                const list = catRes.data || [];
+                setCategories(list);
+                const insertedIndex = insertedName ? list.findIndex(c => c.name === insertedName) : -1;
+                if (insertedIndex >= 0) setCurrentPage(Math.floor(insertedIndex / PAGE_SIZE) + 1);
                 setKeywords(kwRes?.data || []);
                 setKeywordAvailable(!!kwRes);
             })
@@ -81,6 +88,17 @@ const CategoryManagement = ({ user }) => {
             .sort((a, b) => (a.brandNm || '').localeCompare(b.brandNm || ''));
     }, [categories, canWrite, brandFilter]);
 
+    const totalPages = Math.max(1, Math.ceil(visibleCategories.length / PAGE_SIZE));
+    const safePage = Math.min(currentPage, totalPages);
+    const pagedCategories = visibleCategories.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+    // 다른 페이지로 가면 수정 중이던 내용과 펼친 행을 닫는다
+    const changePage = (page) => {
+        setCurrentPage(page);
+        setExpandedId(null);
+        cancelEdit();
+    };
+
     /* ===== 카테고리 CRUD ===== */
     const handleInsert = async (e) => {
         e.preventDefault();
@@ -89,16 +107,17 @@ const CategoryManagement = ({ user }) => {
             return;
         }
         setSubmitting(true);
+        const name = form.name.trim().toUpperCase();
         try {
             await InsertCategory({
-                name: form.name.trim().toUpperCase(),
+                name,
                 korName: form.korName.trim(),
                 engName: form.engName.trim(),
                 defaultSizes: form.defaultSizes.trim(),
             });
             toast.success('카테고리가 등록되었습니다.');
             setForm(EMPTY_FORM);
-            loadAll();
+            loadAll(name);
         } catch (e) {
             toast.error(e.response?.data?.msg || '등록 중 오류가 발생했습니다.');
         } finally {
@@ -265,7 +284,7 @@ const CategoryManagement = ({ user }) => {
                             className="catmgmt-input"
                             aria-label="브랜드 선택"
                             value={brandFilter}
-                            onChange={e => setBrandFilter(e.target.value)}
+                            onChange={e => { setBrandFilter(e.target.value); changePage(1); }}
                         >
                             <option value="">전체 브랜드</option>
                             {brandOptions.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
@@ -296,7 +315,7 @@ const CategoryManagement = ({ user }) => {
                         ) : visibleCategories.length === 0 ? (
                             <tr><td colSpan={columnCount} className="catmgmt-empty">{canWrite ? '등록된 카테고리가 없습니다. 상품을 등록하려면 카테고리를 먼저 등록해주세요.' : '등록된 카테고리가 없습니다.'}</td></tr>
                         ) : (
-                            visibleCategories.map(cat => {
+                            pagedCategories.map(cat => {
                                 const isExpanded = keywordAvailable && expandedId === cat.id;
                                 const catKeywords = keywordsByCategory[cat.id] || [];
                                 const inputVal = kwInputs[cat.id] || '';
@@ -452,6 +471,17 @@ const CategoryManagement = ({ user }) => {
                     </tbody>
                 </table>
             </div>
+
+            {/* 페이징 */}
+            {visibleCategories.length > 0 && (
+                <Pagination
+                    currentPage={safePage}
+                    totalPages={totalPages}
+                    totalCount={visibleCategories.length}
+                    pageSize={PAGE_SIZE}
+                    onPageChange={changePage}
+                />
+            )}
         </div>
     );
 };
