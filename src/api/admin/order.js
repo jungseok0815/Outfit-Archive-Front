@@ -4,7 +4,7 @@ import api from '../api';
 // 요청: ?keyword, page, size, brandId(선택, PARTNER는 무시되고 서버가 자기 브랜드로 고정)
 // 응답: Page<{ id, userId, userNm, productNm, productImgPath, quantity, totalPrice, usedPoint,
 //              couponDiscount, actualPayment, status, orderDate, shippingAddress,
-//              recipientName, recipientPhone, trackingNumber, sizeNm }>
+//              recipientName, recipientPhone, trackingNumber, sizeNm, cancelReason(취소한 주문만) }>
 //   status: PENDING | PAYING | PAYMENT_FAILED | PAYMENT_COMPLETE | SHIPPING | DELIVERED | CANCELING | CANCELLED
 export const ListOrder = (keyword = '', page = 0, size = 50, brandId = null) => {
     const params = { keyword, page, size };

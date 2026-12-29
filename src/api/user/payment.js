@@ -8,7 +8,7 @@ export const ConfirmPayment = (confirmDto) =>
     api.post('/api/usr/payment/confirm', confirmDto);
 
 // 주문 취소 + 환불 (결제완료 주문만, 본인 주문만)
-// 요청: path orderId(tossOrderId)
+// 요청: path orderId(tossOrderId), query cancelReason(취소 사유, 주문에 저장되고 토스에도 전달됨)
 // 응답: { status } CANCELLED(취소 완료) | CANCELING(환불 결과 확인 중, 서버가 자동으로 마무리)
-export const CancelPayment = (orderId) =>
-    api.post(`/api/usr/payment/cancel/${orderId}`);
+export const CancelPayment = (orderId, cancelReason) =>
+    api.post(`/api/usr/payment/cancel/${orderId}`, null, { params: { cancelReason } });

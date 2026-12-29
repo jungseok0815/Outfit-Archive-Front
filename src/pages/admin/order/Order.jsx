@@ -426,7 +426,9 @@ const OrderManagement = ({ user }) => {
                                                                 })}
                                                             </div>
                                                             {order.status === ORDER_STATUS.CANCELLED && (
-                                                                <div className="order-cancelled-badge">주문 취소됨</div>
+                                                                <div className="order-cancelled-badge">
+                                                                    주문 취소됨{order.cancelReason && ` · 사유: ${order.cancelReason}`}
+                                                                </div>
                                                             )}
                                                             <div className="flex gap-2 mt-3">
                                                                 {order.status === ORDER_STATUS.SHIPPING && (
