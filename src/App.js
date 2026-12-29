@@ -1,13 +1,12 @@
 
 import './App.css';
-import { BrowserRouter,Routes,Route } from 'react-router-dom';
+import { BrowserRouter,Routes,Route,Navigate } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import Main from './pages/user/userMain/UserMain';
 import ShopPage from './pages/user/shop/ShopPage';
 import ProductDetailPage from './pages/user/shop/ProductDetailPage';
 import OrderPage from './pages/user/order/OrderPage';
-import StylePage from './pages/user/style/StylePage';
 import Admin from './pages/admin/AdminMainPage';
 import PrivateMasterRoute from './routes/PrivateMasterRoute';
 import PrivateUserRoute from './routes/PrivateUserRoute';
@@ -36,16 +35,16 @@ function App() {
                   <Route path='/shop' element={<ShopPage/>}/>
                   <Route path='/shop/:productId' element={<ProductDetailPage/>}/>
                   <Route path='/order' element={<OrderPage/>}/>
-                  <Route path='/style' element={<StylePage/>}/>
                   <Route path='/search' element={<SearchPage/>}/>
                   <Route path='/brand' element={<BrandListPage/>}/>
                   <Route path='/brand/:brandId' element={<BrandPage/>}/>
                   <Route path='/mypage' element={<PrivateUserRoute component={<MyPage/>}/>}/>
-                  <Route path='/mypage/:userId' element={<MyPage/>}/>
                   <Route path='/payment/success' element={<PaymentSuccessPage/>}/>
                   <Route path='/payment/fail' element={<PaymentFailPage/>}/>
                   <Route path='/reset-password' element={<ResetPasswordPage/>}/>
                   <Route path='/admin' element={<PrivateMasterRoute component={<Admin />}/>}/>
+                  {/* 없는 주소(예전 /style 등)는 메인으로 */}
+                  <Route path='*' element={<Navigate to='/' replace/>}/>
                   </Routes>
               </BrowserRouter>
             </AuthProvider>

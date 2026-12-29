@@ -3,11 +3,8 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from '../../../components/user/header/Header';
 import AuthModal from '../auth/AuthPage';
-import StyleCard from '../../../components/user/card/StyleCard';
 import ProductCard from '../../../components/user/card/ProductCard';
-import PostDetailPanel from '../mypage/PostDetailPanel';
 import SubTabs from '../../../components/user/tabs/SubTabs';
-import { ListPost } from '../../../api/user/post';
 import { ListProduct } from '../../../api/user/product';
 import { GetWishlistProductIds } from '../../../api/user/wishlist';
 import { ListBanner } from '../../../api/user/banner';
@@ -16,29 +13,14 @@ import { useAuth } from '../../../store/context/UserContext';
 import { usePageSnapshot } from '../../../utils/pageSnapshot';
 import { DEFAULT_HERO_SLIDES, HERO_BG_COLORS } from '../../../constants/heroBanner';
 import { MAIN_TABS, MAIN_SHORTCUTS } from '../../../constants/mainMenu';
-import { posts as dummyPosts, products as dummyProducts, brands as dummyBrands } from '../../../mocks/mockData';
+import { products as dummyProducts, brands as dummyBrands } from '../../../mocks/mockData';
 import "../../../App.css";
 import "./UserMain.css";
 import "../../../styles/user/Hero.css";
 
-// 백엔드 응답이 비었거나 실패하면 메인 하단 섹션(인기/신상품/스타일/브랜드)에 더미 데이터를 표시
+// 백엔드 응답이 비었거나 실패하면 메인 하단 섹션(인기/신상품/브랜드)에 더미 데이터를 표시
 // 실제 데이터만 보여주려면 false로 변경
 const USE_DUMMY_FALLBACK = true;
-
-const mapFeedItem = (p) => ({
-  id: p.id,
-  userId: p.userId,
-  user: p.userNm,
-  avatar: p.profileImgNm || null,
-  image: p.images?.length > 0 ? p.images[0].imgPath : '',
-  images: p.images?.map(img => img.imgPath) || [],
-  title: p.title,
-  content: p.content || '',
-  likes: p.likeCount,
-  liked: p.liked || false,
-  comments: p.commentCount,
-  products: p.products || [],
-});
 
 const mapProduct = (p) => ({
   id: p.id,
@@ -59,15 +41,13 @@ function App() {
   const [heroSlides, setHeroSlides] = useState(DEFAULT_HERO_SLIDES);
   const [heroIndex, setHeroIndex] = useState(0);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [feedItems, setFeedItems] = useState(restored?.feedItems ?? []);
   const [popularProducts, setPopularProducts] = useState(restored?.popularProducts ?? []);
   const [newProducts, setNewProducts] = useState(restored?.newProducts ?? []);
   const [brandList, setBrandList] = useState(restored?.brandList ?? []);
   const [activeTab, setActiveTab] = useState('recommend');
   const [wishlistedIds, setWishlistedIds] = useState([]);
-  const [selectedPost, setSelectedPost] = useState(null);
 
-  const handleProductGridClick = () => save({ feedItems, popularProducts, newProducts, brandList });
+  const handleProductGridClick = () => save({ popularProducts, newProducts, brandList });
 
   useEffect(() => {
     ListBanner()
@@ -87,18 +67,9 @@ function App() {
   }, [user]);
 
   useEffect(() => {
-    const showDummyPosts = () => USE_DUMMY_FALLBACK && setFeedItems(dummyPosts.slice(0, 12).map(mapFeedItem));
     const showDummyProducts = () => USE_DUMMY_FALLBACK && setPopularProducts(dummyProducts.slice(0, 12).map(mapProduct));
     const showDummyNew = () => USE_DUMMY_FALLBACK && setNewProducts([...dummyProducts].reverse().slice(0, 5).map(mapProduct));
     const showDummyBrands = () => USE_DUMMY_FALLBACK && setBrandList(dummyBrands.slice(0, 6));
-
-    ListPost('', 0, 12)
-      .then(res => {
-        const posts = res.data?.content || [];
-        if (posts.length > 0) setFeedItems(posts.map(mapFeedItem));
-        else showDummyPosts();
-      })
-      .catch(showDummyPosts);
 
     ListProduct('', null, 0, 12)
       .then(res => {
@@ -163,7 +134,6 @@ function App() {
     return style;
   };
 
-  const visibleFeed = feedItems.slice(0, 5);
   const visibleProducts = popularProducts.slice(0, 10);
 
   // 섹션 제목 (왼쪽: 제목+부제, 오른쪽: 더보기)
@@ -186,9 +156,6 @@ function App() {
     <div className="app">
       <Navbar onLoginClick={() => setShowAuthModal(true)} />
       {showAuthModal && <AuthModal onClose={() => setShowAuthModal(false)} />}
-      {selectedPost && (
-        <PostDetailPanel post={selectedPost} onClose={() => setSelectedPost(null)} />
-      )}
 
       {/* 하위 탭 */}
       <div className="main-tabs">
@@ -255,16 +222,6 @@ function App() {
         <div className="main-grid" onClickCapture={handleProductGridClick}>
           {newProducts.map(product => (
             <ProductCard key={product.id} product={product} isWished={wishlistedIds.includes(product.id)} />
-          ))}
-        </div>
-      </section>
-
-      {/* 스타일 피드 */}
-      <section className="main-section" id="section-style">
-        <SectionHeader title="스타일 피드" subtitle="다른 사람들의 코디를 구경해보세요" moreTo="/style" />
-        <div className="main-grid">
-          {visibleFeed.map(item => (
-            <StyleCard key={item.id} card={item} portrait onClick={() => setSelectedPost(item)} />
           ))}
         </div>
       </section>

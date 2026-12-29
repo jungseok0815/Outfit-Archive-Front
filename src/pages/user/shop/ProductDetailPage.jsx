@@ -6,8 +6,6 @@ import AuthModal from "../auth/AuthPage";
 import { GetProduct, ListProductReview } from "../../../api/user/product";
 import { RecordProductView } from "../../../api/user/productView";
 import { CheckWishlist, ToggleWishlist } from "../../../api/user/wishlist";
-import { ListPostByProduct } from "../../../api/user/post";
-import PostDetailPanel from "../../user/mypage/PostDetailPanel";
 import { GetSimilarProducts } from "../../../api/user/recommend";
 import { useAuth } from "../../../store/context/UserContext";
 import { useScrollTopOnOpen } from "../../../utils/pageSnapshot";
@@ -40,8 +38,6 @@ function ProductDetail({ productId }) {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [reviews, setReviews] = useState([]);
   const [wishlisted, setWishlisted] = useState(false);
-  const [productPosts, setProductPosts] = useState([]);
-  const [selectedPost, setSelectedPost] = useState(null);
   const [selectedSize, setSelectedSize] = useState(null);
   const [similarProducts, setSimilarProducts] = useState([]);
 
@@ -62,12 +58,6 @@ function ProductDetail({ productId }) {
         .catch(() => {});
     }
   }, [productId, user]);
-
-  useEffect(() => {
-    ListPostByProduct(productId, 0, 12)
-      .then(res => setProductPosts(res.data.content || []))
-      .catch(() => {});
-  }, [productId]);
 
   useEffect(() => {
     if (!user || !productId) return;
@@ -321,13 +311,6 @@ function ProductDetail({ productId }) {
           </div>
         </div>
 
-        {selectedPost && (
-          <PostDetailPanel
-            post={selectedPost}
-            onClose={() => setSelectedPost(null)}
-          />
-        )}
-
         {/* 상품 후기 */}
         <div className="review-section" id="product-reviews">
           <div className="review-section-header">
@@ -386,42 +369,6 @@ function ProductDetail({ productId }) {
                     <strong className="product-similar-price">{p.productPrice?.toLocaleString()}원</strong>
                   </div>
                 </Link>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* 이 상품을 담은 게시글 */}
-        {productPosts.length > 0 && (
-          <div className="product-posts-section">
-            <div className="product-posts-header">
-              <h2 className="product-posts-title">
-                이 상품을 담은 게시글 <span className="product-posts-count">{productPosts.length}</span>
-              </h2>
-            </div>
-            <div className="product-posts-grid">
-              {productPosts.map(post => (
-                <div
-                  key={post.id}
-                  className="product-post-card"
-                  onClick={() => setSelectedPost(post)}
-                >
-                  <div className="product-post-thumb">
-                    {post.images?.length > 0 ? (
-                      <img src={post.images[0].imgPath} alt={post.title} />
-                    ) : (
-                      <div className="product-post-thumb-empty" />
-                    )}
-                  </div>
-                  <div className="product-post-info">
-                    <span className="product-post-user">{post.userNm}</span>
-                    <p className="product-post-title-text">{post.title}</p>
-                    <div className="product-post-meta">
-                      <span>♥ {post.likeCount || 0}</span>
-                      <span>💬 {post.commentCount || 0}</span>
-                    </div>
-                  </div>
-                </div>
               ))}
             </div>
           </div>

@@ -81,7 +81,7 @@ function AuthModal({ onClose }) {
                     </div>
                 </div>
                 <div className="auth-footer">
-                    <p>패션 커뮤니티에 참여하세요</p>
+                    <p>OUTFIT ARCHIVE에 오신 것을 환영합니다</p>
                 </div>
             </div>
         </div>

@@ -5,7 +5,7 @@
 // ※ 관리자 API(/api/admin/*)는 mock 모드에서도 항상 실제 서버로 요청합니다.
 // ※ 화면 확인용이라 조회만 더미 데이터를 돌려줍니다.
 //   등록/수정/삭제 요청은 성공(200)만 응답하고 데이터는 바뀌지 않습니다.
-// ※ SSE(EventSource)는 axios를 거치지 않아 mock되지 않습니다 (자동 수집 진행, 알림).
+// ※ SSE(EventSource)는 axios를 거치지 않아 mock되지 않습니다 (자동 수집 진행).
 import axios from 'axios';
 import * as db from './mockData';
 
@@ -47,7 +47,7 @@ const readBody = (data) => {
   try { return JSON.parse(data); } catch { return {}; }
 };
 
-// 사용자 화면용: 숨김 제외 상품, 정렬, 팔로우 사용자 목록
+// 사용자 화면용: 숨김 제외 상품, 정렬
 const visibleProducts = () => db.products.filter((p) => !p.hidden);
 
 const sortProducts = (list, sortBy = 'popular') => {
@@ -64,9 +64,6 @@ const sortProducts = (list, sortBy = 'popular') => {
 // category 파라미터: 카테고리 이름(TOP 등) 또는 id 모두 허용
 const matchCategory = (product, category) =>
   !category || String(product.category?.id) === String(category) || String(product.category?.name).toLowerCase() === String(category).toLowerCase();
-
-const followUsers = (ids) => ids.map((id) => db.users.find((u) => u.id === id))
-  .map(({ id, userId, userNm, profileImgNm }) => ({ id, userId, userNm, profileImgNm }));
 
 // ── 라우트: [method, path 패턴, handler({ params, body, match })] ───
 const routes = [
@@ -116,41 +113,6 @@ const routes = [
     return ok(visibleProducts().slice().reverse().slice(page * limit, page * limit + limit).map((p) => db.toRecommend(p, 'AI가 고른 취향 저격 상품')));
   }],
 
-  // 스타일 게시글
-  ['get', '/api/usr/post/list', ({ params }) => ok(toPage(
-    db.posts.filter((p) => includesKw(p.title, params.keyword) || includesKw(p.content, params.keyword)), params.page, params.size || 10,
-  ))],
-  ['get', '/api/usr/post/search', ({ params }) => ok(toPage(
-    db.posts.filter((p) => includesKw(p.title, params.keyword) || p.products.some((pr) => includesKw(pr.brandNm, params.keyword))),
-    params.page, params.size || 12,
-  ))],
-  ['get', '/api/usr/post/my', ({ params }) => ok(toPage(db.posts.filter((p) => p.userId === db.me.id), params.page, params.size || 10))],
-  ['get', '/api/usr/post/user/:userId', ({ params, match }) => ok(toPage(db.posts.filter((p) => String(p.userId) === match.userId), params.page, params.size || 100))],
-  ['get', '/api/usr/post/product/:productId', ({ params, match }) => ok(toPage(
-    db.posts.filter((p) => p.products.some((pr) => String(pr.id) === match.productId)), params.page, params.size || 12,
-  ))],
-  ['get', '/api/usr/post/like/status', ({ params }) => {
-    const post = db.posts.find((p) => String(p.id) === String(params.postId));
-    return ok({ liked: post?.liked || false, likeCount: post?.likeCount || 0 });
-  }],
-  ['get', '/api/usr/post/like/users', () => ok(db.users.slice(1, 6).map((u) => ({ userId: u.id, userNm: u.userNm, profileImgNm: u.profileImgNm })))],
-  ['get', '/api/usr/post/comment/list', ({ params }) => ok(toPage(
-    db.comments.filter((c) => String(c.postId) === String(params.postId)), params.page, params.size || 10,
-  ))],
-
-  // 프로필 / 팔로우
-  ['get', '/api/usr/profile/:id', ({ match }) => {
-    const user = db.users.find((u) => String(u.id) === match.id);
-    if (!user) return fail(404, '사용자를 찾을 수 없습니다.');
-    const { authName, ...profile } = user;
-    return ok({ ...profile, point: user.id === db.me.id ? db.myPoint : 0, followerCount: db.follows.followers.length,
-      followingCount: db.follows.followings.length, postCount: db.posts.filter((p) => p.userId === user.id).length });
-  }],
-  ['get', '/api/usr/follow/:userId/count', () => ok({ followerCount: db.follows.followers.length, followingCount: db.follows.followings.length })],
-  ['get', '/api/usr/follow/:userId/followers', () => ok(followUsers(db.follows.followers))],
-  ['get', '/api/usr/follow/:userId/followings', () => ok(followUsers(db.follows.followings))],
-  ['get', '/api/usr/follow/:targetId/status', ({ match }) => ok({ following: db.follows.followings.includes(Number(match.targetId)) })],
-
   // 마이페이지: 주문 / 포인트 / 쿠폰 / 배송지 / 위시리스트
   ['get', '/api/usr/order/my', ({ params }) => ok(toPage(db.myOrders, params.page, params.size || 20))],
   ['get', '/api/usr/point', () => ok({ point: db.myPoint })],
@@ -159,10 +121,6 @@ const routes = [
   ['get', '/api/usr/address/list', () => ok(db.addresses)],
   ['get', '/api/usr/wishlist', ({ params }) => ok(toPage(db.wishlist, params.page, params.size || 20))],
   ['get', '/api/usr/wishlist/status', ({ params }) => ok({ wished: db.wishlist.some((w) => String(w.productId) === String(params.productId)) })],
-
-  // 알림
-  ['get', '/api/usr/notification/list', () => ok(db.notifications)],
-  ['get', '/api/usr/notification/unread-count', () => ok({ unreadCount: db.notifications.filter((n) => !n.read).length })],
 ];
 
 // "/api/usr/review/product/:productId" 같은 패턴을 정규식으로 변환

@@ -1,7 +1,7 @@
 // 관리자 화면 확인용 더미 데이터 (개발 서버 + mock 모드에서만 사용)
 // 응답 형태는 백엔드 DTO 기준 (src/api 주석 참고)
 
-import { productIllust, postIllust, brandBannerIllust, brandLogoIllust, ITEM_COLORS } from './mockIllust';
+import { productIllust, brandBannerIllust, brandLogoIllust, ITEM_COLORS } from './mockIllust';
 
 // ── 이미지: 외부 요청 없이 SVG data URI로 생성 ─────────────────
 export const placeholderImg = (text, bg = '#e5e7eb', fg = '#6b7280', w = 400, h = 400) => {
@@ -176,46 +176,6 @@ export const users = NAMES.map((userNm, i) => ({
 }));
 export const me = users[0];
 
-// ── 스타일 게시글 ───────────────────────────────────────
-const POST_TITLES = ['오늘의 출근룩', '주말 카페 코디', '가을 레이어드', '올블랙 데일리', '셔츠 하나로 끝', '첫 코트 개시', '데님 온 데님', '여행 갈 때 입은 옷'];
-const POST_CONTENTS = ['편하면서도 깔끔하게 입고 싶을 때 자주 꺼내는 조합이에요.', '핏이 너무 좋아서 같은 제품 색만 다르게 하나 더 샀어요.', '사이즈는 평소보다 한 치수 크게 입었습니다.', '날씨 쌀쌀해져서 꺼낸 아우터. 보온성 좋아요.'];
-export const posts = [];
-for (let i = 0; i < 24; i += 1) {
-  const user = pick(users, i % 7);
-  const tagged = [pick(products, i * 3), pick(products, i * 3 + 7)].filter((p, idx, arr) => arr.indexOf(p) === idx);
-  posts.push({
-    id: i + 1,
-    title: pick(POST_TITLES, i),
-    content: pick(POST_CONTENTS, i),
-    userId: user.id,
-    userNm: user.userNm,
-    profileImgNm: user.profileImgNm,
-    images: [0, 1].slice(0, i % 3 === 0 ? 2 : 1).map((k) => ({
-      id: i * 10 + k, imgPath: postIllust(i, pick(PALETTE, i + k)), imgNm: `post${i}-${k}.png`, imgOriginNm: `post${i}-${k}.png`,
-    })),
-    products: tagged.map((p) => ({ id: p.id, productNm: p.productNm, productPrice: p.productPrice, category: p.category, brandNm: p.brandNm })),
-    likeCount: randInt(0, 120),
-    commentCount: 0,
-    liked: i % 4 === 0,
-    createdAt: daysAgo(i * 2 + 1),
-    updatedAt: null,
-  });
-}
-
-export const comments = [];
-posts.forEach((post, pi) => {
-  const count = pi % 5 === 4 ? 0 : randInt(1, 6);
-  for (let c = 0; c < count; c += 1) {
-    const user = pick(users, pi + c + 1);
-    comments.push({ id: comments.length + 1, postId: post.id, userId: user.id, userNm: user.userNm,
-      content: pick(['코디 정보 감사해요!', '핏 너무 예뻐요', '이거 사이즈 뭐 입으셨어요?', '저도 같은 거 샀는데 잘 어울리네요', '색감 최고'], c + pi), createdAt: daysAgo(pi * 2), updatedAt: null });
-  }
-  post.commentCount = count;
-});
-
-// ── 팔로우 ───────────────────────────────────────────────
-export const follows = { followers: users.slice(1, 7).map((u) => u.id), followings: users.slice(2, 6).map((u) => u.id) };
-
 // ── 내 주문 (ResponseUserOrderDto) ──────────────────────────
 export const myOrders = [0, 1, 2, 3, 4, 5].map((i) => {
   const product = pick(products, i * 4 + 1);
@@ -276,13 +236,6 @@ export const wishlist = [2, 5, 9, 14, 21].map((pid, i) => {
   const p = products[pid - 1];
   return { wishlistId: i + 1, productId: p.id, productNm: p.productNm, productPrice: p.productPrice, brandNm: p.brandNm, imgPath: p.images[0].imgPath };
 });
-
-// ── 알림 ─────────────────────────────────────────────────
-export const notifications = [
-  { id: 1, type: 'LIKE', message: `${users[1].userNm}님이 회원님의 게시글을 좋아합니다.`, postId: 1, read: false, createdAt: daysAgo(0, 10), senderNm: users[1].userNm, senderProfileImg: users[1].profileImgNm },
-  { id: 2, type: 'COMMENT', message: `${users[2].userNm}님이 댓글을 남겼습니다: 핏 너무 예뻐요`, postId: 1, read: false, createdAt: daysAgo(1, 18), senderNm: users[2].userNm, senderProfileImg: users[2].profileImgNm },
-  { id: 3, type: 'FOLLOW', message: `${users[3].userNm}님이 회원님을 팔로우합니다.`, postId: null, read: true, createdAt: daysAgo(3, 9), senderNm: users[3].userNm, senderProfileImg: users[3].profileImgNm },
-];
 
 // ── 추천 / 유사 상품 ─────────────────────────────────────
 const avgRatingOf = (productId) => {

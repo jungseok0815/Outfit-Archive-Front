@@ -23,13 +23,6 @@ export const UpdateUser = (updateForm) => {
     return api.put("/api/usr/update", updateForm);
 }
 
-// 유저 프로필 조회
-// 요청: path userId
-// 응답: { id, userId, userNm, userAge, bio, profileImgNm, point, followerCount, followingCount, postCount }
-export const GetUserProfile = (userId) => {
-    return api.get(`/api/usr/profile/${userId}`);
-}
-
 // 로그아웃 - 서버측 쿠키 삭제 + Redis Refresh Token 삭제
 // 요청: 없음
 // 응답: 없음 (204)

@@ -25,7 +25,7 @@
   /* SHOP / 브랜드 / 검색 */
   .app .shop-grid { grid-template-columns: repeat(4, 1fr); }
 
-  /* 상품 상세: 이 상품을 담은 게시글 */
+  /* 상품 상세: 비슷한 상품 */
   .app .product-posts-grid { grid-template-columns: repeat(4, 1fr); }
 }
 
@@ -55,18 +55,12 @@
   .app .main-brand-grid { grid-template-columns: repeat(3, 1fr); }
   .app .main-shortcuts { gap: 12px; }
 
-  /* 페이지 제목 (SHOP / STYLE) */
+  /* 페이지 제목 (SHOP) */
   .app .shop-title,
-  .app .style-page-title,
   .app .brand-list-title { font-size: 28px; }
 
   /* SHOP / 브랜드 / 검색 */
   .app .shop-grid { grid-template-columns: repeat(3, 1fr); }
-
-  /* STYLE */
-  .app .style-grid { grid-template-columns: repeat(3, 1fr); }
-  .app .style-shortcuts { gap: 28px; }
-  .app .style-shortcut-thumb { width: 84px; height: 84px; }
 
   /* 상품 상세 (900px 이하 1단 전환은 ProductDetailPage.css에 있음) */
   .app .product-posts-grid { grid-template-columns: repeat(3, 1fr); }
@@ -77,7 +71,6 @@
 
   /* 마이페이지 (900px 이하 메뉴 위로 쌓기는 MyPage.css에 있음) */
   .app .mypage-layout.has-sidebar { grid-template-columns: 170px 1fr; gap: 32px; }
-  .app .mypage-main > .mypage-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
 
@@ -195,10 +188,8 @@
 
   /* 페이지 제목 */
   .app .shop-header,
-  .app .style-header,
   .app .brand-list-header { padding: 20px 0 16px; }
   .app .shop-title,
-  .app .style-page-title,
   .app .brand-list-title { font-size: 24px; }
 
   /* SHOP / 브랜드 / 검색 공통 그리드 */
@@ -209,14 +200,6 @@
   .app .shop-sort { overflow-x: auto; scrollbar-width: none; }
   .app .shop-sort-btn { flex-shrink: 0; font-size: 13px; padding: 0 10px; }
   .app .shop-sort-btn:first-child { padding-left: 0; }
-
-  /* STYLE */
-  .app .style-grid { grid-template-columns: repeat(2, 1fr); gap: 16px 10px; }
-  .app .style-shortcuts { gap: 16px; padding: 18px 0 16px; }
-  .app .style-shortcut-thumb { width: 64px; height: 64px; }
-  .app .style-shortcut-label { font-size: 12px; }
-  .app .style-toolbar { flex-direction: column; align-items: stretch; gap: 10px; }
-  .app .style-search-bar { max-width: none; }
 
   /* 상품 상세 */
   .app .detail-container { padding: 12px 0 48px; }
@@ -248,7 +231,6 @@
   .app .mypage-main > .mypage-profile { padding: 18px 16px; gap: 16px; margin-bottom: 20px; }
   .app .mypage-avatar-wrap { width: 64px; height: 64px; }
   .app .mypage-content-title { font-size: 18px; padding-bottom: 12px; }
-  .app .mypage-main > .mypage-grid { gap: 4px; }
 }
 
 
@@ -265,11 +247,3 @@
 }
 
 
-/* =====================================================================
-   모달 · 패널 (페이지 바깥 위치에 그려질 수 있어 .app 없이 지정)
-   ===================================================================== */
-
-/* 게시글 상세 패널: 작은 모바일에서 전체 폭 */
-@media (max-width: 479px) {
-  .detail-panel { width: 100%; }
-}

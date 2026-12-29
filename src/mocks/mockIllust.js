@@ -1,6 +1,5 @@
 // 더미 데이터용 일러스트 이미지 (외부 요청 없이 SVG data URI로 생성)
 // - productIllust: 상품 종류별 아이템 그림 (정사각형)
-// - postIllust:    스타일 게시글용 코디 인물 그림 (세로형 4:5)
 
 const toDataUri = (svg) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 
@@ -81,63 +80,6 @@ export const productIllust = (type, bg, color, view = 'front') => {
     <rect width="400" height="400" fill="${bg}"/>
     <ellipse cx="200" cy="352" rx="130" ry="12" fill="#000" opacity="0.06"/>
     <g transform="${PRODUCT_VIEWS[view] || ''}">${shape}</g>
-  </svg>`);
-};
-
-// ── 스타일 게시글 (코디 인물) ─────────────────────────────
-// outfit: { top, bottom, shoes, coat?, skirt?, hair, longHair? }
-const figure = (o) => {
-  const skin = '#ecc9a6';
-  const hair = o.longHair
-    ? `<path d="M248 178 Q246 108 300 108 Q354 108 352 178 L360 280 L330 280 L330 190 L270 190 L270 280 L240 280 Z" fill="${o.hair}"/>`
-    : `<path d="M252 170 Q250 112 300 112 Q350 112 348 170 Q340 140 300 138 Q262 140 252 170 Z" fill="${o.hair}"/>`;
-  const bottom = o.skirt
-    ? `<rect x="250" y="590" width="34" height="62" fill="${skin}"/><rect x="316" y="590" width="34" height="62" fill="${skin}"/>
-       <path d="M216 428 L384 428 L420 600 L180 600 Z" fill="${o.bottom}"/>`
-    : `<path d="M212 428 L388 428 L378 646 L314 646 L300 486 L286 646 L222 646 Z" fill="${o.bottom}"/>
-       <path d="M254 440 L250 640 M346 440 L350 640" stroke="${shade(o.bottom, -20)}" stroke-width="3"/>`;
-  const top = `
-    <path d="M222 238 L182 420 L208 426 L242 300 Z" fill="${o.top}"/>
-    <path d="M378 238 L418 420 L392 426 L358 300 Z" fill="${o.top}"/>
-    <circle cx="195" cy="432" r="13" fill="${skin}"/><circle cx="405" cy="432" r="13" fill="${skin}"/>
-    <path d="M220 236 L380 236 L398 432 L202 432 Z" fill="${o.top}"/>
-    <path d="M276 236 Q300 262 324 236" fill="none" stroke="${shade(o.top, -25)}" stroke-width="4"/>`;
-  const coat = o.coat ? `
-    <path d="M216 232 L176 452 L206 458 L242 300 Z" fill="${o.coat}"/>
-    <path d="M384 232 L424 452 L394 458 L358 300 Z" fill="${o.coat}"/>
-    <path d="M216 232 L276 232 L300 300 L280 560 L192 560 Z" fill="${o.coat}"/>
-    <path d="M384 232 L324 232 L300 300 L320 560 L408 560 Z" fill="${o.coat}"/>
-    <path d="M276 232 L300 300 L268 330 L252 240 Z M324 232 L300 300 L332 330 L348 240 Z" fill="${shade(o.coat, -22)}"/>` : '';
-  return `
-    ${o.longHair ? hair : ''}
-    <rect x="286" y="206" width="28" height="36" fill="${skin}"/>
-    <circle cx="300" cy="170" r="48" fill="${skin}"/>
-    ${o.longHair ? '' : hair}
-    ${bottom}
-    <rect x="214" y="644" width="80" height="22" rx="11" fill="${o.shoes}"/>
-    <rect x="306" y="644" width="80" height="22" rx="11" fill="${o.shoes}"/>
-    ${top}
-    ${coat}`;
-};
-
-export const POST_OUTFITS = [
-  { top: '#f4efe6', bottom: '#2b3a5c', shoes: '#1f1f1f', hair: '#2a1d15' },                                   // 출근룩
-  { top: '#c9b08a', bottom: '#5b7db1', shoes: '#f4efe6', hair: '#5a3a22', longHair: true },                  // 카페 코디
-  { top: '#f4efe6', bottom: '#2b2b2b', shoes: '#5a3a22', coat: '#b8956a', hair: '#2a1d15' },                 // 레이어드
-  { top: '#2b2b2b', bottom: '#1f1f1f', shoes: '#111111', hair: '#111111', longHair: true },                  // 올블랙
-  { top: '#a9c4e0', bottom: '#d9cbb0', shoes: '#f4efe6', hair: '#3b2a1e' },                                   // 셔츠
-  { top: '#2b3a5c', bottom: '#3f4a5a', shoes: '#1f1f1f', coat: '#8c8f96', hair: '#2a1d15', longHair: true }, // 첫 코트
-  { top: '#6f93c4', bottom: '#3d5f91', shoes: '#f4efe6', hair: '#5a3a22' },                                   // 데님 온 데님
-  { top: '#7a8f6b', bottom: '#efe6d2', shoes: '#8a5340', hair: '#3b2a1e', longHair: true, skirt: true },     // 여행
-];
-
-export const postIllust = (outfitIndex, bg, accent = '#ffffff') => {
-  const o = POST_OUTFITS[outfitIndex % POST_OUTFITS.length];
-  return toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750" viewBox="0 0 600 750">
-    <rect width="600" height="750" fill="${bg}"/>
-    <circle cx="300" cy="360" r="230" fill="${accent}" opacity="0.45"/>
-    <ellipse cx="300" cy="672" rx="170" ry="16" fill="#000" opacity="0.07"/>
-    ${figure(o)}
   </svg>`);
 };
 

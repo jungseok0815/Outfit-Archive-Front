@@ -30,7 +30,6 @@ function Navbar({ onLoginClick }) {
         <div className="navbar-right">
           <nav className="nav-links">
             <NavLink to="/" end>HOME</NavLink>
-            <NavLink to="/style">STYLE</NavLink>
             <NavLink to="/shop">SHOP</NavLink>
           </nav>
           <Link to="/search" className="navbar-icon-btn" aria-label="검색">

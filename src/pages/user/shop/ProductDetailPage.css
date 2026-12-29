@@ -38,10 +38,6 @@
   position: sticky;
   top: 120px;
   padding-right: 40px;
-  /* PostDetailPanel.css의 같은 클래스(.detail-carousel) 스타일 무효화 */
-  aspect-ratio: auto;
-  background: none;
-  overflow: visible;
 }
 
 .detail-content > .detail-info {
@@ -569,7 +565,7 @@
   cursor: pointer;
 }
 
-/* 이 상품을 담은 게시글 섹션 */
+/* 비슷한 상품 섹션 */
 .product-posts-section {
   margin-top: 48px;
   padding-top: 32px;
@@ -585,13 +581,6 @@
   font-weight: 700;
   color: #1a1a1a;
   margin: 0;
-}
-
-.product-posts-count {
-  font-size: 15px;
-  font-weight: 600;
-  color: #aaa;
-  margin-left: 6px;
 }
 
 .product-posts-grid {
@@ -658,14 +647,7 @@
   white-space: nowrap;
 }
 
-.product-post-meta {
-  display: flex;
-  gap: 10px;
-  font-size: 11px;
-  color: #999;
-}
-
-/* 비슷한 상품 (게시글 카드와 같은 모양) */
+/* 비슷한 상품 카드 */
 .product-similar-card {
   color: inherit;
   text-decoration: none;
