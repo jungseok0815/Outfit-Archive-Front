@@ -29,7 +29,7 @@ function HeroBanner({ slides, index, onIndexChange, onSlideClick }) {
           >
             {slide.imgPath && <div className="hero-slide-dim" />}
             <div className="hero-slide-content">
-              <h1>{slide.title}{slide.highlight && <span>{slide.highlight}</span>}</h1>
+              <h1>{slide.title}</h1>
               {slide.description && <p>{slide.description}</p>}
             </div>
           </div>

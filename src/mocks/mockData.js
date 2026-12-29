@@ -153,9 +153,9 @@ products.forEach((product, pi) => {
 
 // ── 배너 ─────────────────────────────────────────────────
 export const banners = [
-  { id: 1, title: '2026 F/W 컬렉션', highlight: 'NEW SEASON', description: '이번 시즌 새로 들어온 아우터를 만나보세요.', buttonText: '보러가기', buttonUrl: '/shop', sortOrder: 1, active: true, imgPath: '/images/banner/banner-fw.svg' },
-  { id: 2, title: '윈터 세일 최대 40%', highlight: 'SALE', description: '인기 상품 한정 수량 할인.', buttonText: '세일 상품', buttonUrl: '/shop?sort=sale', sortOrder: 2, active: true, imgPath: '/images/banner/banner-sale.svg' },
-  { id: 3, title: '브랜드 위크: Mono Basic', highlight: 'BRAND', description: '브랜드 위크 기간 한정 혜택.', buttonText: '브랜드관', buttonUrl: '/brand/2', sortOrder: 3, active: false, imgPath: '/images/banner/banner-style.svg' },
+  { id: 1, title: '2026 F/W 컬렉션', description: '이번 시즌 새로 들어온 아우터를 만나보세요.', buttonUrl: '/shop', sortOrder: 1, active: true, imgPath: '/images/banner/banner-fw.svg' },
+  { id: 2, title: '윈터 세일 최대 40%', description: '인기 상품 한정 수량 할인.', buttonUrl: '/shop?sort=sale', sortOrder: 2, active: true, imgPath: '/images/banner/banner-sale.svg' },
+  { id: 3, title: '브랜드 위크: Mono Basic', description: '브랜드 위크 기간 한정 혜택.', buttonUrl: '/brand/2', sortOrder: 3, active: false, imgPath: '/images/banner/banner-style.svg' },
 ];
 
 // 날짜 헬퍼 (마이페이지 쿠폰 유효기간에 사용)

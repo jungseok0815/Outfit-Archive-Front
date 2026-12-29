@@ -12,7 +12,7 @@ import StatusBadge from '../../../components/common/StatusBadge/StatusBadge';
 
 const PAGE_SIZE = 10;
 
-const EMPTY_FORM = { title: '', highlight: '', description: '', buttonText: '', buttonUrl: '', sortOrder: 1, active: true };
+const EMPTY_FORM = { title: '', description: '', buttonUrl: '', sortOrder: 1, active: true };
 
 /* 배너 미리보기 모달: 메인과 같은 HeroBanner를 데스크톱 실제 크기로 그린 뒤 모달 폭에 맞게 축소 */
 const BannerPreviewModal = ({ preview, onClose }) => {
@@ -107,9 +107,7 @@ const BannerManagement = ({ registerTrigger }) => {
         setEditTarget(banner);
         setForm({
             title: banner.title || '',
-            highlight: banner.highlight || '',
             description: banner.description || '',
-            buttonText: banner.buttonText || '', // 화면에서는 쓰지 않음. 서버에 저장된 값만 유지
             buttonUrl: banner.buttonUrl || '',
             sortOrder: banner.sortOrder ?? 1,
             active: banner.active ?? true,
@@ -295,20 +293,12 @@ const BannerManagement = ({ registerTrigger }) => {
 
                         {/* 텍스트 필드 */}
                         <div className="banner-mgmt-form-grid">
-                            <div className="banner-mgmt-field">
+                            <div className="banner-mgmt-field banner-mgmt-field--full">
                                 <label>제목</label>
                                 <input
                                     value={form.title}
                                     onChange={e => setForm(p => ({ ...p, title: e.target.value }))}
-                                    placeholder="예) Define Your"
-                                />
-                            </div>
-                            <div className="banner-mgmt-field">
-                                <label>강조 텍스트</label>
-                                <input
-                                    value={form.highlight}
-                                    onChange={e => setForm(p => ({ ...p, highlight: e.target.value }))}
-                                    placeholder="예) Style"
+                                    placeholder="예) 겨울 신상품"
                                 />
                             </div>
                             <div className="banner-mgmt-field banner-mgmt-field--full">
@@ -416,9 +406,6 @@ const BannerManagement = ({ registerTrigger }) => {
                                     <td>
                                         <div className="banner-mgmt-title-cell">
                                             <span className="banner-mgmt-title">{banner.title}</span>
-                                            {banner.highlight && (
-                                                <span className="banner-mgmt-highlight">{banner.highlight}</span>
-                                            )}
                                         </div>
                                     </td>
                                     <td className="banner-mgmt-desc">{banner.description}</td>

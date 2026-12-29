@@ -373,16 +373,6 @@
     color: #1a1a1a;
 }
 
-.banner-mgmt-highlight {
-    background: #f0f0f0;
-    color: #555;
-    font-size: 11px;
-    padding: 2px 7px;
-    border-radius: 4px;
-    font-weight: 500;
-    white-space: nowrap;
-}
-
 .banner-mgmt-desc {
     color: #666;
     max-width: 220px;

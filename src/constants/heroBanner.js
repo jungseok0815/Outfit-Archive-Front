@@ -11,7 +11,6 @@ export const DEFAULT_HERO_SLIDES = [
   {
     id: 'default-1',
     title: 'OUTFIT ARCHIVE',
-    highlight: 'STYLE',
     description: '오늘의 스타일을 완성할 상품을 만나보세요.',
     buttonUrl: '/shop',
     imgPath: '/images/banner/banner-style.svg',
@@ -20,7 +19,6 @@ export const DEFAULT_HERO_SLIDES = [
   {
     id: 'default-2',
     title: 'NEW ARRIVALS',
-    highlight: 'SHOP',
     description: '이번 시즌 새로 들어온 상품을 만나보세요.',
     buttonUrl: '/shop',
     imgPath: '/images/banner/banner-shop.svg',
