@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import AdminSearch from "../../../components/admin/AdminSearch/AdminSearch";
 import ProductItemCard from "../../../components/admin/product/ProductItemCard";
 import BulkUploadGuide from "../../../components/admin/product/BulkUploadGuide";
+import BulkUploadResult from "../../../components/admin/product/BulkUploadResult";
 import ProducttModal from "../../../components/common/Modal/ProductModal"
 import "../../../styles/admin/productManagement/ProductManagement.css"
 import { toast } from "react-toastify";
@@ -12,6 +13,18 @@ import Pagination from '../../../components/common/Pagination/Pagination';
 import { FileSpreadsheet, Plus, Trash2 } from 'lucide-react';
 
 const PAGE_SIZE = 24;
+
+// 일괄 등록 요청 자체가 실패했을 때의 안내 (행별 실패는 정상 응답의 failures로 온다)
+const getBulkErrorMessage = (err) => {
+  const msg = err?.response?.data?.msg;
+  if (msg) return msg;
+  const status = err?.response?.status;
+  if (status === 413) return 'ZIP 파일이 너무 큽니다. 상품을 나눠서 올려주세요.';
+  if (!status || status === 504) {
+    return '서버의 응답을 받지 못했습니다. 등록은 계속 진행 중일 수 있습니다.\n잠시 후 상품 목록을 확인하고, 빠진 상품이 있으면 같은 ZIP을 다시 올려주세요. 이미 등록된 상품은 자동으로 건너뜁니다.';
+  }
+  return `일괄 등록에 실패했습니다. (오류 코드 ${status})`;
+};
 
 const ProductManagement = ({ user }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -24,6 +37,8 @@ const ProductManagement = ({ user }) => {
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [bulkResult, setBulkResult] = useState(null); // 마지막 일괄 등록 결과 (창을 닫아도 다시 볼 수 있게 유지)
+  const [resultOpen, setResultOpen] = useState(false);
   const excelInputRef = useRef(null);
 
   const [totalProducts, setTotalProducts] = useState(0);
@@ -128,18 +143,23 @@ const ProductManagement = ({ user }) => {
   };
 
 
+  const showBulkResult = (result) => {
+    setBulkResult(result);
+    setResultOpen(true);
+  };
+
   const handleExcelUpload = (e) => {
     const file = e.target.files[0];
     if (!file) return;
     setUploading(true);
     BulkInsertProduct(file)
       .then(res => {
-        toast.success(res.data);
+        showBulkResult({ ...res.data, fileName: file.name });
         // 새 상품은 최신순 첫 페이지에 나오므로 1페이지로 이동해 다시 조회
         setCurrentPage(1);
         setUpdateProduct(true);
       })
-      .catch(err => toast.error(err?.response?.data?.msg || '일괄 등록에 실패했습니다.'))
+      .catch(err => showBulkResult({ error: getBulkErrorMessage(err), fileName: file.name }))
       .finally(() => setUploading(false));
     e.target.value = '';
   };
@@ -164,6 +184,9 @@ const ProductManagement = ({ user }) => {
         </button>
         <input ref={excelInputRef} type="file" accept=".zip" hidden onChange={handleExcelUpload}/>
         <button type="button" className="pm-btn-guide" onClick={() => setGuideOpen(true)} aria-label="ZIP 파일 구성 방법 보기" title="ZIP 파일 구성 방법">?</button>
+        {bulkResult && (
+          <button type="button" className="admin-btn admin-btn--secondary" onClick={() => setResultOpen(true)}>최근 등록 결과</button>
+        )}
         </div>
       </div>
 
@@ -218,6 +241,7 @@ const ProductManagement = ({ user }) => {
         />
       )}
 
+      <BulkUploadResult isOpen={resultOpen} onClose={() => setResultOpen(false)} result={bulkResult} />
       <BulkUploadGuide isOpen={guideOpen} onClose={() => setGuideOpen(false)} />
       <ConfirmModal
         isOpen={bulkDeleteOpen}

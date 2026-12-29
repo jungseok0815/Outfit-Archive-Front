@@ -52,7 +52,8 @@ export const HideProduct = (productId) => {
 // 상품 일괄 등록 (엑셀 + 이미지가 담긴 zip 업로드)
 // 요청(multipart): { file(zip) }  (브랜드는 로그인한 PARTNER의 브랜드로 등록)
 //   엑셀 컬럼: productNm, productCode, productPrice, sizes, category, imageFile
-// 응답: 문자열 "N개 상품이 등록되었습니다."
+// 응답: { total, registered, failures: [{ rowNumber, productNm, productCode, type, reasons: [문자열] }] }
+//   문제가 있는 행만 빼고 등록. type: DATA(엑셀 오류) | IMAGE(이미지 탈락) | ALREADY_REGISTERED(이미 등록된 상품코드)
 export const BulkInsertProduct = (zipFile) => {
     const form = new FormData();
     form.append('file', zipFile);

@@ -92,7 +92,7 @@ const BulkUploadGuide = ({ isOpen, onClose }) => {
             ))}
           </ul>
         )}
-        <p className="bug-tip">한 행이라도 잘못되면 전체가 등록되지 않고, 고쳐야 할 행 번호와 이유를 알려드립니다.</p>
+        <p className="bug-tip">문제가 있는 행만 빼고 등록하며, 등록하지 못한 행 번호와 이유를 알려드립니다. 고친 뒤 다시 올리면 이미 등록된 상품은 건너뜁니다.</p>
       </li>
 
       <li className="bug-step">
