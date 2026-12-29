@@ -4,7 +4,7 @@ import { TrendingUp, TrendingDown, DollarSign, ShoppingBag, Users, ArrowUpRight,
 import * as XLSX from 'xlsx';
 import './Sales.css';
 import { ListOrder } from '../../../api/admin/order';
-import { ORDER_STATUS, ORDER_STATUS_INFO } from '../../../constants/orderStatus';
+import { ORDER_STATUS_FLOW, ORDER_STATUS_INFO } from '../../../constants/orderStatus';
 import { ADMIN_ROLE } from '../../../constants/adminRole';
 
 const PERIOD_OPTIONS = [
@@ -121,8 +121,8 @@ const SalesManagement = ({ user }) => {
             .finally(() => setLoading(false));
     }, []);
 
-    // 취소 제외한 실매출 주문
-    const validOrders = useMemo(() => orders.filter(o => o.status !== ORDER_STATUS.CANCELLED), [orders]);
+    // 매출에 포함할 주문: 결제완료, 배송중, 배송완료
+    const validOrders = useMemo(() => orders.filter(o => ORDER_STATUS_FLOW.includes(o.status)), [orders]);
 
     // 기간별 집계
     const chartData = useMemo(() => {
@@ -132,7 +132,7 @@ const SalesManagement = ({ user }) => {
         validOrders.forEach(order => {
             const key = getPeriodKey(order.orderDate, period);
             if (!key || !map.has(key)) return;
-            map.get(key).매출 += order.totalPrice || 0;
+            map.get(key).매출 += order.actualPayment || 0;
             map.get(key).주문 += 1;
         });
         return allKeys.map(k => map.get(k));
@@ -158,7 +158,7 @@ const SalesManagement = ({ user }) => {
                 revenue: 0,
             });
             map.get(key).quantity += o.quantity || 1;
-            map.get(key).revenue += o.totalPrice || 0;
+            map.get(key).revenue += o.actualPayment || 0;
         });
         return Array.from(map.values()).sort((a, b) => b.revenue - a.revenue);
     }, [validOrders, period, selectedPeriodKey]);
@@ -173,7 +173,7 @@ const SalesManagement = ({ user }) => {
 
     // 요약 통계
     const stats = useMemo(() => {
-        const total = validOrders.reduce((sum, o) => sum + (o.totalPrice || 0), 0);
+        const total = validOrders.reduce((sum, o) => sum + (o.actualPayment || 0), 0);
         const totalOrders = validOrders.length;
         const avg = totalOrders > 0 ? Math.floor(total / totalOrders) : 0;
         const currentKey = getCurrentPeriodKey(period);
@@ -223,7 +223,7 @@ const SalesManagement = ({ user }) => {
         rows.push(['[ 전체 주문 목록 ]']);
         rows.push(['주문ID', '주문자', '상품명', '사이즈', '수량', '결제금액', '상태', '주문일시']);
         orders.forEach(o => rows.push([
-            o.id, o.userNm, o.productNm, o.sizeNm || '-', o.quantity, o.totalPrice,
+            o.id, o.userNm, o.productNm, o.sizeNm || '-', o.quantity, o.actualPayment,
             ORDER_STATUS_INFO[o.status]?.label || o.status, o.orderDate,
         ]));
 
@@ -311,7 +311,7 @@ const SalesManagement = ({ user }) => {
                         <h3 className="sales-chart-title">
                             {PERIOD_OPTIONS.find(o => o.value === period)?.label} 매출 추이
                         </h3>
-                        <p className="sales-chart-subtitle">취소 제외 실매출 기준</p>
+                        <p className="sales-chart-subtitle">취소 제외, 실제 결제 금액 기준</p>
                     </div>
                     <div className="sales-chart-current">
                         <span className="sales-chart-current-label">최근 매출</span>
