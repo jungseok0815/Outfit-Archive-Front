@@ -604,49 +604,23 @@ function MyPage() {
       {/* 포인트현황 탭 */}
       {activeTab === "points" && (
         <div className="mypage-points">
-          <div className="mypage-points-cards">
-            <div className="mypage-points-card">
-              <h4 className="mypage-points-card-title">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M16 11V3H8v6H2v12h20V11h-6zm-6-6h4v14h-4V5zm-6 8h4v6H4v-6zm16 6h-4v-8h4v8z" />
-                </svg>
-                포인트 적립 현황
-              </h4>
-              <div className="mypage-points-card-main">
-                <span className="mypage-points-card-label">총 적립 포인트</span>
-                <strong className="mypage-points-card-value earn">
+          <div className="mypage-points-card">
+            <span className="mypage-points-label">보유 포인트</span>
+            <strong className="mypage-points-balance">
+              {currentPoint.toLocaleString()}<em>P</em>
+            </strong>
+            <div className="mypage-points-stats">
+              <div className="mypage-points-stat">
+                <span>총 적립 ({pointHistory.filter(h => h.type === 'EARN').length}건)</span>
+                <strong className="earn">
                   +{pointHistory.filter(h => h.type === 'EARN').reduce((sum, h) => sum + h.amount, 0).toLocaleString()} P
                 </strong>
               </div>
-              <div className="mypage-points-card-rows">
-                <div className="mypage-points-card-row">
-                  <span>적립 건수</span>
-                  <strong>{pointHistory.filter(h => h.type === 'EARN').length}건</strong>
-                </div>
-              </div>
-            </div>
-            <div className="mypage-points-card">
-              <h4 className="mypage-points-card-title">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.31-8.86c-1.77-.45-2.34-.94-2.34-1.67 0-.84.79-1.43 2.1-1.43 1.38 0 1.9.66 1.94 1.64h1.71c-.05-1.34-.87-2.57-2.49-2.97V5H11.5v1.69c-1.51.32-2.72 1.3-2.72 2.81 0 1.79 1.49 2.69 3.66 3.21 1.95.46 2.34 1.15 2.34 1.87 0 .53-.39 1.39-2.1 1.39-1.6 0-2.23-.72-2.32-1.64H8.65c.1 1.7 1.36 2.66 2.85 2.97V19h1.72v-1.67c1.52-.29 2.72-1.16 2.72-2.74 0-2.22-1.86-2.97-3.63-3.45z" />
-                </svg>
-                포인트 사용현황
-              </h4>
-              <div className="mypage-points-card-main">
-                <span className="mypage-points-card-label">보유 포인트</span>
-                <strong className="mypage-points-card-value">{currentPoint.toLocaleString()} P</strong>
-              </div>
-              <div className="mypage-points-card-rows">
-                <div className="mypage-points-card-row">
-                  <span>총 사용</span>
-                  <strong className="spend">
-                    {pointHistory.filter(h => h.type === 'USE').reduce((sum, h) => sum + h.amount, 0).toLocaleString()} P
-                  </strong>
-                </div>
-                <div className="mypage-points-card-row">
-                  <span>사용 건수</span>
-                  <strong>{pointHistory.filter(h => h.type === 'USE').length}건</strong>
-                </div>
+              <div className="mypage-points-stat">
+                <span>총 사용 ({pointHistory.filter(h => h.type === 'USE').length}건)</span>
+                <strong>
+                  {pointHistory.filter(h => h.type === 'USE').reduce((sum, h) => sum + h.amount, 0).toLocaleString()} P
+                </strong>
               </div>
             </div>
           </div>

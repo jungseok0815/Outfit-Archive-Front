@@ -503,91 +503,63 @@
   padding: 20px 20px 60px;
 }
 
-/* 상단 2-카드 레이아웃 */
-.mypage-points-cards {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-bottom: 28px;
-}
-
+/* 상단 카드: 보유 포인트를 크게, 총 적립·사용은 아래에 작게 */
 .mypage-points-card {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 28px;
+  padding: 28px;
   background-color: #ffffff;
   border: 1px solid #ebebeb;
   border-radius: 12px;
-  padding: 20px 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  text-align: left;
 }
 
-.mypage-points-card-title {
+.mypage-points-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #222222;
+}
+
+.mypage-points-balance {
+  margin-top: 6px;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -1px;
+  color: #222222;
+}
+
+.mypage-points-balance em {
+  margin-left: 4px;
+  font-size: 24px;
+  font-style: normal;
+}
+
+.mypage-points-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.mypage-points-stat {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-size: 13px;
-  font-weight: 700;
-  color: #222222;
-  margin: 0;
-  letter-spacing: 0.3px;
-}
-
-.mypage-points-card-title svg {
   color: #999999;
 }
 
-.mypage-points-card-main {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid #f0f0f0;
-}
-
-.mypage-points-card-label {
-  font-size: 12px;
-  color: #999999;
+.mypage-points-stat strong {
   font-weight: 600;
+  color: #555555;
 }
 
-.mypage-points-card-value {
-  font-size: 26px;
-  font-weight: 700;
-  color: #222222;
-}
-
-.mypage-points-card-value.earn {
+.mypage-points-stat strong.earn {
   color: #2e7d32;
-}
-
-.mypage-points-card-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.mypage-points-card-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 13px;
-}
-
-.mypage-points-card-row span {
-  color: #999999;
-}
-
-.mypage-points-card-row strong {
-  color: #222222;
-  font-weight: 600;
-}
-
-.mypage-points-card-row strong.earn {
-  color: #2e7d32;
-}
-
-.mypage-points-card-row strong.spend {
-  color: #d32f2f;
 }
 
 /* 게시물별 상품 현황 */
