@@ -7,7 +7,10 @@ import { ListCategory } from "../../../api/admin/category";
 import { ImagePlus, X } from 'lucide-react'
 import { toast } from "react-toastify";
 import { CancelButton, DeleteButton, SubmitButton } from "../Button/Button";
-import { ADMIN_ROLE } from "../../../constants/adminRole";
+import { can, PERMISSION } from "../../../constants/adminPermission";
+
+// 상품 삭제 확인 창 안내 (수정 창, 목록의 선택 삭제에서 함께 사용)
+export const PRODUCT_DELETE_WARNING = '삭제하면 상품 목록에서 사라지고, 화면에서 되돌릴 수 없습니다. 주문과 리뷰 기록은 유지됩니다.';
 
 // 카테고리의 기본 사이즈 문자열 "S,M,L" → ['S', 'M', 'L'] (중복·빈 값 제거)
 const parseDefaultSizes = (defaultSizes) =>
@@ -220,8 +223,8 @@ const ProductModal = ({ isOpen, onClose, updateProduct, product, user }) => {
           updateProduct()
           onClose();
         }
-      }).catch(() => {
-        toast.error("상품 삭제 실패")
+      }).catch((err) => {
+        toast.error(err.response?.data?.msg || "상품 삭제 실패")
       });
   };
 
@@ -229,7 +232,9 @@ const ProductModal = ({ isOpen, onClose, updateProduct, product, user }) => {
     <div>
       <ConfirmModal
         isOpen={confirmOpen}
-        message="해당 상품을 삭제하시겠습니까?"
+        title="해당 상품을 삭제하시겠습니까?"
+        message={PRODUCT_DELETE_WARNING}
+        confirmText="삭제"
         onConfirm={handleConfirmDelete}
         onCancel={() => setConfirmOpen(false)}
       />
@@ -469,7 +474,8 @@ const ProductModal = ({ isOpen, onClose, updateProduct, product, user }) => {
                   {hidden ? '👁 노출하기' : '🚫 숨김처리'}
                 </button>
               )}
-              {product && user?.adminRole !== ADMIN_ROLE.PARTNER && (
+              {/* 숨김 처리한 상품만 삭제 가능 */}
+              {product && hidden && can(user, PERMISSION.PRODUCT_WRITE) && (
                 <DeleteButton onClick={handlerDeleteProduct} children={"삭제"}/>
               )}
               <CancelButton onClick={onClose} children={"취소"}/>

@@ -3,7 +3,7 @@ import AdminSearch from "../../../components/admin/AdminSearch/AdminSearch";
 import ProductItemCard from "../../../components/admin/product/ProductItemCard";
 import BulkUploadGuide from "../../../components/admin/product/BulkUploadGuide";
 import BulkUploadResult from "../../../components/admin/product/BulkUploadResult";
-import ProducttModal from "../../../components/common/Modal/ProductModal"
+import ProducttModal, { PRODUCT_DELETE_WARNING } from "../../../components/common/Modal/ProductModal"
 import "../../../styles/admin/productManagement/ProductManagement.css"
 import { toast } from "react-toastify";
 import { ListProduct, BulkInsertProduct, DeleteProduct } from '../../../api/admin/product';
@@ -109,17 +109,31 @@ const ProductManagement = ({ user }) => {
     });
   };
 
-  const handleBulkDelete = async () => {
-    try {
-      await Promise.all([...selectedIds].map(id => DeleteProduct(id)));
-      toast.success(`${selectedIds.size}개 상품이 삭제되었습니다.`);
-      setSelectedIds(new Set());
-      fetchProducts();
-    } catch {
-      toast.error('일부 상품 삭제에 실패했습니다.');
-    } finally {
-      setBulkDeleteOpen(false);
+  // 다른 페이지에서 선택한 상품은 숨김 여부를 알 수 없으므로 서버에서 한 번 더 확인한다
+  const handleOpenBulkDelete = () => {
+    if (products.some(p => selectedIds.has(p.id) && !p.hidden)) {
+      toast.error('숨김 처리한 상품만 삭제할 수 있습니다. 노출 중인 상품은 선택을 해제하거나 먼저 숨겨주세요.');
+      return;
     }
+    setBulkDeleteOpen(true);
+  };
+
+  const handleBulkDelete = async () => {
+    setBulkDeleteOpen(false);
+    const ids = [...selectedIds];
+    const results = await Promise.allSettled(ids.map(id => DeleteProduct(id)));
+    const failedIds = ids.filter((_, i) => results[i].status === 'rejected');
+    const deletedCount = ids.length - failedIds.length;
+
+    if (deletedCount > 0) toast.success(`${deletedCount}개 상품이 삭제되었습니다.`);
+    if (failedIds.length > 0) {
+      const reasons = new Set(results
+        .filter(r => r.status === 'rejected')
+        .map(r => r.reason?.response?.data?.msg || '잠시 후 다시 시도해주세요.'));
+      toast.error(`${failedIds.length}개 상품을 삭제하지 못했습니다. ${[...reasons].join(' ')}`);
+    }
+    setSelectedIds(new Set(failedIds)); // 실패한 상품은 선택된 채로 남겨 확인할 수 있게 함
+    fetchProducts();
   };
 
   const totalPages = Math.max(1, Math.ceil(totalProducts / PAGE_SIZE));
@@ -204,7 +218,7 @@ const ProductManagement = ({ user }) => {
         <div className="admin-toolbar-actions">
           <span className="admin-toolbar-count">전체 상품 <strong>{totalProducts}</strong>개</span>
           {selectedIds.size > 0 && (
-            <button className="admin-btn admin-btn--danger admin-btn--sm" onClick={() => setBulkDeleteOpen(true)}>
+            <button className="admin-btn admin-btn--danger admin-btn--sm" onClick={handleOpenBulkDelete}>
               <Trash2 size={13}/>
               선택 삭제
             </button>
@@ -245,7 +259,9 @@ const ProductManagement = ({ user }) => {
       <BulkUploadGuide isOpen={guideOpen} onClose={() => setGuideOpen(false)} />
       <ConfirmModal
         isOpen={bulkDeleteOpen}
-        message={`선택한 ${selectedIds.size}개 상품을 삭제하시겠습니까?`}
+        title={`선택한 ${selectedIds.size}개 상품을 삭제하시겠습니까?`}
+        message={PRODUCT_DELETE_WARNING}
+        confirmText="삭제"
         onConfirm={handleBulkDelete}
         onCancel={() => setBulkDeleteOpen(false)}
       />

@@ -44,7 +44,10 @@ function ProductDetail({ productId }) {
   useEffect(() => {
     GetProduct(productId)
       .then((res) => setProduct(res.data))
-      .catch(() => {})
+      .catch((err) => {
+        // 숨김·삭제된 상품이면 목록에서 받아 둔 정보도 지운다
+        if (err.response?.status === 404) setProduct(null);
+      })
       .finally(() => setLoading(false));
     GetSimilarProducts(productId, 5)
       .then((res) => setSimilarProducts(res.data || []))

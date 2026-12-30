@@ -42,7 +42,8 @@ export const UpdateMyBrand = (updateForm) => {
     });
 }
 
-// 브랜드 삭제
+// 브랜드 삭제 (실제로는 브랜드와 소속 상품의 DEL_YN만 Y로 변경. 주문·리뷰·매출은 유지)
+// 결제완료·배송중이거나 결제·취소 처리 중인 주문이 있으면 409 (이유는 msg)
 // 요청: ?id
 // 응답: 없음
 export const DeleteBrand = (brandId) => {

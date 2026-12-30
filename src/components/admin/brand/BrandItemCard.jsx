@@ -5,6 +5,9 @@ import { InsertBrand, UpdateBrand, DeleteBrand } from '../../../api/admin/brand'
 import { toast } from "react-toastify";
 import ConfirmModal from '../../common/Modal/ConfirmModal';
 
+// 브랜드 삭제 확인 창 안내 (수정 창, 목록의 선택 삭제에서 함께 사용)
+export const BRAND_DELETE_WARNING = '소속 상품도 함께 삭제되고, 협력업체 계정은 로그인할 수 없게 됩니다. 화면에서 되돌릴 수 없습니다. 주문·리뷰·매출 기록은 유지됩니다.';
+
 // brand prop이 있으면 수정 모드, 없으면 등록 모드
 const BrandItemCard = ({ brand, onSuccess }) => {
     const isEdit = !!brand;
@@ -87,7 +90,9 @@ const BrandItemCard = ({ brand, onSuccess }) => {
         <div className="max-w-4xl mx-auto">
             <ConfirmModal
                 isOpen={confirmOpen}
-                message="브랜드를 삭제하시겠습니까? 해당 브랜드의 모든 상품도 함께 삭제될 수 있습니다."
+                title="브랜드를 삭제하시겠습니까?"
+                message={BRAND_DELETE_WARNING}
+                confirmText="삭제"
                 onConfirm={handleConfirmDelete}
                 onCancel={() => setConfirmOpen(false)}
             />

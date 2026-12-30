@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Trash2 } from "lucide-react";
 import { toast } from "react-toastify";
 import BrandAccordion from "../../../components/admin/brand/BrandAccordion";
-import BrandItemCard from "../../../components/admin/brand/BrandItemCard";
+import BrandItemCard, { BRAND_DELETE_WARNING } from "../../../components/admin/brand/BrandItemCard";
 import Pagination from "../../../components/common/Pagination/Pagination";
 import { DeleteBrand } from "../../../api/admin/brand";
 import AdminModal from "../../../components/admin/modal/AdminModal";
@@ -53,21 +53,25 @@ const BrandManagementContent = ({
 
     const handleBulkDelete = async () => {
         setDeleting(true);
-        try {
-            await Promise.all([...selectedIds].map(id => DeleteBrand(id)));
-            toast.success(`${selectedIds.size}개 브랜드가 삭제되었습니다.`);
-            setSelectedIds(new Set());
-            setConfirmDelete(false);
-            onRefresh();
-        } catch {
-            toast.error("삭제 중 오류가 발생했습니다.");
-        } finally {
-            setDeleting(false);
+        const ids = [...selectedIds];
+        const results = await Promise.allSettled(ids.map(id => DeleteBrand(id)));
+        const failedIds = ids.filter((_, i) => results[i].status === 'rejected');
+        const deletedCount = ids.length - failedIds.length;
+
+        if (deletedCount > 0) toast.success(`${deletedCount}개 브랜드가 삭제되었습니다.`);
+        if (failedIds.length > 0) {
+            const reasons = new Set(results
+                .filter(r => r.status === 'rejected')
+                .map(r => r.reason?.response?.data?.msg || '잠시 후 다시 시도해주세요.'));
+            toast.error(`${failedIds.length}개 브랜드를 삭제하지 못했습니다. ${[...reasons].join(' ')}`);
         }
+        setSelectedIds(new Set(failedIds)); // 실패한 브랜드는 선택된 채로 남겨 확인할 수 있게 함
+        setConfirmDelete(false);
+        setDeleting(false);
+        onRefresh();
     };
 
     const selectedBrands = brands.filter(b => selectedIds.has(b.id));
-    const totalProductCount = selectedBrands.reduce((sum, b) => sum + (b.products?.length || 0), 0);
 
     if (loading) {
         return (
@@ -138,19 +142,15 @@ const BrandManagementContent = ({
                         <h3 className="brand-delete-confirm-title">브랜드 삭제</h3>
                         <p className="brand-delete-confirm-desc">
                             선택한 <strong>{selectedIds.size}개</strong> 브랜드를 삭제합니다.
-                            {totalProductCount > 0 && (
-                                <> 소속 상품 <strong>{totalProductCount}개</strong> 및 관련 주문·후기·위시리스트가 함께 삭제됩니다.</>
-                            )}
                         </p>
                         <ul className="brand-delete-confirm-list">
                             {selectedBrands.map(b => (
                                 <li key={b.id}>
                                     <span className="brand-delete-confirm-name">{b.brandNm}</span>
-                                    <span className="brand-delete-confirm-count">상품 {b.products?.length || 0}개</span>
                                 </li>
                             ))}
                         </ul>
-                        <p className="brand-delete-confirm-warn">이 작업은 되돌릴 수 없습니다.</p>
+                        <p className="brand-delete-confirm-warn">{BRAND_DELETE_WARNING}</p>
                         <div className="brand-delete-confirm-actions">
                             <button
                                 className="admin-btn admin-btn--secondary"

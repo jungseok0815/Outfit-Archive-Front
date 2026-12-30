@@ -1,13 +1,12 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
-import { ListProduct } from '../../../api/user/product';
-import { AdminListProductReview, AdminDeleteReview } from '../../../api/admin/review';
+import { AdminListReviewProduct, AdminListProductReview, AdminDeleteReview } from '../../../api/admin/review';
 import { toast } from 'react-toastify';
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
 import Pagination from '../../../components/common/Pagination/Pagination';
+import StatusBadge from '../../../components/common/StatusBadge/StatusBadge';
 import './Review.css';
 import AdminSearch from '../../../components/admin/AdminSearch/AdminSearch';
-import { ADMIN_ROLE } from '../../../constants/adminRole';
 import { can, PERMISSION } from '../../../constants/adminPermission';
 
 const CATEGORY_KOR = {
@@ -191,8 +190,6 @@ const ReviewPanel = ({ productId, canDelete }) => {
 // 메인 컴포넌트
 const ReviewManagement = ({ user }) => {
   const canDeleteReview = can(user, PERMISSION.REVIEW_DELETE);
-  const isPartner = user?.adminRole === ADMIN_ROLE.PARTNER;
-  const partnerBrandId = isPartner ? user?.brandId : null;
 
   const [products, setProducts] = useState([]);
   const [totalProducts, setTotalProducts] = useState(0);
@@ -209,14 +206,14 @@ const ReviewManagement = ({ user }) => {
   const loadProducts = useCallback((keyword, page) => {
     setLoading(true);
     setLoadError(false);
-    ListProduct(keyword, null, page, PRODUCT_PAGE_SIZE, partnerBrandId)
+    AdminListReviewProduct(keyword, page, PRODUCT_PAGE_SIZE)
       .then(res => {
         setProducts(res.data.content || []);
         setTotalProducts(res.data.totalElements || 0);
       })
       .catch(() => setLoadError(true))
       .finally(() => setLoading(false));
-  }, [partnerBrandId]);
+  }, []);
 
   useEffect(() => {
     loadProducts(searchTerm, currentPage);
@@ -296,6 +293,9 @@ const ReviewManagement = ({ user }) => {
                           <div className="review-mgmt-product-img-placeholder" />
                         )}
                         <span className="review-mgmt-product-name">{product.productNm}</span>
+                        {product.deleted
+                          ? <StatusBadge tone="danger">삭제됨</StatusBadge>
+                          : product.hidden && <StatusBadge>숨김</StatusBadge>}
                       </div>
                     </td>
                     <td>{product.brandNm}</td>

@@ -35,7 +35,8 @@ export const UpdateProduct = (updateForm) => {
     });
 }
 
-// 상품 삭제
+// 상품 삭제 (실제로는 DEL_YN만 Y로 변경. 주문과 리뷰는 유지)
+// 숨김 처리한 상품만 가능. 결제완료·배송중이거나 결제·취소 처리 중인 주문이 있으면 409 (이유는 msg)
 // 요청: ?id
 // 응답: 없음
 export const DeleteProduct = (productId) => {
