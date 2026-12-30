@@ -21,6 +21,7 @@ const CATEGORY_KOR = {
 
 // 하위 탭: 전체 + 상품이 있는 카테고리 + AI 추천
 const AI_TAB = 'AI';
+const SHOW_AI_TAB = false; // AI 추천 탭 숨김. 다시 보이게 하려면 true
 
 // AI 추천 상품이 이보다 적으면 상품 대신 "정보 부족" 안내를 보여준다
 const MIN_AI_PRODUCTS = 5;
@@ -59,7 +60,7 @@ function ShopPage() {
   const [hasMore, setHasMore] = useState(restored?.hasMore ?? true);
 
   // AI 추천 모드
-  const [aiMode, setAiMode] = useState(restored?.aiMode ?? false);
+  const [aiMode, setAiMode] = useState(SHOW_AI_TAB && (restored?.aiMode ?? false));
   const [aiProducts, setAiProducts] = useState(restored?.aiProducts ?? []);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState(false);
@@ -284,7 +285,7 @@ function ShopPage() {
         tabs={[
           { value: '', label: '전체' },
           ...categories.map(c => ({ value: c.name, label: c.korName })),
-          { value: AI_TAB, label: 'AI 추천' },
+          ...(SHOW_AI_TAB ? [{ value: AI_TAB, label: 'AI 추천' }] : []),
         ]}
         active={isAiActive ? AI_TAB : selectedCategory}
         onChange={(value) => {
