@@ -1,14 +1,18 @@
 import React, { useState, useRef } from "react";
 import { InsertProductReview } from "../../../api/user/product";
+import { UpdateReview } from "../../../api/user/review";
 import "./ReviewWriteModal.css";
 import { toast } from "react-toastify";
 
 const MAX_IMAGES = 3;
 
-function ReviewWriteModal({ order, onClose, onSuccess }) {
-  const [rating, setRating] = useState(0);
+// 작성: order(주문)를 넘김 / 수정: review(내 후기)를 넘김 (별점과 내용만 바꿀 수 있음)
+function ReviewWriteModal({ order, review, onClose, onSuccess }) {
+  const isEdit = !!review;
+  const product = review || order;
+  const [rating, setRating] = useState(review?.rating ?? 0);
   const [hoverRating, setHoverRating] = useState(0);
-  const [content, setContent] = useState("");
+  const [content, setContent] = useState(review?.content ?? "");
   const [images, setImages] = useState([]);
   const [previews, setPreviews] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -43,18 +47,16 @@ function ReviewWriteModal({ order, onClose, onSuccess }) {
     }
 
     setLoading(true);
-    InsertProductReview({
-      orderId: order.orderId,
-      content: content.trim(),
-      rating,
-      images,
-    })
+    const request = isEdit
+      ? UpdateReview(review.id, { rating, content: content.trim() })
+      : InsertProductReview({ orderId: order.orderId, content: content.trim(), rating, images });
+    request
       .then(() => {
         onSuccess?.();
         onClose();
       })
       .catch((e) => {
-        const msg = e.response?.data?.msg || "후기 등록에 실패했습니다.";
+        const msg = e.response?.data?.msg || `후기 ${isEdit ? "수정" : "등록"}에 실패했습니다.`;
         toast.error(msg);
       })
       .finally(() => setLoading(false));
@@ -64,17 +66,17 @@ function ReviewWriteModal({ order, onClose, onSuccess }) {
     <div className="review-modal-overlay" onClick={onClose}>
       <div className="review-modal" onClick={(e) => e.stopPropagation()}>
         <div className="review-modal-header">
-          <h3>후기 작성</h3>
+          <h3>{isEdit ? "후기 수정" : "후기 작성"}</h3>
           <button className="review-modal-close" onClick={onClose}>×</button>
         </div>
 
         <div className="review-modal-product">
-          {order.productImgPath && (
-            <img className="review-modal-product-img" src={order.productImgPath} alt={order.productNm} />
+          {product.productImgPath && (
+            <img className="review-modal-product-img" src={product.productImgPath} alt={product.productNm} />
           )}
           <div className="review-modal-product-info">
-            {order.brandNm && <span className="review-modal-brand">{order.brandNm}</span>}
-            <span className="review-modal-product-name">{order.productNm}</span>
+            {product.brandNm && <span className="review-modal-brand">{product.brandNm}</span>}
+            <span className="review-modal-product-name">{product.productNm}</span>
           </div>
         </div>
 
@@ -95,7 +97,7 @@ function ReviewWriteModal({ order, onClose, onSuccess }) {
           </div>
         </div>
 
-        <div className="review-modal-images">
+        {!isEdit && <div className="review-modal-images">
           <div className="review-modal-image-list">
             {previews.map((src, i) => (
               <div className="review-modal-image-item" key={i}>
@@ -118,7 +120,7 @@ function ReviewWriteModal({ order, onClose, onSuccess }) {
             style={{ display: 'none' }}
             onChange={handleImageChange}
           />
-        </div>
+        </div>}
 
         <textarea
           className="review-modal-textarea"
@@ -135,7 +137,7 @@ function ReviewWriteModal({ order, onClose, onSuccess }) {
           onClick={handleSubmit}
           disabled={loading || rating === 0 || !content.trim()}
         >
-          {loading ? "등록 중..." : "후기 등록"}
+          {loading ? "저장 중..." : isEdit ? "수정 완료" : "후기 등록"}
         </button>
       </div>
     </div>

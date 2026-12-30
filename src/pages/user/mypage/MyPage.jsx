@@ -7,6 +7,7 @@ import ProfileEditModal from "./ProfileEditModal";
 import ReviewWriteModal from "./ReviewWriteModal";
 import OrderCancelModal from "./OrderCancelModal";
 import AddressTab from "./AddressTab";
+import ReviewTab from "./ReviewTab";
 import { useAuth } from "../../../store/context/UserContext";
 import { UpdateProfileImg } from '../../../api/user/auth';
 import { GetPoint, GetPointHistory } from '../../../api/user/point';
@@ -21,13 +22,14 @@ import "./MyPage.css";
 const MYPAGE_MENU = [
   { label: '쇼핑 정보', items: [
     { value: 'orders', label: '구매 내역' },
+    { value: 'reviews', label: '후기 관리' },
     { value: 'wishlist', label: '관심 상품' },
     { value: 'points', label: '포인트' },
     { value: 'coupons', label: '쿠폰' },
     { value: 'addresses', label: '배송지 관리' },
   ] },
 ];
-const MYPAGE_TAB_LABELS = { orders: '구매 내역', wishlist: '관심 상품', points: '포인트', coupons: '쿠폰', addresses: '배송지 관리' };
+const MYPAGE_TAB_LABELS = { orders: '구매 내역', reviews: '후기 관리', wishlist: '관심 상품', points: '포인트', coupons: '쿠폰', addresses: '배송지 관리' };
 
 function MyPage() {
   // 선택된 메뉴를 주소(?tab=wishlist 등)에 저장 → 헤더 "관심"에서 바로 열기, 새로고침/뒤로가기 유지
@@ -468,6 +470,14 @@ function MyPage() {
 
       {/* 배송지 탭 */}
       {activeTab === "addresses" && user && <AddressTab key={user.id} />}
+
+      {/* 후기 관리 탭 */}
+      {activeTab === "reviews" && user && (
+        <ReviewTab
+          key={user.id}
+          onDeleted={() => setLoadedTabs(prev => new Set([...prev].filter(tab => tab !== 'orders')))}
+        />
+      )}
 
       {/* 쿠폰 탭 */}
       {activeTab === "coupons" && (
