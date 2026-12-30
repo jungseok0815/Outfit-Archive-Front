@@ -22,6 +22,9 @@ const CATEGORY_KOR = {
 // 하위 탭: 전체 + 상품이 있는 카테고리 + AI 추천
 const AI_TAB = 'AI';
 
+// AI 추천 상품이 이보다 적으면 상품 대신 "정보 부족" 안내를 보여준다
+const MIN_AI_PRODUCTS = 5;
+
 // 정렬 (value는 백엔드 sortBy 값)
 const SORT_OPTIONS = [
   { value: 'popular', label: '인기순' },
@@ -59,6 +62,7 @@ function ShopPage() {
   const [aiMode, setAiMode] = useState(restored?.aiMode ?? false);
   const [aiProducts, setAiProducts] = useState(restored?.aiProducts ?? []);
   const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState(false);
   const [, setAiPage] = useState(0);
   const [aiHasMore, setAiHasMore] = useState(restored?.aiHasMore ?? true);
   const aiLoadingRef = useRef(false);
@@ -205,6 +209,7 @@ function ShopPage() {
     if (!aiHasMoreRef.current && page > 0) return;
     aiLoadingRef.current = true;
     setAiLoading(true);
+    setAiError(false);
     RecommendAiProducts(AI_PAGE_SIZE, page)
       .then(res => {
         const items = (res.data || []).map(mapAiProduct);
@@ -216,7 +221,10 @@ function ShopPage() {
         aiPageRef.current = page;
       })
       .catch(() => {
-        if (page === 0) setAiProducts([]);
+        if (page === 0) {
+          setAiProducts([]);
+          setAiError(true);
+        }
         setAiHasMore(false);
         aiHasMoreRef.current = false;
       })
@@ -225,6 +233,12 @@ function ShopPage() {
         aiLoadingRef.current = false;
       });
   }, []);
+
+  // 로그아웃 상태로 AI 탭을 보다가 로그인하면 그때 조회
+  useEffect(() => {
+    if (user && aiMode && aiProducts.length === 0 && aiHasMoreRef.current) loadAiPage(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   const handleAiClick = () => {
     if (aiMode) return;
@@ -305,10 +319,15 @@ function ShopPage() {
             </span>
           </div>
 
-          {aiLoading && aiProducts.length === 0 ? (
+          {aiProducts.length === 0 && aiHasMore && !aiError ? (
             <div className="shop-empty"><p>AI가 상품을 분석 중이에요...</p></div>
-          ) : !aiLoading && aiProducts.length === 0 ? (
-            <div className="shop-empty"><p>추천 상품을 불러오지 못했습니다.</p></div>
+          ) : aiError ? (
+            <div className="shop-empty"><p>추천 상품을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.</p></div>
+          ) : aiProducts.length < MIN_AI_PRODUCTS ? (
+            <div className="shop-ai-login-required">
+              <p className="shop-ai-login-title">아직은 정보가 부족해요</p>
+              <p className="shop-ai-login-desc">상품을 둘러보거나 찜하면 취향에 맞는 상품을 추천해드려요</p>
+            </div>
           ) : (
             <>
               <div className="shop-grid" onClickCapture={handleGridClick}>
