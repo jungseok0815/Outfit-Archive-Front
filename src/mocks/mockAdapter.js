@@ -93,6 +93,9 @@ const routes = [
     db.products.filter((p) => !p.hidden && String(p.id) !== String(params.productId)).slice(0, Number(params.limit) || 8)
       .map((p, i) => db.toSimilar(p, Math.round((0.95 - i * 0.04) * 100) / 100)),
   )],
+  ['get', '/api/usr/product/categories', ({ params }) => ok(db.categories
+    .filter((c) => c.active && visibleProducts().some((p) => p.category?.id === c.id && (!params.brandId || String(p.brandId) === String(params.brandId))))
+    .map(({ name, korName }) => ({ name, korName })))],
   ['get', '/api/usr/product/:id', ({ match }) => {
     const product = db.products.find((p) => String(p.id) === match.id);
     return product ? ok(product) : fail(404, '상품을 찾을 수 없습니다.');

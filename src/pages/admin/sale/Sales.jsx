@@ -4,7 +4,7 @@ import { TrendingUp, TrendingDown, DollarSign, ShoppingBag, Users, ArrowUpRight,
 import * as XLSX from 'xlsx';
 import './Sales.css';
 import { toast } from 'react-toastify';
-import { ListOrder } from '../../../api/admin/order';
+import { ListAllOrders } from '../../../api/admin/order';
 import { GetSalesSummary } from '../../../api/admin/revenue';
 import { generatePeriodKeys, getCurrentPeriodKey, getPeriodKey } from './salesPeriod';
 import { ORDER_STATUS_INFO } from '../../../constants/orderStatus';
@@ -37,20 +37,6 @@ const CustomTooltip = ({ active, payload, label }) => {
             ))}
         </div>
     );
-};
-
-// 엑셀에 넣을 전체 주문 (1,000건씩 끝까지 조회. 조회 중 새 주문이 들어와 겹친 건은 한 번만)
-const fetchAllOrders = async (brandId) => {
-    const orders = new Map();
-    let page = 0;
-    let last = false;
-    while (!last) {
-        const { data } = await ListOrder('', page, 1000, brandId);
-        data.content.forEach(o => orders.set(o.id, o));
-        last = data.last;
-        page += 1;
-    }
-    return Array.from(orders.values());
 };
 
 const SalesManagement = ({ user }) => {
@@ -135,7 +121,7 @@ const SalesManagement = ({ user }) => {
         setDownloading(true);
         let orders;
         try {
-            orders = await fetchAllOrders(brandId);
+            orders = await ListAllOrders(brandId, { includeDeleted: true });
         } catch (err) {
             toast.error(err.response?.data?.msg || '주문 목록을 불러오지 못해 다운로드하지 못했습니다.');
             return;

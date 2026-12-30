@@ -9,8 +9,8 @@ const COLUMNS = [
   { name: '상품명', desc: '화면에 보일 상품 이름', examples: ['슬림 데님 팬츠', '오버핏 셔츠'] },
   { name: '상품코드', desc: '상품을 구분하는 코드', examples: ['P2024-001', 'P2024-002'] },
   { name: '가격', desc: '원 단위, 숫자만 입력 (쉼표·"원" 제외)', examples: ['59000', '39000'] },
-  { name: '수량', desc: '카테고리 기본 사이즈 순서대로 수량만 입력 (예: S,M,L,XL → 50,30,20,20). 일부 사이즈만 넣으려면 S:10,M:20 형식', examples: ['50,30,20,20', 'S:10,M:20'] },
-  { name: '카테고리', desc: '우리 브랜드에 등록된 카테고리 코드 (아래 목록)', examples: ['BOTTOM', 'TOP'] },
+  { name: '수량', desc: '아래 목록의 카테고리 사이즈 순서대로 수량만 입력 (예: S,M,L,XL → 50,30,20,20). 일부 사이즈만 넣으려면 S:10,M:20 형식', examples: ['50,30,20,20', 'S:10,M:20'] },
+  { name: '카테고리', desc: '카테고리 코드 (아래 목록)', examples: ['BOTTOM', 'TOP'] },
   { name: '이미지파일명', desc: 'ZIP에 넣은 이미지 이름 (확장자 포함), 여러 장이면 쉼표로 구분 (첫 번째가 대표 이미지)', examples: ['image1.jpg,image1-2.jpg', 'image2.jpg'] },
 ];
 
@@ -18,7 +18,7 @@ const columnLetter = (i) => String.fromCharCode(65 + i);
 
 // 상품 ZIP 일괄 등록 안내 모달
 const BulkUploadGuide = ({ isOpen, onClose }) => {
-  // 카테고리는 브랜드마다 다르므로 열 때마다 조회 (null = 아직 못 불러옴)
+  // 사이즈가 브랜드마다 다르므로 열 때마다 조회 (null = 아직 못 불러옴)
   const [categories, setCategories] = useState(null);
   const [loadFailed, setLoadFailed] = useState(false);
 
@@ -78,13 +78,13 @@ const BulkUploadGuide = ({ isOpen, onClose }) => {
           ))}
         </dl>
 
-        <p className="bug-label">우리 브랜드 카테고리 코드</p>
+        <p className="bug-label">카테고리 코드와 우리 브랜드 사이즈</p>
         {loadFailed ? (
           <p className="bug-step-desc">카테고리를 불러오지 못했습니다. 카테고리 관리에서 확인해주세요.</p>
         ) : categories === null ? (
           <p className="bug-step-desc">불러오는 중...</p>
         ) : categories.length === 0 ? (
-          <p className="bug-tip">등록된 카테고리가 없습니다. 카테고리 관리에서 먼저 등록해주세요.</p>
+          <p className="bug-tip">등록된 카테고리가 없습니다. 관리자에게 등록을 요청해주세요.</p>
         ) : (
           <ul className="bug-categories">
             {categories.map(c => (

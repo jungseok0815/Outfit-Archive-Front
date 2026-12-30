@@ -6,7 +6,7 @@ import AuthModal from '../auth/AuthPage';
 import ProductCard from '../../../components/user/card/ProductCard';
 import HeroBanner from '../../../components/common/HeroBanner/HeroBanner';
 import SubTabs from '../../../components/user/tabs/SubTabs';
-import { ListProduct } from '../../../api/user/product';
+import { ListProduct, ListShopCategory } from '../../../api/user/product';
 import { GetWishlistProductIds } from '../../../api/user/wishlist';
 import { ListBanner } from '../../../api/user/banner';
 import { ListUserBrand } from '../../../api/user/brand';
@@ -39,10 +39,17 @@ function App() {
   const [popularProducts, setPopularProducts] = useState(restored?.popularProducts ?? []);
   const [newProducts, setNewProducts] = useState(restored?.newProducts ?? []);
   const [brandList, setBrandList] = useState(restored?.brandList ?? []);
+  const [shopCategories, setShopCategories] = useState(restored?.shopCategories ?? null); // 상품이 있는 카테고리 코드 (null = 아직 모름)
   const [activeTab, setActiveTab] = useState('recommend');
   const [wishlistedIds, setWishlistedIds] = useState([]);
 
-  const handleProductGridClick = () => save({ popularProducts, newProducts, brandList });
+  const handleProductGridClick = () => save({ popularProducts, newProducts, brandList, shopCategories });
+
+  useEffect(() => {
+    ListShopCategory()
+      .then(res => setShopCategories((res.data || []).map(c => c.name)))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     ListBanner()
@@ -141,7 +148,7 @@ function App() {
 
       {/* 카테고리 바로가기 */}
       <div className="main-shortcuts">
-        {MAIN_SHORTCUTS.map(sc => (
+        {MAIN_SHORTCUTS.filter(sc => !sc.category || !shopCategories || shopCategories.includes(sc.category)).map(sc => (
           <button key={sc.label} className="main-shortcut" onClick={() => handleShortcutClick(sc)}>
             <span className="main-shortcut-thumb"><img src={sc.image} alt={sc.label} /></span>
             <span className="main-shortcut-label">{sc.label}</span>

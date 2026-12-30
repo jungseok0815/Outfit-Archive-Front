@@ -5,23 +5,13 @@ import AuthModal from '../auth/AuthPage';
 import ProductCard from '../../../components/user/card/ProductCard';
 import SubTabs from '../../../components/user/tabs/SubTabs';
 import { GetBrand } from '../../../api/user/brand';
-import { ListProduct } from '../../../api/user/product';
+import { ListProduct, ListShopCategory } from '../../../api/user/product';
 import { GetWishlistProductIds } from '../../../api/user/wishlist';
 import { useAuth } from '../../../store/context/UserContext';
 import "../../../App.css";
 import "./BrandPage.css";
 
 const PAGE_SIZE = 12;
-
-const CATEGORIES = [
-  { value: '', label: '전체' },
-  { value: 'TOP', label: '상의' },
-  { value: 'BOTTOM', label: '하의' },
-  { value: 'OUTER', label: '아우터' },
-  { value: 'DRESS', label: '원피스/세트' },
-  { value: 'SHOES', label: '신발' },
-  { value: 'BAG', label: '가방' },
-];
 
 function BrandPage() {
   const { brandId } = useParams();
@@ -34,6 +24,7 @@ function BrandPage() {
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('');
+  const [categories, setCategories] = useState([]); // 이 브랜드의 상품이 있는 카테고리
 
   const loadingRef = useRef(false);
   const observerRef = useRef(null);
@@ -53,6 +44,13 @@ function BrandPage() {
     GetBrand(brandId)
       .then(res => setBrand(res.data))
       .catch(() => setBrand(null));
+  }, [brandId]);
+
+  useEffect(() => {
+    setSelectedCategory('');
+    ListShopCategory(brandId)
+      .then(res => setCategories(res.data || []))
+      .catch(() => setCategories([]));
   }, [brandId]);
 
   // 카테고리/브랜드 변경 시 상품 초기화 후 재로드
@@ -167,7 +165,7 @@ function BrandPage() {
       {/* 상품 목록 */}
       <div className="brand-products-section">
         {/* 카테고리 필터 */}
-        <SubTabs tabs={CATEGORIES} active={selectedCategory} onChange={setSelectedCategory} />
+        <SubTabs tabs={[{ value: '', label: '전체' }, ...categories.map(c => ({ value: c.name, label: c.korName }))]} active={selectedCategory} onChange={setSelectedCategory} />
         <div className="brand-products-gap" />
 
         {loading && products.length === 0 ? (

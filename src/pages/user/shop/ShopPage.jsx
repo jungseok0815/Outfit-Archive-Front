@@ -4,7 +4,7 @@ import Navbar from '../../../components/user/header/Header';
 import AuthModal from '../auth/AuthPage';
 import ProductCard from '../../../components/user/card/ProductCard';
 import SubTabs from '../../../components/user/tabs/SubTabs';
-import { ListProduct } from '../../../api/user/product';
+import { ListProduct, ListShopCategory } from '../../../api/user/product';
 import { GetWishlistProductIds } from '../../../api/user/wishlist';
 import { RecommendAiProducts } from '../../../api/user/recommend';
 import { useAuth } from '../../../store/context/UserContext';
@@ -14,26 +14,13 @@ import "./ShopPage.css";
 
 const PAGE_SIZE = 15;
 
-const CATEGORY_MAP = {
-  "전체": null,
-  "상의": "TOP",
-  "하의": "BOTTOM",
-  "아우터": "OUTER",
-  "원피스": "DRESS",
-  "신발": "SHOES",
-  "가방": "BAG",
-};
-
 const CATEGORY_KOR = {
   TOP: '상의', BOTTOM: '하의', OUTER: '아우터',
   DRESS: '원피스', SHOES: '신발', BAG: '가방',
 };
 
-const categories = ["전체", "상의", "하의", "아우터", "원피스", "신발", "가방"];
-
-// 하위 탭: 카테고리 + AI 추천
+// 하위 탭: 전체 + 상품이 있는 카테고리 + AI 추천
 const AI_TAB = 'AI';
-const SHOP_TABS = [...categories.map(c => ({ value: c, label: c })), { value: AI_TAB, label: 'AI 추천' }];
 
 // 정렬 (value는 백엔드 sortBy 값)
 const SORT_OPTIONS = [
@@ -51,12 +38,12 @@ function ShopPage() {
   const [searchQuery, setSearchQuery] = useState(restored?.searchQuery ?? "");
   const [inputValue, setInputValue] = useState(restored?.searchQuery ?? "");
   const [showAuthModal, setShowAuthModal] = useState(false);
-  // 메인 바로가기에서 /shop?category=상의 처럼 들어오면 해당 카테고리 선택
+  // 메인 바로가기에서 /shop?category=TOP 처럼 들어오면 해당 카테고리 선택 ('' = 전체)
   const [searchParams] = useSearchParams();
-  const initialCategory = searchParams.get('category');
   const [selectedCategory, setSelectedCategory] = useState(
-    restored?.selectedCategory ?? (categories.includes(initialCategory) ? initialCategory : "전체")
+    restored?.selectedCategory ?? searchParams.get('category') ?? ''
   );
+  const [categories, setCategories] = useState(restored?.categories ?? []); // [{ name: 'TOP', korName: '상의' }]
   // 메인 "신상품 더보기"에서 /shop?sort=latest 처럼 들어오면 해당 정렬 선택
   const initialSort = searchParams.get('sort');
   const [sort, setSort] = useState(
@@ -84,9 +71,20 @@ function ShopPage() {
   const loadedKeyRef = useRef(restored?.products.length > 0 ? listKey : null);
 
   const handleGridClick = () => save({
-    searchQuery, selectedCategory, sort, products, totalCount, page, hasMore,
+    searchQuery, selectedCategory, categories, sort, products, totalCount, page, hasMore,
     aiMode, aiProducts, aiHasMore, aiPage: aiPageRef.current,
   });
+
+  useEffect(() => {
+    ListShopCategory()
+      .then(res => {
+        const list = res.data || [];
+        setCategories(list);
+        // 탭에 없는 카테고리로 들어왔으면 전체를 보여준다 (예전 주소의 한글 이름은 코드로 바꿈)
+        setSelectedCategory(prev => list.find(c => c.name === prev || c.korName === prev)?.name ?? '');
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -136,9 +134,9 @@ function ShopPage() {
     setLoading(true);
     loadingRef.current = true;
 
-    const categoryEnum = CATEGORY_MAP[selectedCategory];
-    ListProduct(searchQuery, categoryEnum, 0, PAGE_SIZE, null, sort)
+    ListProduct(searchQuery, selectedCategory || null, 0, PAGE_SIZE, null, sort)
       .then(res => {
+        if (loadedKeyRef.current !== listKey) return; // 그사이 조건이 바뀌었으면 버린다
         const data = res.data;
         setTotalCount(data.totalElements || 0);
         setProducts((data.content || []).map(mapProduct));
@@ -146,6 +144,7 @@ function ShopPage() {
       })
       .catch(() => {})
       .finally(() => {
+        if (loadedKeyRef.current !== listKey) return;
         setLoading(false);
         loadingRef.current = false;
       });
@@ -160,8 +159,7 @@ function ShopPage() {
     setPage(nextPage);
     loadingRef.current = true;
 
-    const categoryEnum = CATEGORY_MAP[selectedCategory];
-    ListProduct(searchQuery, categoryEnum, nextPage, PAGE_SIZE, null, sort)
+    ListProduct(searchQuery, selectedCategory || null, nextPage, PAGE_SIZE, null, sort)
       .then(res => {
         const data = res.data;
         setProducts(prev => [...prev, ...(data.content || []).map(mapProduct)]);
@@ -269,7 +267,11 @@ function ShopPage() {
         <h1 className="shop-title">SHOP</h1>
       </div>
       <SubTabs
-        tabs={SHOP_TABS}
+        tabs={[
+          { value: '', label: '전체' },
+          ...categories.map(c => ({ value: c.name, label: c.korName })),
+          { value: AI_TAB, label: 'AI 추천' },
+        ]}
         active={isAiActive ? AI_TAB : selectedCategory}
         onChange={(value) => {
           if (value === AI_TAB) { handleAiClick(); return; }

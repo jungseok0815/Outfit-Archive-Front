@@ -37,6 +37,7 @@ function ProductDetail({ productId }) {
   const [imgIndex, setImgIndex] = useState(0);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [reviews, setReviews] = useState([]);
+  const [reviewError, setReviewError] = useState(false);
   const [wishlisted, setWishlisted] = useState(false);
   const [selectedSize, setSelectedSize] = useState(null);
   const [similarProducts, setSimilarProducts] = useState([]);
@@ -54,13 +55,16 @@ function ProductDetail({ productId }) {
       .catch(() => {});
   }, [productId]);
 
+  // 후기는 로그인하지 않아도 볼 수 있다
   useEffect(() => {
-    if (productId && user) {
-      ListProductReview(productId, 0, 20)
-        .then((res) => setReviews(res.data.content || []))
-        .catch(() => {});
-    }
-  }, [productId, user]);
+    let ignore = false; // 다른 상품으로 이동한 뒤 늦게 도착한 응답은 버린다
+    setReviews([]);
+    setReviewError(false);
+    ListProductReview(productId, 0, 20)
+      .then((res) => { if (!ignore) setReviews(res.data.content || []); })
+      .catch(() => { if (!ignore) setReviewError(true); });
+    return () => { ignore = true; };
+  }, [productId]);
 
   useEffect(() => {
     if (!user || !productId) return;
@@ -330,7 +334,9 @@ function ProductDetail({ productId }) {
 
           {/* 후기 목록 */}
           <div className="review-list">
-            {reviews.length === 0 ? (
+            {reviewError ? (
+              <p className="review-empty">후기를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.</p>
+            ) : reviews.length === 0 ? (
               <p className="review-empty">아직 후기가 없습니다. 첫 번째 후기를 남겨보세요!</p>
             ) : (
               reviews.map((review) => (
@@ -338,7 +344,7 @@ function ProductDetail({ productId }) {
                   <div className="review-item-header">
                     <span className="review-item-user">{review.userNm}</span>
                     <div className="review-item-stars">{renderStars(review.rating)}</div>
-                    <span className="review-item-date">{formatDate(review.createdAt)}</span>
+                    <span className="review-item-date">{formatDate(review.createdDate)}</span>
                   </div>
                   <p className="review-item-content">{review.content}</p>
                   {review.imgPaths && review.imgPaths.length > 0 && (

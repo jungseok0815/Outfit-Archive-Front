@@ -9,7 +9,8 @@ const { SUPER_ADMIN, ADMIN, PARTNER } = ADMIN_ROLE;
 export const PERMISSION = {
   PRODUCT_WRITE: 'product.write',   // 상품 등록 / 수정 / 삭제 / ZIP 일괄 등록
   PRODUCT_HIDE: 'product.hide',     // 상품 숨김 / 노출
-  CATEGORY_WRITE: 'category.write', // 카테고리 등록 / 수정 / 삭제 (자기 브랜드)
+  CATEGORY_WRITE: 'category.write', // 카테고리 등록 / 수정 / 삭제
+  CATEGORY_SIZE: 'category.size',   // 우리 브랜드가 쓸 사이즈 변경
   ORDER_UPDATE: 'order.update',     // 주문 상태 변경 / 송장 등록
   ORDER_DELETE: 'order.delete',     // 주문 삭제
   REVIEW_DELETE: 'review.delete',   // 리뷰 삭제
@@ -18,7 +19,8 @@ export const PERMISSION = {
 const PERMISSION_ROLES = {
   [PERMISSION.PRODUCT_WRITE]: [PARTNER],
   [PERMISSION.PRODUCT_HIDE]: [SUPER_ADMIN, ADMIN, PARTNER],
-  [PERMISSION.CATEGORY_WRITE]: [PARTNER],
+  [PERMISSION.CATEGORY_WRITE]: [SUPER_ADMIN, ADMIN],
+  [PERMISSION.CATEGORY_SIZE]: [PARTNER],
   [PERMISSION.ORDER_UPDATE]: [SUPER_ADMIN, ADMIN, PARTNER],
   [PERMISSION.ORDER_DELETE]: [SUPER_ADMIN, ADMIN],
   [PERMISSION.REVIEW_DELETE]: [SUPER_ADMIN, ADMIN],

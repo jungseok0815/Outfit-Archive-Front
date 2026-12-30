@@ -26,9 +26,8 @@ const INITIAL_FORM = {
     targetBrandIds: [],
 };
 
-// 카테고리는 브랜드마다 따로 있으므로 브랜드명을 함께 표시. 예) 무신사 스탠다드 · 상의
 const categoryLabel = (category) => category
-    ? `${category.brandNm} · ${category.korName || category.name}`
+    ? (category.korName || category.name)
     : '알 수 없는 카테고리';
 
 const toInputFormat = (dt) => {
@@ -417,7 +416,7 @@ const CouponManagement = ({ registerTrigger }) => {
                             <input
                                 className="coupon-brand-search"
                                 type="text"
-                                placeholder="카테고리 또는 브랜드 검색..."
+                                placeholder="카테고리 검색..."
                                 value={categorySearch}
                                 onChange={e => setCategorySearch(e.target.value)}
                             />

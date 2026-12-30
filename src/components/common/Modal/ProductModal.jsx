@@ -383,7 +383,7 @@ const ProductModal = ({ isOpen, onClose, updateProduct, product, user }) => {
                     </select>
                     {categoriesLoaded && categoryOptions.length === 0 && (
                       <p className="mt-1 text-xs text-red-500">
-                        사용할 수 있는 카테고리가 없습니다. 카테고리 관리에서 먼저 등록해주세요.
+                        사용할 수 있는 카테고리가 없습니다. 관리자에게 등록을 요청해주세요.
                       </p>
                     )}
                   </div>

@@ -18,13 +18,13 @@ const textIcon = (text, bg, fg) => `data:image/svg+xml;charset=utf-8,${encodeURI
   + `font-style="italic" text-anchor="middle" dominant-baseline="middle">${text}</text></svg>`
 )}`;
 
-// 카테고리 바로가기: category는 SHOP 페이지 카테고리 탭 이름과 같아야 함
+// 카테고리 바로가기: category는 카테고리 코드. 상품이 없는 카테고리는 메인에서 숨긴다
 export const MAIN_SHORTCUTS = [
-  { label: '상의', to: '/shop?category=상의', image: productIllust('shirt', '#eef1f6', '#2b3a5c') },
-  { label: '하의', to: '/shop?category=하의', image: productIllust('slacks', '#f6efe9', '#8a5340') },
-  { label: '아우터', to: '/shop?category=아우터', image: productIllust('coat', '#eaf3ee', '#c9b08a') },
-  { label: '원피스', to: '/shop?category=원피스', image: productIllust('dress', '#fbeff3', '#c98f6c') },
-  { label: '신발', to: '/shop?category=신발', image: productIllust('shoes', '#f3eef6', '#3f4a5a') },
-  { label: '가방', to: '/shop?category=가방', image: productIllust('bag', '#f5f2e6', '#7a8f6b') },
+  { label: '상의', category: 'TOP', to: '/shop?category=TOP', image: productIllust('shirt', '#eef1f6', '#2b3a5c') },
+  { label: '하의', category: 'BOTTOM', to: '/shop?category=BOTTOM', image: productIllust('slacks', '#f6efe9', '#8a5340') },
+  { label: '아우터', category: 'OUTER', to: '/shop?category=OUTER', image: productIllust('coat', '#eaf3ee', '#c9b08a') },
+  { label: '원피스', category: 'DRESS', to: '/shop?category=DRESS', image: productIllust('dress', '#fbeff3', '#c98f6c') },
+  { label: '신발', category: 'SHOES', to: '/shop?category=SHOES', image: productIllust('shoes', '#f3eef6', '#3f4a5a') },
+  { label: '가방', category: 'BAG', to: '/shop?category=BAG', image: productIllust('bag', '#f5f2e6', '#7a8f6b') },
   { label: '신상품', section: 'section-new', image: textIcon('NEW', '#222222', '#ffffff') },
 ];

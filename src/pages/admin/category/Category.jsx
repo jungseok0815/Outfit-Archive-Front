@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { Plus, Pencil, Trash2, Check, X, Tag, ChevronDown, ChevronRight } from 'lucide-react';
 import { toast } from 'react-toastify';
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
-import { ListCategory, InsertCategory, UpdateCategory, DeleteCategory } from '../../../api/admin/category';
+import { ListCategory, InsertCategory, UpdateCategory, UpdateCategorySizes, DeleteCategory } from '../../../api/admin/category';
 import { ListKeyword, InsertKeyword, DeleteKeyword } from '../../../api/admin/keyword';
 import { can, PERMISSION } from '../../../constants/adminPermission';
 import './Category.css';
@@ -12,13 +12,13 @@ import Pagination from '../../../components/common/Pagination/Pagination';
 const PAGE_SIZE = 10;
 const EMPTY_FORM = { name: '', korName: '', engName: '', defaultSizes: '' };
 
-// 카테고리는 브랜드마다 따로 관리한다
-// - 협력 업체: 자기 브랜드 카테고리 등록 / 수정 / 비활성화
-// - 관리자: 전체 브랜드 카테고리 조회만 가능 (브랜드 필터 제공)
+// 카테고리는 모든 브랜드가 함께 쓴다
+// - 관리자: 카테고리 등록 / 수정 / 비활성화, 기본 사이즈 지정
+// - 협력 업체: 우리 브랜드가 쓸 사이즈만 변경
 const CategoryManagement = ({ user }) => {
     const canWrite = can(user, PERMISSION.CATEGORY_WRITE);
-    const columnCount = 7; // 협력 업체는 관리 열, 관리자는 브랜드 열이 추가되어 열 개수가 같음
-    const [brandFilter, setBrandFilter] = useState(''); // 관리자용 브랜드 필터 ('' = 전체)
+    const canEditSize = can(user, PERMISSION.CATEGORY_SIZE);
+    const columnCount = 7;
     const [currentPage, setCurrentPage] = useState(1);
     const [categories, setCategories] = useState([]);
     const [keywords, setKeywords] = useState([]);
@@ -72,21 +72,11 @@ const CategoryManagement = ({ user }) => {
         return map;
     }, [keywords]);
 
-    // 목록에 있는 브랜드로 필터 옵션 구성
-    const brandOptions = useMemo(() => {
-        const map = new Map();
-        categories.forEach(c => map.set(c.brandId, c.brandNm));
-        return [...map].map(([id, name]) => ({ id, name }))
-            .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-    }, [categories]);
-
-    // 관리자 화면은 같은 브랜드끼리 모아서 표시
-    const visibleCategories = useMemo(() => {
-        if (canWrite) return categories;
-        return categories
-            .filter(c => !brandFilter || String(c.brandId) === brandFilter)
-            .sort((a, b) => (a.brandNm || '').localeCompare(b.brandNm || ''));
-    }, [categories, canWrite, brandFilter]);
+    // 협력 업체에는 쓸 수 있는 카테고리만 표시
+    const visibleCategories = useMemo(
+        () => canWrite ? categories : categories.filter(c => c.active),
+        [categories, canWrite]
+    );
 
     const totalPages = Math.max(1, Math.ceil(visibleCategories.length / PAGE_SIZE));
     const safePage = Math.min(currentPage, totalPages);
@@ -139,13 +129,14 @@ const CategoryManagement = ({ user }) => {
 
     const handleUpdate = async (e, id) => {
         e.stopPropagation();
-        if (!editForm.korName.trim() || !editForm.engName.trim()) {
+        if (canWrite && (!editForm.korName.trim() || !editForm.engName.trim())) {
             toast.warn('한글명, 영문명은 필수입니다.');
             return;
         }
         try {
-            await UpdateCategory({ id, ...editForm });
-            toast.success('카테고리가 수정되었습니다.');
+            if (canWrite) await UpdateCategory({ id, ...editForm });
+            else await UpdateCategorySizes({ categoryId: id, sizes: editForm.defaultSizes });
+            toast.success(canWrite ? '카테고리가 수정되었습니다.' : '우리 브랜드 사이즈가 변경되었습니다.');
             cancelEdit();
             loadAll();
         } catch (err) {
@@ -204,7 +195,7 @@ const CategoryManagement = ({ user }) => {
         <div className="catmgmt">
             <ConfirmModal
                 isOpen={deleteTarget !== null}
-                message={`"${deleteTarget?.korName}" 카테고리를 비활성화하시겠습니까?`}
+                message={`"${deleteTarget?.korName}" 카테고리를 비활성화하시겠습니까? 모든 브랜드가 상품 등록에 쓸 수 없고, 쇼핑 탭에서도 사라집니다.`}
                 onConfirm={handleDeleteCategory}
                 onCancel={() => setDeleteTarget(null)}
             />
@@ -215,12 +206,23 @@ const CategoryManagement = ({ user }) => {
                 onCancel={() => setKwDeleteTarget(null)}
             />
 
-            {/* 카테고리 등록 폼 (협력 업체만) */}
+            {/* 협력 업체 안내 */}
+            {canEditSize && (
+            <div className="catmgmt-add-card">
+                <h3 className="catmgmt-add-title">{user?.brandNm ? `${user.brandNm} 사이즈 설정` : '사이즈 설정'}</h3>
+                <p className="catmgmt-add-desc">
+                    우리 브랜드가 쓰는 사이즈로 바꿀 수 있습니다. 비우면 기본 사이즈로 돌아가고, 이미 등록한 상품의 사이즈와 재고는 바뀌지 않습니다.
+                    필요한 카테고리가 없으면 관리자에게 요청해주세요.
+                </p>
+            </div>
+            )}
+
+            {/* 카테고리 등록 폼 (관리자만) */}
             {canWrite && (
             <div className="catmgmt-add-card">
-                <h3 className="catmgmt-add-title">{user?.brandNm ? `${user.brandNm} 카테고리 등록` : '카테고리 등록'}</h3>
+                <h3 className="catmgmt-add-title">카테고리 등록</h3>
                 <p className="catmgmt-add-desc">
-                    우리 브랜드 상품에만 쓰이는 카테고리입니다. 비활성화한 카테고리는 같은 식별자로 다시 등록하면 활성화됩니다.
+                    모든 브랜드가 함께 쓰는 카테고리입니다. 사이즈는 브랜드마다 따로 바꿀 수 있습니다. 비활성화한 카테고리는 같은 식별자로 다시 등록하면 활성화됩니다.
                 </p>
                 <form className="catmgmt-add-form" onSubmit={handleInsert}>
                     <div className="catmgmt-field-group">
@@ -279,17 +281,6 @@ const CategoryManagement = ({ user }) => {
             <div className="catmgmt-list-header">
                 <span className="catmgmt-list-title">카테고리 목록</span>
                 <div className="catmgmt-list-tools">
-                    {!canWrite && (
-                        <select
-                            className="catmgmt-input"
-                            aria-label="브랜드 선택"
-                            value={brandFilter}
-                            onChange={e => { setBrandFilter(e.target.value); changePage(1); }}
-                        >
-                            <option value="">전체 브랜드</option>
-                            {brandOptions.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-                        </select>
-                    )}
                     <span className="catmgmt-list-count">활성 <strong>{activeCount}</strong> / 전체 <strong>{visibleCategories.length}</strong></span>
                 </div>
             </div>
@@ -300,20 +291,19 @@ const CategoryManagement = ({ user }) => {
                     <thead>
                         <tr>
                             <th style={{ width: 32 }}></th>
-                            {!canWrite && <th>브랜드</th>}
                             <th>식별자</th>
                             <th>한글명</th>
                             <th>영문명</th>
-                            <th>기본 사이즈</th>
+                            <th>{canEditSize ? '사이즈' : '기본 사이즈'}</th>
                             <th>상태</th>
-                            {canWrite && <th>관리</th>}
+                            <th>관리</th>
                         </tr>
                     </thead>
                     <tbody>
                         {loading ? (
                             <tr><td colSpan={columnCount} className="catmgmt-empty">불러오는 중...</td></tr>
                         ) : visibleCategories.length === 0 ? (
-                            <tr><td colSpan={columnCount} className="catmgmt-empty">{canWrite ? '등록된 카테고리가 없습니다. 상품을 등록하려면 카테고리를 먼저 등록해주세요.' : '등록된 카테고리가 없습니다.'}</td></tr>
+                            <tr><td colSpan={columnCount} className="catmgmt-empty">등록된 카테고리가 없습니다.</td></tr>
                         ) : (
                             pagedCategories.map(cat => {
                                 const isExpanded = keywordAvailable && expandedId === cat.id;
@@ -335,12 +325,11 @@ const CategoryManagement = ({ user }) => {
                                                     : <ChevronRight size={14} className="catmgmt-chevron" />
                                                 )}
                                             </td>
-                                            {!canWrite && <td>{cat.brandNm}</td>}
                                             <td>
                                                 <span className="catmgmt-name-badge">{cat.name}</span>
                                             </td>
                                             <td>
-                                                {editId === cat.id ? (
+                                                {canWrite && editId === cat.id ? (
                                                     <input
                                                         className="catmgmt-edit-input"
                                                         value={editForm.korName}
@@ -351,7 +340,7 @@ const CategoryManagement = ({ user }) => {
                                                 ) : cat.korName}
                                             </td>
                                             <td>
-                                                {editId === cat.id ? (
+                                                {canWrite && editId === cat.id ? (
                                                     <input
                                                         className="catmgmt-edit-input"
                                                         value={editForm.engName}
@@ -368,7 +357,7 @@ const CategoryManagement = ({ user }) => {
                                                         value={editForm.defaultSizes}
                                                         onClick={e => e.stopPropagation()}
                                                         onChange={e => setEditForm(f => ({ ...f, defaultSizes: e.target.value }))}
-                                                        placeholder="S,M,L,XL"
+                                                        placeholder={canEditSize ? `기본: ${cat.baseSizes || '없음'}` : 'S,M,L,XL'}
                                                         maxLength={100}
                                                     />
                                                 ) : (
@@ -379,6 +368,7 @@ const CategoryManagement = ({ user }) => {
                                                             ))
                                                             : <span className="catmgmt-no-size">-</span>
                                                         }
+                                                        {cat.customSizes && <StatusBadge tone="info">직접 설정</StatusBadge>}
                                                     </div>
                                                 )}
                                             </td>
@@ -387,7 +377,7 @@ const CategoryManagement = ({ user }) => {
                                                     {cat.active ? '활성' : '비활성'}
                                                 </StatusBadge>
                                             </td>
-                                            {canWrite && <td>
+                                            <td>
                                                 {editId === cat.id ? (
                                                     <div className="admin-icon-actions">
                                                         <button className="admin-icon-btn admin-icon-btn--success" onClick={(e) => handleUpdate(e, cat.id)} title="저장">
@@ -402,14 +392,14 @@ const CategoryManagement = ({ user }) => {
                                                         <button className="admin-icon-btn" onClick={(e) => startEdit(e, cat)} title="수정">
                                                             <Pencil size={14} />
                                                         </button>
-                                                        {cat.active && (
+                                                        {canWrite && cat.active && (
                                                             <button className="admin-icon-btn admin-icon-btn--danger" onClick={(e) => { e.stopPropagation(); setDeleteTarget(cat); }} title="비활성화">
                                                                 <Trash2 size={14} />
                                                             </button>
                                                         )}
                                                     </div>
                                                 )}
-                                            </td>}
+                                            </td>
                                         </tr>
 
                                         {/* 키워드 확장 행 */}

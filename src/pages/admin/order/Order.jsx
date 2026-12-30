@@ -1,8 +1,8 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Package, Truck, CheckCircle, Clock, ChevronDown, MapPin, Phone, User, Download } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import './Order.css';
-import { ListOrder, UpdateOrderStatus, RegisterShipping, CancelOrder, DeleteOrder } from '../../../api/admin/order';
+import { ListOrder, ListAllOrders, CountOrderStatus, UpdateOrderStatus, RegisterShipping, CancelOrder, DeleteOrder } from '../../../api/admin/order';
 import { toast } from "react-toastify";
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
 import Pagination from '../../../components/common/Pagination/Pagination';
@@ -40,68 +40,80 @@ const OrderManagement = ({ user }) => {
     const brandId = user?.adminRole === ADMIN_ROLE.PARTNER ? user?.brandId : null;
 
     const [orders, setOrders] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [searchTerm, setSearchTerm] = useState('');
+    const [totalCount, setTotalCount] = useState(0);
+    const [totalPages, setTotalPages] = useState(1);
+    const [statusCounts, setStatusCounts] = useState({});
+    const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState(false);
+    const [exporting, setExporting] = useState(false);
+    const [inputValue, setInputValue] = useState('');   // 입력 중인 검색어
+    const [searchTerm, setSearchTerm] = useState('');   // 실제로 조회한 검색어
     const [statusFilter, setStatusFilter] = useState('전체');
     const [expandedOrder, setExpandedOrder] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
     const [trackingInputs, setTrackingInputs] = useState({});
     const [confirmTarget, setConfirmTarget] = useState(null);
     const [cancelTarget, setCancelTarget] = useState(null);
+    const [reloadKey, setReloadKey] = useState(0);
+    const debounceRef = useRef(null);
 
-    const loadOrders = async () => {
-        setLoading(true);
-        try {
-            const res = await ListOrder('', 0, 200, brandId);
-            setOrders(res.data.content || []);
-        } catch (e) {
-        } finally {
-            setLoading(false);
-        }
-    };
+    const status = statusFilter === '전체' ? null : statusFilter;
+
+    // 지금 보고 있는 페이지와 상태별 건수를 다시 조회
+    const reload = () => setReloadKey(prev => prev + 1);
 
     useEffect(() => {
-        loadOrders();
-    }, []);
+        let ignore = false; // 조건이 바뀐 뒤 늦게 도착한 이전 응답은 버린다
+        setLoading(true);
+        setLoadError(false);
+        Promise.all([
+            ListOrder(searchTerm, currentPage - 1, PAGE_SIZE, brandId, { status }),
+            CountOrderStatus(brandId),
+        ])
+            .then(([{ data }, { data: counts }]) => {
+                if (ignore) return;
+                setStatusCounts(counts);
+                const pages = Math.max(1, data.totalPages);
+                if (currentPage > pages) { // 마지막 페이지의 주문이 모두 빠졌으면 앞 페이지로 이동
+                    setCurrentPage(pages);
+                    return;
+                }
+                setOrders(data.content);
+                setTotalCount(data.totalElements);
+                setTotalPages(pages);
+                setLoading(false);
+            })
+            .catch(() => {
+                if (ignore) return;
+                setLoadError(true);
+                setLoading(false);
+            });
+        return () => { ignore = true; };
+    }, [searchTerm, status, currentPage, brandId, reloadKey]);
 
-    const totalOrders = orders.length;
-    const statusCounts = orders.reduce((acc, o) => {
-        acc[o.status] = (acc[o.status] || 0) + 1;
-        return acc;
-    }, {});
+    useEffect(() => () => clearTimeout(debounceRef.current), []);
 
-    // 검색 + 상태 필터링
-    const filteredOrders = useMemo(() => {
-        return orders.filter(order => {
-            const matchSearch = searchTerm === '' ||
-                String(order.id).includes(searchTerm) ||
-                order.productNm?.includes(searchTerm) ||
-                order.recipientName?.includes(searchTerm) ||
-                order.userNm?.includes(searchTerm);
-            const matchStatus = statusFilter === '전체' || order.status === statusFilter;
-            return matchSearch && matchStatus;
-        });
-    }, [orders, searchTerm, statusFilter]);
-
-    const totalFiltered = filteredOrders.length;
-    const totalPages = Math.max(1, Math.ceil(totalFiltered / PAGE_SIZE));
-    const safePage = Math.min(currentPage, totalPages);
-    const pagedOrders = filteredOrders.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+    const totalOrders = Object.values(statusCounts).reduce((sum, count) => sum + count, 0);
 
     // 날짜별 그룹핑
     const pagedGroups = useMemo(() => {
         const map = new Map();
-        pagedOrders.forEach(order => {
+        orders.forEach(order => {
             const key = formatDateKey(order.orderDate);
             if (!map.has(key)) map.set(key, []);
             map.get(key).push(order);
         });
         return Array.from(map.entries()).map(([date, orders]) => ({ date, orders }));
-    }, [pagedOrders]);
+    }, [orders]);
 
     const handleSearchChange = (e) => {
-        setSearchTerm(e.target.value);
-        setCurrentPage(1);
+        const value = e.target.value;
+        setInputValue(value);
+        clearTimeout(debounceRef.current);
+        debounceRef.current = setTimeout(() => {
+            setSearchTerm(value.trim());
+            setCurrentPage(1);
+        }, 400);
     };
 
     const handleFilterChange = (value) => {
@@ -111,9 +123,7 @@ const OrderManagement = ({ user }) => {
 
     const handleStatusUpdate = (order, newStatus) => {
         UpdateOrderStatus({ id: order.id, status: newStatus })
-            .then(() => {
-                setOrders(prev => prev.map(o => o.id === order.id ? { ...o, status: newStatus } : o));
-            })
+            .then(reload)
             .catch(err => {
                 toast.error(err.response?.data?.msg || '상태 변경에 실패했습니다.');
             });
@@ -124,10 +134,7 @@ const OrderManagement = ({ user }) => {
         if (!trackingNumber) { toast.warn('운송장 번호를 입력해주세요.'); return; }
         RegisterShipping({ id: order.id, trackingNumber })
             .then(() => {
-                setOrders(prev => prev.map(o => o.id === order.id
-                    ? { ...o, status: ORDER_STATUS.SHIPPING, trackingNumber }
-                    : o
-                ));
+                reload();
                 setTrackingInputs(prev => ({ ...prev, [order.id]: '' }));
                 toast.success('발송 등록이 완료되었습니다.');
             })
@@ -140,13 +147,13 @@ const OrderManagement = ({ user }) => {
         CancelOrder(id)
             .then(res => {
                 const { status } = res.data;
-                setOrders(prev => prev.map(o => o.id === id ? { ...o, status } : o));
+                reload();
                 if (status === ORDER_STATUS.CANCELLED) toast.success('주문이 취소되고 환불되었습니다.');
                 else toast.info('환불 결과를 확인하고 있습니다. 잠시 후 자동으로 처리됩니다.');
             })
             .catch(err => {
                 toast.error(err.response?.data?.msg || '주문 취소 결과를 확인하지 못했습니다. 목록을 확인해주세요.');
-                loadOrders();
+                reload();
             });
     };
 
@@ -157,8 +164,9 @@ const OrderManagement = ({ user }) => {
     const handleConfirmDelete = () => {
         DeleteOrder(confirmTarget)
             .then(() => {
-                setOrders(prev => prev.filter(o => o.id !== confirmTarget));
+                toast.success('주문이 삭제되었습니다.');
                 setConfirmTarget(null);
+                reload();
             })
             .catch(err => {
                 toast.error(err.response?.data?.msg || '삭제에 실패했습니다.');
@@ -166,9 +174,20 @@ const OrderManagement = ({ user }) => {
             });
     };
 
-    const handleExportExcel = () => {
-        if (filteredOrders.length === 0) { toast.warn('내보낼 주문이 없습니다.'); return; }
-        const rows = filteredOrders.map(o => ({
+    // 화면에 보이는 10건이 아니라 현재 검색·상태 조건에 맞는 주문 전체를 내보낸다
+    const handleExportExcel = async () => {
+        setExporting(true);
+        let allOrders;
+        try {
+            allOrders = await ListAllOrders(brandId, { keyword: searchTerm, status });
+        } catch {
+            toast.error('주문을 불러오지 못해 엑셀을 만들지 못했습니다.');
+            return;
+        } finally {
+            setExporting(false);
+        }
+        if (allOrders.length === 0) { toast.warn('내보낼 주문이 없습니다.'); return; }
+        const rows = allOrders.map(o => ({
             '주문번호': o.id,
             '주문일': o.orderDate ? o.orderDate.substring(0, 10) : '',
             '주문자 ID': o.userId,
@@ -193,16 +212,13 @@ const OrderManagement = ({ user }) => {
         XLSX.writeFile(wb, `주문목록_${today}.xlsx`);
     };
 
-
-    if (loading) {
-        return <div className="order-management"><div className="order-empty">주문 데이터를 불러오는 중...</div></div>;
-    }
-
     return (
         <div className="order-management">
             <ConfirmModal
                 isOpen={confirmTarget !== null}
-                message="주문을 삭제하시겠습니까?"
+                title="주문을 삭제하시겠습니까?"
+                message="주문 관리 목록에서 사라지고, 화면에서 되돌릴 수 없습니다. 고객의 구매 내역과 매출, 리뷰는 유지됩니다."
+                confirmText="삭제"
                 onConfirm={handleConfirmDelete}
                 onCancel={() => setConfirmTarget(null)}
             />
@@ -239,20 +255,24 @@ const OrderManagement = ({ user }) => {
             {/* 검색 */}
             <div className="admin-toolbar">
                 <AdminSearch
-                    value={searchTerm}
+                    value={inputValue}
                     onChange={handleSearchChange}
-                    placeholder="주문번호, 상품명, 주문자명 검색"
+                    placeholder="주문번호, 상품명, 주문자명, 수령인 검색"
                 />
-                <button className="admin-btn admin-btn--secondary" onClick={handleExportExcel}>
+                <button className="admin-btn admin-btn--secondary" onClick={handleExportExcel} disabled={exporting}>
                     <Download className="w-4 h-4" />
-                    엑셀 다운로드
+                    {exporting ? '만드는 중...' : '엑셀 다운로드'}
                 </button>
             </div>
 
             {/* 날짜별 주문 목록 */}
             <div className="order-list">
-                {pagedGroups.length === 0 ? (
-                    <div className="order-empty">검색 결과가 없습니다.</div>
+                {loadError ? (
+                    <div className="order-empty">주문을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.</div>
+                ) : loading && orders.length === 0 ? (
+                    <div className="order-empty">주문 데이터를 불러오는 중...</div>
+                ) : pagedGroups.length === 0 ? (
+                    <div className="order-empty">{searchTerm || status ? '검색 결과가 없습니다.' : '주문이 없습니다.'}</div>
                 ) : (
                     pagedGroups.map((group) => (
                         <div className="order-date-group" key={group.date}>
@@ -447,7 +467,7 @@ const OrderManagement = ({ user }) => {
                                                                         주문 취소
                                                                     </button>
                                                                 )}
-                                                                {can(user, PERMISSION.ORDER_DELETE) && (
+                                                                {can(user, PERMISSION.ORDER_DELETE) && [ORDER_STATUS.DELIVERED, ORDER_STATUS.CANCELLED].includes(order.status) && (
                                                                     <button
                                                                         className="text-xs px-3 py-1.5 bg-gray-50 text-gray-500 border border-gray-200 rounded-md hover:bg-gray-100 transition-colors"
                                                                         onClick={() => handleDelete(order.id)}
@@ -470,11 +490,11 @@ const OrderManagement = ({ user }) => {
             </div>
 
             {/* 페이징 */}
-            {totalFiltered > 0 && (
+            {!loadError && totalCount > 0 && (
                 <Pagination
-                    currentPage={safePage}
+                    currentPage={currentPage}
                     totalPages={totalPages}
-                    totalCount={totalFiltered}
+                    totalCount={totalCount}
                     pageSize={PAGE_SIZE}
                     onPageChange={setCurrentPage}
                 />
