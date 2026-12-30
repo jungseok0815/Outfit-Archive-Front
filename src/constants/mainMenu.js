@@ -18,13 +18,23 @@ const textIcon = (text, bg, fg) => `data:image/svg+xml;charset=utf-8,${encodeURI
   + `font-style="italic" text-anchor="middle" dominant-baseline="middle">${text}</text></svg>`
 )}`;
 
-// 카테고리 바로가기: category는 카테고리 코드. 상품이 없는 카테고리는 메인에서 숨긴다
-export const MAIN_SHORTCUTS = [
-  { label: '상의', category: 'TOP', to: '/shop?category=TOP', image: productIllust('shirt', '#eef1f6', '#2b3a5c') },
-  { label: '하의', category: 'BOTTOM', to: '/shop?category=BOTTOM', image: productIllust('slacks', '#f6efe9', '#8a5340') },
-  { label: '아우터', category: 'OUTER', to: '/shop?category=OUTER', image: productIllust('coat', '#eaf3ee', '#c9b08a') },
-  { label: '원피스', category: 'DRESS', to: '/shop?category=DRESS', image: productIllust('dress', '#fbeff3', '#c98f6c') },
-  { label: '신발', category: 'SHOES', to: '/shop?category=SHOES', image: productIllust('shoes', '#f3eef6', '#3f4a5a') },
-  { label: '가방', category: 'BAG', to: '/shop?category=BAG', image: productIllust('bag', '#f5f2e6', '#7a8f6b') },
+// 카테고리 코드별 바로가기 그림. 여기 없는 카테고리는 이름의 첫 글자로 표시한다
+const CATEGORY_IMAGES = {
+  TOP: productIllust('shirt', '#eef1f6', '#2b3a5c'),
+  BOTTOM: productIllust('slacks', '#f6efe9', '#8a5340'),
+  OUTER: productIllust('coat', '#eaf3ee', '#c9b08a'),
+  DRESS: productIllust('dress', '#fbeff3', '#c98f6c'),
+  SHOES: productIllust('shoes', '#f3eef6', '#3f4a5a'),
+  BAG: productIllust('bag', '#f5f2e6', '#7a8f6b'),
+  ACC: productIllust('cap', '#eef4f6', '#9a614c'),
+};
+
+// 메인 바로가기: 상품이 있는 카테고리(ListShopCategory 응답) + 신상품
+export const buildMainShortcuts = (categories) => [
+  ...categories.map(({ name, korName }) => ({
+    label: korName,
+    to: `/shop?category=${encodeURIComponent(name)}`,
+    image: CATEGORY_IMAGES[name] || textIcon(korName.charAt(0), '#f1f1f1', '#555555'),
+  })),
   { label: '신상품', section: 'section-new', image: textIcon('NEW', '#222222', '#ffffff') },
 ];

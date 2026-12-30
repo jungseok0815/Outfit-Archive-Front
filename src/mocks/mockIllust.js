@@ -57,6 +57,11 @@ const ITEM_SHAPES = {
     <path d="M70 262 L346 262 L346 280 Q346 288 336 288 L80 288 Q70 288 70 280 Z" fill="#3a2a1e"/>
     <path d="M104 168 L170 178 Q186 200 178 232 L86 236 Q82 196 104 168 Z" fill="${shade(c, -20)}"/>
     <path d="M190 196 L224 206 M200 186 L236 198" stroke="#f4efe6" stroke-width="4" stroke-linecap="round"/>`,
+  cap: (c) => `
+    <path d="M104 230 Q104 124 200 124 Q296 124 296 230 Z" fill="${c}"/>
+    <path d="M200 124 L200 230 M200 124 Q146 160 146 230 M200 124 Q254 160 254 230" fill="none" stroke="${shade(c, -25)}" stroke-width="3"/>
+    <circle cx="200" cy="122" r="8" fill="${shade(c, -30)}"/>
+    <path d="M104 230 L296 230 Q350 238 356 268 Q280 248 104 256 Z" fill="${shade(c, -30)}"/>`,
   bag: (c) => `
     <path d="M160 170 Q160 100 200 100 Q240 100 240 170" fill="none" stroke="${shade(c, -35)}" stroke-width="10"/>
     <rect x="114" y="160" width="172" height="172" rx="10" fill="${c}"/>
@@ -72,7 +77,7 @@ const PRODUCT_VIEWS = {
   lower: 'translate(-160 -270) scale(1.8)',
 };
 
-// type: shirt | tee | slacks | denim | coat | blouson | dress | shoes | bag
+// type: shirt | tee | slacks | denim | coat | blouson | dress | shoes | bag | cap
 // view: front(기본) | tilted | upper(상단 확대) | lower(하단 확대)
 export const productIllust = (type, bg, color, view = 'front') => {
   const shape = (ITEM_SHAPES[type] || ITEM_SHAPES.tee)(color);

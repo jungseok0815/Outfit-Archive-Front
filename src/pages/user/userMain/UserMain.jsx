@@ -13,7 +13,7 @@ import { ListUserBrand } from '../../../api/user/brand';
 import { useAuth } from '../../../store/context/UserContext';
 import { usePageSnapshot } from '../../../utils/pageSnapshot';
 import { DEFAULT_HERO_SLIDES } from '../../../constants/heroBanner';
-import { MAIN_TABS, MAIN_SHORTCUTS } from '../../../constants/mainMenu';
+import { MAIN_TABS, buildMainShortcuts } from '../../../constants/mainMenu';
 import "../../../App.css";
 import "./UserMain.css";
 
@@ -39,7 +39,7 @@ function App() {
   const [popularProducts, setPopularProducts] = useState(restored?.popularProducts ?? []);
   const [newProducts, setNewProducts] = useState(restored?.newProducts ?? []);
   const [brandList, setBrandList] = useState(restored?.brandList ?? []);
-  const [shopCategories, setShopCategories] = useState(restored?.shopCategories ?? null); // 상품이 있는 카테고리 코드 (null = 아직 모름)
+  const [shopCategories, setShopCategories] = useState(restored?.shopCategories ?? []); // 상품이 있는 카테고리
   const [activeTab, setActiveTab] = useState('recommend');
   const [wishlistedIds, setWishlistedIds] = useState([]);
 
@@ -47,7 +47,7 @@ function App() {
 
   useEffect(() => {
     ListShopCategory()
-      .then(res => setShopCategories((res.data || []).map(c => c.name)))
+      .then(res => setShopCategories(res.data || []))
       .catch(() => {});
   }, []);
 
@@ -148,7 +148,7 @@ function App() {
 
       {/* 카테고리 바로가기 */}
       <div className="main-shortcuts">
-        {MAIN_SHORTCUTS.filter(sc => !sc.category || !shopCategories || shopCategories.includes(sc.category)).map(sc => (
+        {buildMainShortcuts(shopCategories).map(sc => (
           <button key={sc.label} className="main-shortcut" onClick={() => handleShortcutClick(sc)}>
             <span className="main-shortcut-thumb"><img src={sc.image} alt={sc.label} /></span>
             <span className="main-shortcut-label">{sc.label}</span>
