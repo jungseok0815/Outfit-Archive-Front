@@ -340,39 +340,7 @@
     padding: 1px 8px;
 }
 
-/* 카테고리 칩 */
-.coupon-chip-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.coupon-chip {
-    height: 30px;
-    padding: 0 14px;
-    border: 1px solid #d1d5db;
-    border-radius: 99px;
-    background: #fff;
-    font-size: 12px;
-    font-weight: 500;
-    color: #374151;
-    cursor: pointer;
-    transition: background 0.15s, border-color 0.15s, color 0.15s;
-    white-space: nowrap;
-}
-
-.coupon-chip:hover {
-    border-color: #9ca3af;
-    background: #f3f4f6;
-}
-
-.coupon-chip.active {
-    background: #111827;
-    border-color: #111827;
-    color: #fff;
-}
-
-/* 브랜드 검색 */
+/* 카테고리·브랜드 검색 */
 .coupon-brand-search {
     width: 100%;
     height: 34px;

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
 import { CreateCoupon, ListCoupon, UpdateCoupon, DeleteCoupon } from '../../../api/admin/coupon';
 import { ListBrand } from '../../../api/admin/brand';
+import { ListCategory } from '../../../api/admin/category';
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal';
 import Pagination from '../../../components/common/Pagination/Pagination';
 import { toast } from 'react-toastify';
@@ -10,15 +11,6 @@ import './Coupon.css';
 import StatusBadge from '../../../components/common/StatusBadge/StatusBadge';
 
 const PAGE_SIZE = 10;
-
-const CATEGORIES = [
-    { value: 'TOP', label: '상의' },
-    { value: 'BOTTOM', label: '하의' },
-    { value: 'OUTER', label: '아우터' },
-    { value: 'DRESS', label: '원피스' },
-    { value: 'SHOES', label: '신발' },
-    { value: 'BAG', label: '가방' },
-];
 
 const INITIAL_FORM = {
     code: '',
@@ -30,9 +22,14 @@ const INITIAL_FORM = {
     totalQuantity: '',
     startAt: '',
     endAt: '',
-    targetCategories: [],
+    targetCategoryIds: [],
     targetBrandIds: [],
 };
+
+// 카테고리는 브랜드마다 따로 있으므로 브랜드명을 함께 표시. 예) 무신사 스탠다드 · 상의
+const categoryLabel = (category) => category
+    ? `${category.brandNm} · ${category.korName || category.name}`
+    : '알 수 없는 카테고리';
 
 const toInputFormat = (dt) => {
     if (!dt) return '';
@@ -42,6 +39,7 @@ const toInputFormat = (dt) => {
 const CouponManagement = ({ registerTrigger }) => {
     const [coupons, setCoupons] = useState([]);
     const [brands, setBrands] = useState([]);
+    const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(false);
     const [showForm, setShowForm] = useState(false);
     const [editTarget, setEditTarget] = useState(null);
@@ -51,6 +49,7 @@ const CouponManagement = ({ registerTrigger }) => {
     const [confirmTarget, setConfirmTarget] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
     const [brandSearch, setBrandSearch] = useState('');
+    const [categorySearch, setCategorySearch] = useState('');
     const isMounted = useRef(false);
 
     const totalPages = Math.max(1, Math.ceil(coupons.length / PAGE_SIZE));
@@ -64,6 +63,13 @@ const CouponManagement = ({ registerTrigger }) => {
         [brands, brandSearch]
     );
 
+    // 삭제(비활성화)된 카테고리는 새로 고를 수 없게 목록에서 제외
+    const filteredCategories = useMemo(
+        () => categories.filter(c => c.active && categoryLabel(c).toLowerCase().includes(categorySearch.trim().toLowerCase())),
+        [categories, categorySearch]
+    );
+    const findCategory = (id) => categories.find(c => c.id === id);
+
     const loadCoupons = () => {
         setLoading(true);
         ListCoupon()
@@ -75,6 +81,9 @@ const CouponManagement = ({ registerTrigger }) => {
     useEffect(() => {
         loadCoupons();
         ListBrand('', 0, 200).then(res => setBrands(res.data.content || [])).catch(() => {});
+        ListCategory()
+            .then(res => setCategories(res.data || []))
+            .catch(() => toast.error('카테고리 목록을 불러오지 못했습니다.'));
     }, []);
 
     useEffect(() => {
@@ -89,6 +98,7 @@ const CouponManagement = ({ registerTrigger }) => {
         setEditTarget(null);
         setForm(INITIAL_FORM);
         setBrandSearch('');
+        setCategorySearch('');
         setShowForm(true);
     };
 
@@ -104,10 +114,11 @@ const CouponManagement = ({ registerTrigger }) => {
             totalQuantity: String(coupon.totalQuantity),
             startAt: toInputFormat(coupon.startAt),
             endAt: toInputFormat(coupon.endAt),
-            targetCategories: coupon.targetCategories || [],
+            targetCategoryIds: coupon.targetCategoryIds || [],
             targetBrandIds: coupon.targetBrandIds || [],
         });
         setBrandSearch('');
+        setCategorySearch('');
         setShowForm(true);
     };
 
@@ -116,6 +127,7 @@ const CouponManagement = ({ registerTrigger }) => {
         setEditTarget(null);
         setForm(INITIAL_FORM);
         setBrandSearch('');
+        setCategorySearch('');
     };
 
     const handleChange = (e) => {
@@ -123,12 +135,12 @@ const CouponManagement = ({ registerTrigger }) => {
         setForm((prev) => ({ ...prev, [name]: value }));
     };
 
-    const toggleCategory = (value) => {
+    const toggleCategory = (id) => {
         setForm(prev => ({
             ...prev,
-            targetCategories: prev.targetCategories.includes(value)
-                ? prev.targetCategories.filter(c => c !== value)
-                : [...prev.targetCategories, value],
+            targetCategoryIds: prev.targetCategoryIds.includes(id)
+                ? prev.targetCategoryIds.filter(c => c !== id)
+                : [...prev.targetCategoryIds, id],
         }));
     };
 
@@ -169,7 +181,7 @@ const CouponManagement = ({ registerTrigger }) => {
                 totalQuantity: Number(form.totalQuantity),
                 startAt: form.startAt,
                 endAt: form.endAt,
-                targetCategories: form.targetCategories,
+                targetCategoryIds: form.targetCategoryIds,
                 targetBrandIds: form.targetBrandIds,
             };
             UpdateCoupon(editTarget.id, dto)
@@ -223,17 +235,16 @@ const CouponManagement = ({ registerTrigger }) => {
     };
 
     const renderTargetBadges = (coupon) => {
-        const cats = coupon.targetCategories || [];
+        const categoryIds = coupon.targetCategoryIds || [];
         const brandIds = coupon.targetBrandIds || [];
-        if (cats.length === 0 && brandIds.length === 0) {
+        if (categoryIds.length === 0 && brandIds.length === 0) {
             return <span className="coupon-target-badge coupon-target-badge--all">전체</span>;
         }
         return (
             <div className="coupon-target-badges">
-                {cats.map(c => {
-                    const found = CATEGORIES.find(x => x.value === c);
-                    return <span key={c} className="coupon-target-badge coupon-target-badge--cat">{found?.label || c}</span>;
-                })}
+                {categoryIds.map(id => (
+                    <span key={id} className="coupon-target-badge coupon-target-badge--cat">{categoryLabel(findCategory(id))}</span>
+                ))}
                 {brandIds.map(id => {
                     const found = brands.find(b => b.id === id);
                     return found
@@ -391,7 +402,7 @@ const CouponManagement = ({ registerTrigger }) => {
                         <div className="coupon-target-section-header">
                             <span className="coupon-target-section-title">적용 대상</span>
                             <span className="coupon-target-section-hint">
-                                선택하지 않으면 전체 상품에 적용됩니다
+                                선택하지 않으면 전체 상품에 적용되고, 카테고리와 브랜드를 함께 고르면 둘 중 하나만 맞아도 적용됩니다
                             </span>
                         </div>
 
@@ -399,22 +410,45 @@ const CouponManagement = ({ registerTrigger }) => {
                         <div className="coupon-target-group">
                             <div className="coupon-target-group-label">
                                 카테고리
-                                {form.targetCategories.length > 0 && (
-                                    <span className="coupon-target-count">{form.targetCategories.length}개 선택</span>
+                                {form.targetCategoryIds.length > 0 && (
+                                    <span className="coupon-target-count">{form.targetCategoryIds.length}개 선택</span>
                                 )}
                             </div>
-                            <div className="coupon-chip-group">
-                                {CATEGORIES.map(cat => (
-                                    <button
-                                        key={cat.value}
-                                        type="button"
-                                        className={`coupon-chip ${form.targetCategories.includes(cat.value) ? 'active' : ''}`}
-                                        onClick={() => toggleCategory(cat.value)}
-                                    >
-                                        {cat.label}
-                                    </button>
-                                ))}
+                            <input
+                                className="coupon-brand-search"
+                                type="text"
+                                placeholder="카테고리 또는 브랜드 검색..."
+                                value={categorySearch}
+                                onChange={e => setCategorySearch(e.target.value)}
+                            />
+                            <div className="coupon-brand-list">
+                                {filteredCategories.length === 0 ? (
+                                    <p className="coupon-brand-empty">
+                                        {categorySearch.trim() ? '검색 결과가 없습니다.' : '선택할 수 있는 카테고리가 없습니다.'}
+                                    </p>
+                                ) : (
+                                    filteredCategories.map(category => (
+                                        <label key={category.id} className="coupon-brand-item">
+                                            <input
+                                                type="checkbox"
+                                                checked={form.targetCategoryIds.includes(category.id)}
+                                                onChange={() => toggleCategory(category.id)}
+                                            />
+                                            <span className="coupon-brand-name">{categoryLabel(category)}</span>
+                                        </label>
+                                    ))
+                                )}
                             </div>
+                            {form.targetCategoryIds.length > 0 && (
+                                <div className="coupon-brand-selected-tags">
+                                    {form.targetCategoryIds.map(id => (
+                                        <span key={id} className="coupon-brand-tag">
+                                            {categoryLabel(findCategory(id))}
+                                            <button type="button" onClick={() => toggleCategory(id)}>×</button>
+                                        </span>
+                                    ))}
+                                </div>
+                            )}
                         </div>
 
                         {/* 브랜드 */}
@@ -474,10 +508,10 @@ const CouponManagement = ({ registerTrigger }) => {
                                     {form.minOrderPrice && (
                                         <span className="coupon-preview-min">{Number(form.minOrderPrice).toLocaleString()}원 이상 구매 시</span>
                                     )}
-                                    {(form.targetCategories.length > 0 || form.targetBrandIds.length > 0) && (
+                                    {(form.targetCategoryIds.length > 0 || form.targetBrandIds.length > 0) && (
                                         <span className="coupon-preview-target">
                                             {[
-                                                ...form.targetCategories.map(c => CATEGORIES.find(x => x.value === c)?.label || c),
+                                                ...form.targetCategoryIds.map(id => categoryLabel(findCategory(id))),
                                                 ...form.targetBrandIds.map(id => brands.find(b => b.id === id)?.brandNm || ''),
                                             ].filter(Boolean).join(', ')} 전용
                                         </span>

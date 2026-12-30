@@ -14,13 +14,8 @@ import { useAuth } from '../../../store/context/UserContext';
 import { usePageSnapshot } from '../../../utils/pageSnapshot';
 import { DEFAULT_HERO_SLIDES } from '../../../constants/heroBanner';
 import { MAIN_TABS, MAIN_SHORTCUTS } from '../../../constants/mainMenu';
-import { products as dummyProducts, brands as dummyBrands } from '../../../mocks/mockData';
 import "../../../App.css";
 import "./UserMain.css";
-
-// 백엔드 응답이 비었거나 실패하면 메인 하단 섹션(인기/신상품/브랜드)에 더미 데이터를 표시
-// 실제 데이터만 보여주려면 false로 변경
-const USE_DUMMY_FALLBACK = true;
 
 const mapProduct = (p) => ({
   id: p.id,
@@ -67,34 +62,18 @@ function App() {
   }, [user]);
 
   useEffect(() => {
-    const showDummyProducts = () => USE_DUMMY_FALLBACK && setPopularProducts(dummyProducts.slice(0, 12).map(mapProduct));
-    const showDummyNew = () => USE_DUMMY_FALLBACK && setNewProducts([...dummyProducts].reverse().slice(0, 5).map(mapProduct));
-    const showDummyBrands = () => USE_DUMMY_FALLBACK && setBrandList(dummyBrands.slice(0, 6));
-
     ListProduct('', null, 0, 12)
-      .then(res => {
-        const items = res.data?.content || [];
-        if (items.length > 0) setPopularProducts(items.map(mapProduct));
-        else showDummyProducts();
-      })
-      .catch(showDummyProducts);
+      .then(res => setPopularProducts((res.data?.content || []).map(mapProduct)))
+      .catch(() => {});
 
-    // 신상품: 최신순 (TODO(백엔드): sortBy=latest 지원 확인 필요)
+    // 신상품: 최신순
     ListProduct('', null, 0, 5, null, 'latest')
-      .then(res => {
-        const items = res.data?.content || [];
-        if (items.length > 0) setNewProducts(items.map(mapProduct));
-        else showDummyNew();
-      })
-      .catch(showDummyNew);
+      .then(res => setNewProducts((res.data?.content || []).map(mapProduct)))
+      .catch(() => {});
 
     ListUserBrand('', 0, 6)
-      .then(res => {
-        const items = res.data?.content || [];
-        if (items.length > 0) setBrandList(items);
-        else showDummyBrands();
-      })
-      .catch(showDummyBrands);
+      .then(res => setBrandList(res.data?.content || []))
+      .catch(() => {});
   }, []);
 
   // 하위 탭/바로가기: 메인 안의 섹션으로 스크롤 (고정 헤더 높이만큼 띄움)
