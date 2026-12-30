@@ -3,8 +3,11 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { TrendingUp, TrendingDown, DollarSign, ShoppingBag, Users, ArrowUpRight, Download } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import './Sales.css';
+import { toast } from 'react-toastify';
 import { ListOrder } from '../../../api/admin/order';
-import { ORDER_STATUS_FLOW, ORDER_STATUS_INFO } from '../../../constants/orderStatus';
+import { GetSalesSummary } from '../../../api/admin/revenue';
+import { generatePeriodKeys, getCurrentPeriodKey, getPeriodKey } from './salesPeriod';
+import { ORDER_STATUS_INFO } from '../../../constants/orderStatus';
 import { ADMIN_ROLE } from '../../../constants/adminRole';
 
 const PERIOD_OPTIONS = [
@@ -36,107 +39,58 @@ const CustomTooltip = ({ active, payload, label }) => {
     );
 };
 
-// 날짜 → 기간 키 변환
-const getPeriodKey = (dateStr, period) => {
-    if (!dateStr) return '';
-    const d = new Date(dateStr);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    if (period === 'daily') return `${m}/${day}`;
-    if (period === 'weekly') {
-        const startOfYear = new Date(y, 0, 1);
-        const week = Math.ceil(((d - startOfYear) / 86400000 + startOfYear.getDay() + 1) / 7);
-        return `${y}-${week}주`;
+// 엑셀에 넣을 전체 주문 (1,000건씩 끝까지 조회. 조회 중 새 주문이 들어와 겹친 건은 한 번만)
+const fetchAllOrders = async (brandId) => {
+    const orders = new Map();
+    let page = 0;
+    let last = false;
+    while (!last) {
+        const { data } = await ListOrder('', page, 1000, brandId);
+        data.content.forEach(o => orders.set(o.id, o));
+        last = data.last;
+        page += 1;
     }
-    if (period === 'monthly') return `${y}.${m}`;
-    return String(y);
-};
-
-// 기간별 전체 키 목록 생성 (데이터 없는 구간도 표시)
-const generatePeriodKeys = (period) => {
-    const now = new Date();
-    const y = now.getFullYear();
-    const keys = [];
-
-    if (period === 'monthly') {
-        for (let mo = 1; mo <= 12; mo++) {
-            keys.push(`${y}.${String(mo).padStart(2, '0')}`);
-        }
-    } else if (period === 'yearly') {
-        for (let i = y - 5; i <= y; i++) {
-            keys.push(String(i));
-        }
-    } else if (period === 'weekly') {
-        for (let i = 6; i >= 0; i--) {
-            const d = new Date(now);
-            d.setDate(d.getDate() - i * 7);
-            const dy = d.getFullYear();
-            const startOfYear = new Date(dy, 0, 1);
-            const week = Math.ceil(((d - startOfYear) / 86400000 + startOfYear.getDay() + 1) / 7);
-            keys.push(`${dy}-${week}주`);
-        }
-    } else {
-        // daily: 최근 30일
-        for (let i = 29; i >= 0; i--) {
-            const d = new Date(now);
-            d.setDate(d.getDate() - i);
-            const mo = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            keys.push(`${mo}/${day}`);
-        }
-    }
-    return keys;
-};
-
-// 현재 시점의 기본 기간 키
-const getCurrentPeriodKey = (period) => {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    if (period === 'daily') return `${m}/${day}`;
-    if (period === 'weekly') {
-        const startOfYear = new Date(y, 0, 1);
-        const week = Math.ceil(((now - startOfYear) / 86400000 + startOfYear.getDay() + 1) / 7);
-        return `${y}-${week}주`;
-    }
-    if (period === 'monthly') return `${y}.${m}`;
-    return String(y);
+    return Array.from(orders.values());
 };
 
 const SalesManagement = ({ user }) => {
     const brandId = user?.adminRole === ADMIN_ROLE.PARTNER ? user?.brandId : null;
 
-    const [orders, setOrders] = useState([]);
+    const [sales, setSales] = useState([]);               // 날짜·상품·사이즈별 매출
+    const [productImages, setProductImages] = useState({});
+    const [statusStats, setStatusStats] = useState({});   // 상태별 주문 수
     const [loading, setLoading] = useState(false);
+    const [downloading, setDownloading] = useState(false);
     const [period, setPeriod] = useState('monthly');
     const [selectedPeriodKey, setSelectedPeriodKey] = useState(() => getCurrentPeriodKey('monthly'));
 
     useEffect(() => {
         setLoading(true);
-        ListOrder('', 0, 1000, brandId)
-            .then(res => setOrders(res.data.content || []))
-            .catch(() => {})
+        GetSalesSummary(brandId)
+            .then(res => {
+                setSales(res.data.sales);
+                setProductImages(res.data.productImages);
+                setStatusStats(res.data.statusCounts);
+            })
+            .catch(err => toast.error(err.response?.data?.msg || '매출을 불러오지 못했습니다.'))
             .finally(() => setLoading(false));
-    }, []);
+    }, [brandId]);
 
-    // 매출에 포함할 주문: 결제완료, 배송중, 배송완료
-    const validOrders = useMemo(() => orders.filter(o => ORDER_STATUS_FLOW.includes(o.status)), [orders]);
+    const allOrderCount = useMemo(() => Object.values(statusStats).reduce((sum, count) => sum + count, 0), [statusStats]);
 
     // 기간별 집계
     const chartData = useMemo(() => {
         const allKeys = generatePeriodKeys(period);
         const map = new Map();
         allKeys.forEach(k => map.set(k, { period: k, 매출: 0, 주문: 0 }));
-        validOrders.forEach(order => {
-            const key = getPeriodKey(order.orderDate, period);
+        sales.forEach(s => {
+            const key = getPeriodKey(s.date, period);
             if (!key || !map.has(key)) return;
-            map.get(key).매출 += order.actualPayment || 0;
-            map.get(key).주문 += 1;
+            map.get(key).매출 += s.revenue;
+            map.get(key).주문 += s.orderCount;
         });
         return allKeys.map(k => map.get(k));
-    }, [validOrders, period]);
+    }, [sales, period]);
 
     // 기간 변경 시 selectedPeriodKey 초기화
     const handlePeriodChange = (val) => {
@@ -146,35 +100,28 @@ const SalesManagement = ({ user }) => {
 
     // 선택된 기간의 상품별 집계 (사이즈 다르면 별도 행)
     const periodProductStats = useMemo(() => {
-        const filtered = validOrders.filter(o => getPeriodKey(o.orderDate, period) === selectedPeriodKey);
+        const filtered = sales.filter(s => getPeriodKey(s.date, period) === selectedPeriodKey);
         const map = new Map();
-        filtered.forEach(o => {
-            const key = `${o.productNm || '알 수 없음'}__${o.sizeNm || ''}`;
+        filtered.forEach(s => {
+            const key = `${s.productId}__${s.sizeNm || ''}`;
             if (!map.has(key)) map.set(key, {
-                productNm: o.productNm || '알 수 없음',
-                sizeNm: o.sizeNm || null,
-                productImgPath: o.productImgPath || null,
+                key,
+                productNm: s.productNm,
+                sizeNm: s.sizeNm || null,
+                productImgPath: productImages[s.productId] || null,
                 quantity: 0,
                 revenue: 0,
             });
-            map.get(key).quantity += o.quantity || 1;
-            map.get(key).revenue += o.actualPayment || 0;
+            map.get(key).quantity += s.quantity;
+            map.get(key).revenue += s.revenue;
         });
         return Array.from(map.values()).sort((a, b) => b.revenue - a.revenue);
-    }, [validOrders, period, selectedPeriodKey]);
-
-    // 상태별 집계
-    const statusStats = useMemo(() => {
-        return orders.reduce((acc, o) => {
-            acc[o.status] = (acc[o.status] || 0) + 1;
-            return acc;
-        }, {});
-    }, [orders]);
+    }, [sales, productImages, period, selectedPeriodKey]);
 
     // 요약 통계
     const stats = useMemo(() => {
-        const total = validOrders.reduce((sum, o) => sum + (o.actualPayment || 0), 0);
-        const totalOrders = validOrders.length;
+        const total = sales.reduce((sum, s) => sum + s.revenue, 0);
+        const totalOrders = sales.reduce((sum, s) => sum + s.orderCount, 0);
         const avg = totalOrders > 0 ? Math.floor(total / totalOrders) : 0;
         const currentKey = getCurrentPeriodKey(period);
         const currentIdx = chartData.findIndex(d => d.period === currentKey);
@@ -182,9 +129,20 @@ const SalesManagement = ({ user }) => {
         const previous = currentIdx > 0 ? (chartData[currentIdx - 1]?.매출 || 0) : 0;
         const growthRate = previous > 0 ? parseFloat(((current - previous) / previous * 100).toFixed(1)) : 0;
         return { total, totalOrders, avg, growthRate, current };
-    }, [validOrders, chartData, period]);
+    }, [sales, chartData, period]);
 
-    const handleDownload = () => {
+    const handleDownload = async () => {
+        setDownloading(true);
+        let orders;
+        try {
+            orders = await fetchAllOrders(brandId);
+        } catch (err) {
+            toast.error(err.response?.data?.msg || '주문 목록을 불러오지 못해 다운로드하지 못했습니다.');
+            return;
+        } finally {
+            setDownloading(false);
+        }
+
         const wb = XLSX.utils.book_new();
         const periodLabel = PERIOD_OPTIONS.find(o => o.value === period)?.label || period;
         const rows = [];
@@ -213,8 +171,8 @@ const SalesManagement = ({ user }) => {
         rows.push(['[ 주문 상태별 현황 ]']);
         rows.push(['상태', '건수', '비율(%)']);
         Object.entries(ORDER_STATUS_INFO).forEach(([key, { label }]) => {
-            const count = (orders.filter(o => o.status === key)).length;
-            const pct = orders.length > 0 ? ((count / orders.length) * 100).toFixed(1) : '0.0';
+            const count = statusStats[key] || 0;
+            const pct = allOrderCount > 0 ? ((count / allOrderCount) * 100).toFixed(1) : '0.0';
             rows.push([label, count, pct]);
         });
         rows.push([]);
@@ -298,9 +256,9 @@ const SalesManagement = ({ user }) => {
                         ))}
                     </div>
                 </div>
-                <button className="admin-btn admin-btn--secondary" onClick={handleDownload}>
+                <button className="admin-btn admin-btn--secondary" onClick={handleDownload} disabled={downloading}>
                     <Download size={15} />
-                    엑셀 다운로드
+                    {downloading ? '준비 중...' : '엑셀 다운로드'}
                 </button>
             </div>
 
@@ -381,7 +339,7 @@ const SalesManagement = ({ user }) => {
                                     const totalRevenue = periodProductStats.reduce((s, i) => s + i.revenue, 0);
                                     const pct = totalRevenue > 0 ? ((item.revenue / totalRevenue) * 100).toFixed(1) : '0.0';
                                     return (
-                                        <tr key={`${item.productNm}__${item.sizeNm || ''}`}>
+                                        <tr key={item.key}>
                                             <td className="sales-product-rank">
                                                 <span className={`sales-rank-badge ${idx < 3 ? `top${idx + 1}` : ''}`}>{idx + 1}</span>
                                             </td>
@@ -418,7 +376,7 @@ const SalesManagement = ({ user }) => {
             <div className="sales-category-grid cols-4">
                 {Object.entries(ORDER_STATUS_INFO).map(([key, { label, color }]) => {
                     const count = statusStats[key] || 0;
-                    const percent = orders.length > 0 ? ((count / orders.length) * 100).toFixed(1) : '0.0';
+                    const percent = allOrderCount > 0 ? ((count / allOrderCount) * 100).toFixed(1) : '0.0';
                     return (
                         <div className="sales-category-card" key={key}>
                             <div className="sales-category-card-header">

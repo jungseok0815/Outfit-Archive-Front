@@ -3,28 +3,10 @@ import { useNavigate } from "react-router-dom";
 import Navbar from '../../../components/user/header/Header';
 import AuthModal from '../auth/AuthPage';
 import { ListUserBrand } from '../../../api/user/brand';
-import { brands as dummyBrands } from '../../../mocks/mockData';
 import "../../../App.css";
 import "./BrandListPage.css";
 
 const PAGE_SIZE = 12;
-
-// 백엔드 응답이 비었거나 실패하면 더미 브랜드를 표시
-// 실제 데이터만 보여주려면 false로 변경
-const USE_DUMMY_FALLBACK = true;
-
-// 더미 브랜드를 검색어로 거르고 페이지 단위로 자름 (Page 응답 형태로 반환)
-const getDummyPage = (keyword, page) => {
-  const kw = (keyword || '').trim().toLowerCase();
-  const list = kw
-    ? dummyBrands.filter(b => (b.brandNm || '').toLowerCase().includes(kw))
-    : dummyBrands;
-  return {
-    content: list.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE),
-    totalElements: list.length,
-    last: (page + 1) * PAGE_SIZE >= list.length,
-  };
-};
 
 // 브랜드 전체 목록 (/brand)
 function BrandListPage() {
@@ -39,7 +21,6 @@ function BrandListPage() {
   const [searchTerm, setSearchTerm] = useState("");
 
   const loadingRef = useRef(false);
-  const usingDummyRef = useRef(false);
   const observerRef = useRef(null);
   const debounceRef = useRef(null);
 
@@ -50,28 +31,15 @@ function BrandListPage() {
     setHasMore(true);
     setLoading(true);
     loadingRef.current = true;
-    usingDummyRef.current = false;
-
-    const applyPage = (data) => {
-      setBrands(data.content || []);
-      setTotalCount(data.totalElements || 0);
-      setHasMore(!data.last);
-    };
-    const showDummy = () => {
-      if (!USE_DUMMY_FALLBACK) return;
-      usingDummyRef.current = true;
-      applyPage(getDummyPage(searchTerm, 0));
-    };
 
     ListUserBrand(searchTerm, 0, PAGE_SIZE)
       .then(res => {
         const data = res.data || {};
-        // 검색어 없이 비어 있으면(백엔드에 브랜드 없음) 더미로 대체
-        // 검색 결과가 없는 경우는 실제 결과(없음)를 그대로 보여줌
-        if ((data.content || []).length === 0 && !searchTerm && USE_DUMMY_FALLBACK) { showDummy(); return; }
-        applyPage(data);
+        setBrands(data.content || []);
+        setTotalCount(data.totalElements || 0);
+        setHasMore(!data.last);
       })
-      .catch(showDummy)
+      .catch(() => { setTotalCount(0); setHasMore(false); })
       .finally(() => {
         setLoading(false);
         loadingRef.current = false;
@@ -85,14 +53,6 @@ function BrandListPage() {
     const nextPage = page + 1;
     setPage(nextPage);
     loadingRef.current = true;
-
-    if (usingDummyRef.current) {
-      const data = getDummyPage(searchTerm, nextPage);
-      setBrands(prev => [...prev, ...data.content]);
-      setHasMore(!data.last);
-      loadingRef.current = false;
-      return;
-    }
 
     ListUserBrand(searchTerm, nextPage, PAGE_SIZE)
       .then(res => {
